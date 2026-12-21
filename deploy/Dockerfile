@@ -8,6 +8,9 @@ WORKDIR /build/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# Off unless dev-up.sh --full --demo: the demo label and Caregiver switcher are then built into the PWA.
+ARG VITE_ENABLE_DEMO=false
+ENV VITE_ENABLE_DEMO=$VITE_ENABLE_DEMO
 RUN npm run build
 
 # ---- 2. jar build (JDK 25), with the PWA inside ----------------------------------------------------------

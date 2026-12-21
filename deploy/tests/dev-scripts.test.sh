@@ -34,6 +34,7 @@ mkdir -p "$STUBS"
 cat > "$STUBS/docker" <<'STUB'
 #!/usr/bin/env bash
 echo "docker $*" >> "$STUB_LOG"
+echo "env LS_DEMO=${LS_DEMO:-unset}" >> "$STUB_LOG"
 case "$1" in
   info) [ -z "${STUB_NO_DAEMON:-}" ] || exit 1; exit 0 ;;
   compose)
@@ -236,8 +237,41 @@ check "--full: same prerequisite checks first, nothing built" 1 "missing: dhi.io
 assert "--full missing prerequisite: no build" bash -c "! grep -q 'build' '$STUB_LOG'"
 
 R="$(new_repo badflag)"; : > "$STUB_LOG"
-check "unknown flag: usage, exit non-zero" 2 "usage: deploy/dev-up.sh \[--full\]" up "$R" --bogus
+check "unknown flag: usage, exit non-zero" 2 "usage: deploy/dev-up.sh \[--full \[--demo\]\]" up "$R" --bogus
 assert "unknown flag: nothing changed" no_state_change "$R"
+
+# ---- dev-up --demo (Story 25.5) ----------------------------------------------------------------
+R="$(new_repo demo-alone)"; : > "$STUB_LOG"
+check "--demo without --full: prints the one IDE setting, exit 0" 0 "starts nothing.*LS_DEMO=true.*deploy/dev-up.sh --full --demo" upnots "$R" --demo
+assert "--demo without --full: nothing changed or started" no_state_change "$R"
+assert "--demo without --full: docker never called" bash -c "! test -s '$STUB_LOG'"
+
+R="$(new_repo demo-full)"; : > "$STUB_LOG"
+check "--full --demo: starts, says demo data is on and names the reset" 0 "app is UP.*Demo data is on.*dev-seed.sh --reset" upnots "$R" --full --demo
+assert "--full --demo: compose sees LS_DEMO=true (the app flag and the demo frontend build argument)" grep -q "^env LS_DEMO=true" "$STUB_LOG"
+assert "--full --demo: the image is built before the stack starts" bash -c "awk '/ build\$/ {b=NR} / up / {u=NR} END {exit !(b && u && b < u)}' '$STUB_LOG'"
+assert "--demo before --full works the same" bash -c "cd '$TMP' && env PATH='$NOTS:$SAFE_PATH' DOCKER_CONFIG='$DOCKER_CFG' JAVA_HOME= HOME='$TMP' '$R/deploy/dev-up.sh' --demo --full | grep -q 'Demo data is on'"
+
+R="$(new_repo demo-off)"; : > "$STUB_LOG"
+OUT="$(upnots "$R" --full 2>&1)"
+assert "--full without --demo: LS_DEMO is not set for compose" bash -c "! grep -q '^env LS_DEMO=true' '$STUB_LOG'"
+assert "--full without --demo: no demo line" bash -c "! grep -q 'Demo data is on' <<< \"\$1\"" _ "$OUT"
+assert "--full without --demo: says the demo is off and how to turn it on" bash -c "grep -q 'Demo data is off.*--full --demo' <<< \"\$1\"" _ "$OUT"
+
+R="$(new_repo demo-in-env-file)"; sed -i.bak 's/^LS_DEMO=.*/LS_DEMO=true/' "$R/deploy/local.env.example"; : > "$STUB_LOG"
+check "--full with LS_DEMO=true in local.env: says demo data is on" 0 "Demo data is on" upnots "$R" --full
+
+for v in True 1; do
+  R="$(new_repo "demo-bad-$v")"; sed -i.bak "s/^LS_DEMO=.*/LS_DEMO=$v/" "$R/deploy/local.env.example"; : > "$STUB_LOG"
+  check "LS_DEMO=$v in local.env: refused, only true or false" 1 "LS_DEMO must be true or false \\(found: $v\\)" upnots "$R" --full
+  assert "LS_DEMO=$v: docker never called" bash -c "! grep -q ' up \| build' '$STUB_LOG'"
+done
+
+# The demo flag is off by default everywhere the app is built or run, and reaches the frontend build only as an argument.
+assert "compose: the app's LS_DEMO defaults to false" grep -qF "LS_DEMO: \${LS_DEMO:-false}" "$DEPLOY/compose.yaml"
+assert "compose: the frontend build argument follows LS_DEMO and defaults to false" grep -qF "VITE_ENABLE_DEMO: \${LS_DEMO:-false}" "$DEPLOY/compose.yaml"
+assert "Dockerfile: VITE_ENABLE_DEMO is a build argument that defaults to false" grep -q '^ARG VITE_ENABLE_DEMO=false' "$DEPLOY/Dockerfile"
+assert "local.env.example: LS_DEMO is false" grep -q '^LS_DEMO=false' "$DEPLOY/local.env.example"
 
 # ---- dev-down -----------------------------------------------------------------------------------
 R="$(new_repo down)"; mkdir -p "$R/data"; echo x > "$R/data/file"; : > "$STUB_LOG"

@@ -53,6 +53,18 @@ public class Strategy {
 	protected Strategy() {
 	}
 
+	/** A Strategy prescribed by a Care Team Member. The Family comes from the tenant, never from an argument. */
+	public static Strategy prescribed(UUID id, UUID goalId, UUID careTeamMemberId, String text) {
+		Strategy strategy = new Strategy();
+		strategy.id = id;
+		strategy.goalId = goalId;
+		strategy.sourceKind = "care_team_member";
+		strategy.sourceId = careTeamMemberId;
+		strategy.origin = "prescribed";
+		strategy.originalText = text;
+		return strategy;
+	}
+
 	public UUID getId() {
 		return id;
 	}

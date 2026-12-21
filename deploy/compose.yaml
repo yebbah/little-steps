@@ -102,8 +102,13 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+      args:
+        # The demo label and Caregiver switcher are in the image only when LS_DEMO is true (dev-up.sh --full --demo).
+        VITE_ENABLE_DEMO: ${LS_DEMO:-false}
     environment:
       SPRING_PROFILES_ACTIVE: local
+      # Demo identity and seed (Story 25.5): off unless dev-up.sh --full --demo (or LS_DEMO=true in local.env).
+      LS_DEMO: ${LS_DEMO:-false}
       LS_DB_HOST: postgres
       LS_POSTGRES_PORT: "5432"
       LS_POSTGRES_DB: ${LS_POSTGRES_DB:?Copy deploy/local.env.example to deploy/local.env}

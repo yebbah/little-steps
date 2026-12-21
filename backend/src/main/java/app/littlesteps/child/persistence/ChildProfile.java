@@ -36,6 +36,17 @@ public class ChildProfile {
 	protected ChildProfile() {
 	}
 
+	/** The Family comes from the tenant, never from an argument. */
+	public ChildProfile(UUID id, String nickname, String ageBand, String interests, String materials,
+			String engagementNotes) {
+		this.id = id;
+		this.nickname = nickname;
+		this.ageBand = ageBand;
+		this.interests = interests;
+		this.materials = materials;
+		this.engagementNotes = engagementNotes;
+	}
+
 	public UUID getId() {
 		return id;
 	}

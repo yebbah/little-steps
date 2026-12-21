@@ -73,4 +73,38 @@ class DemoGuardTests {
 		assertThat(output).doesNotContain("DEMO IDENTITY ON");
 	}
 
+	@Test
+	void resetWithTheFlagOffFailsTheStartInEveryProfile() {
+		for (String profile : new String[] { "local", "test", "prod", "" }) {
+			runner.withPropertyValues("spring.profiles.active=" + profile, "littlesteps.demo.reset=true")
+				.run(ctx -> assertThat(ctx).hasFailed().getFailure().hasStackTraceContaining("littlesteps.demo.reset"));
+			runner.withPropertyValues("spring.profiles.active=" + profile, "littlesteps.demo.reset=true",
+					"littlesteps.demo.enabled=false")
+				.run(ctx -> assertThat(ctx).hasFailed());
+		}
+	}
+
+	@Test
+	void resetWithTheFlagOnStartsInLocalAndTest() {
+		for (String profile : new String[] { "local", "test" }) {
+			runner.withPropertyValues("spring.profiles.active=" + profile, "littlesteps.demo.enabled=true",
+					"littlesteps.demo.reset=true")
+				.run(ctx -> assertThat(ctx).hasNotFailed());
+		}
+	}
+
+	@Test
+	void resetWithTheFlagOnFailsInProdAndWithNoProfile() {
+		runner.withPropertyValues("spring.profiles.active=prod", "littlesteps.demo.enabled=true", "littlesteps.demo.reset=true")
+			.run(ctx -> assertThat(ctx).hasFailed().getFailure().hasStackTraceContaining("not local or test"));
+		runner.withPropertyValues("littlesteps.demo.enabled=true", "littlesteps.demo.reset=true")
+			.run(ctx -> assertThat(ctx).hasFailed().getFailure().hasStackTraceContaining("not local or test"));
+	}
+
+	@Test
+	void resetOffAndFlagOffStartsNormally() {
+		runner.withPropertyValues("spring.profiles.active=prod", "littlesteps.demo.reset=false")
+			.run(ctx -> assertThat(ctx).hasNotFailed());
+	}
+
 }

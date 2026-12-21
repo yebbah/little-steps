@@ -3,6 +3,9 @@
 #
 #   deploy/dev-up.sh           infrastructure only (the app runs from your IDE, Vite proxies to it)
 #   deploy/dev-up.sh --full    also build the app image and run it on the compose network
+#   deploy/dev-up.sh --full --demo   the same with the demo flag on (LS_DEMO=true for the app, and the image is built
+#                              with the demo frontend); --demo without --full changes nothing and prints the one
+#                              setting to add to an IDE run (Story 25.5)
 #
 # Checks every prerequisite first (nothing is changed if one is missing), enables the git hook,
 # checks Ollama, creates deploy/local.env from the example if missing, starts compose and waits
@@ -21,6 +24,7 @@ COMPOSE_FILE="$SCRIPT_DIR/compose.yaml"
 WAIT_TIMEOUT="${LS_WAIT_TIMEOUT:-300}"
 POLL_INTERVAL="${LS_POLL_INTERVAL:-2}"
 FULL=0
+DEMO=0
 
 # In full mode every compose call includes the app service (profile full).
 compose() {
@@ -218,18 +222,45 @@ tailscale_hint() {
 }
 
 usage() {
-  echo "usage: deploy/dev-up.sh [--full]" >&2
+  echo "usage: deploy/dev-up.sh [--full [--demo]]" >&2
   exit 2
 }
 
+# --demo without --full: nothing is started or changed. The app runs from the IDE, so the flag is its to set.
+print_ide_setting() {
+  echo "dev-up: --demo without --full starts nothing. To run the demo from your IDE, add this to the backend run"
+  echo "configuration (the frontend dev server already shows the demo label), then start the stack as usual:"
+  echo "  LS_DEMO=true"
+  echo "To run the whole demo in Docker instead: deploy/dev-up.sh --full --demo"
+}
+
 main() {
-  local arg app
+  local arg app demo
   for arg in "$@"; do
     case "$arg" in
       --full) FULL=1 ;;
+      --demo) DEMO=1 ;;
       *) usage ;;
     esac
   done
+  if [ "$DEMO" -eq 1 ] && [ "$FULL" -eq 0 ]; then
+    print_ide_setting
+    return 0
+  fi
+  if [ "$DEMO" -eq 1 ]; then
+    # Read by compose: the app's LS_DEMO and the frontend build argument VITE_ENABLE_DEMO.
+    export LS_DEMO=true
+  fi
+  # Only "true" or "false": Spring accepts "True" or "1" but the frontend build does not, so the label would go.
+  demo="$(env_value LS_DEMO)"
+  case "$demo" in
+    true | false | "") ;;
+    *)
+      echo "dev-up: LS_DEMO must be true or false (found: $demo). Nothing was changed or started." >&2
+      echo "  fix: set LS_DEMO=true or LS_DEMO=false in deploy/local.env (or the environment)" >&2
+      exit 1
+      ;;
+  esac
 
   echo "dev-up: checking prerequisites"
   check_prerequisites
@@ -265,6 +296,14 @@ main() {
 
   report_state
   print_urls
+  if [ "$FULL" -eq 1 ] && [ "$demo" = "true" ]; then
+    echo
+    echo "Demo data is on: the app runs as a seeded demo Caregiver and shows a \"Demo data\" label."
+    echo "Reset it any time: deploy/dev-seed.sh --reset (needs LS_DEMO=true in deploy/local.env)"
+  elif [ "$FULL" -eq 1 ]; then
+    echo
+    echo "Demo data is off. To turn it on: deploy/dev-up.sh --full --demo"
+  fi
   if [ "$FULL" -eq 1 ]; then tailscale_hint "$app"; fi
 }
 

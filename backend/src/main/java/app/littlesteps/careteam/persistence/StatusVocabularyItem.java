@@ -36,6 +36,14 @@ public class StatusVocabularyItem {
 	protected StatusVocabularyItem() {
 	}
 
+	/** An active word. The Family comes from the tenant, never from an argument. */
+	public StatusVocabularyItem(UUID id, UUID careTeamMemberId, int ordinal, String label) {
+		this.id = id;
+		this.careTeamMemberId = careTeamMemberId;
+		this.ordinal = ordinal;
+		this.label = label;
+	}
+
 	public UUID getId() {
 		return id;
 	}

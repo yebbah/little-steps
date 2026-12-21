@@ -37,4 +37,17 @@ class UuidsTests {
 		assertThat(java.util.stream.Stream.generate(Uuids::v7).limit(1000).distinct().count()).isEqualTo(1000);
 	}
 
+	@Test
+	void namedIdsAreVersion5Variant2AndStable() {
+		UUID id = Uuids.named("demo-family-a");
+		assertThat(id.version()).isEqualTo(5);
+		assertThat(id.variant()).isEqualTo(2);
+		assertThat(Uuids.named("demo-family-a")).isEqualTo(id);
+		assertThat(Uuids.named("demo-family-b")).isNotEqualTo(id);
+		// Pinned: a changed namespace or algorithm would silently change every seeded ID.
+		assertThat(id).hasToString(PINNED_FAMILY_A);
+	}
+
+	private static final String PINNED_FAMILY_A = "9bbf46be-0ffe-5b0d-9353-eff895d5fac5";
+
 }

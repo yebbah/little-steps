@@ -35,6 +35,15 @@ public class ChildSensitivity {
 	protected ChildSensitivity() {
 	}
 
+	/** The Family comes from the tenant, never from an argument. */
+	public ChildSensitivity(UUID id, UUID childProfileId, int ordinal, String text, boolean avoid) {
+		this.id = id;
+		this.childProfileId = childProfileId;
+		this.ordinal = ordinal;
+		this.text = text;
+		this.avoid = avoid;
+	}
+
 	public UUID getId() {
 		return id;
 	}

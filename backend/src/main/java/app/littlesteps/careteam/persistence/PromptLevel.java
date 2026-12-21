@@ -33,6 +33,13 @@ public class PromptLevel {
 	protected PromptLevel() {
 	}
 
+	/** An active level. The Family comes from the tenant, never from an argument. */
+	public PromptLevel(UUID id, int ordinal, String label) {
+		this.id = id;
+		this.ordinal = ordinal;
+		this.label = label;
+	}
+
 	public UUID getId() {
 		return id;
 	}

@@ -41,6 +41,15 @@ public class GoalPeriod {
 	protected GoalPeriod() {
 	}
 
+	/** A current period. The Family comes from the tenant, never from an argument. */
+	public GoalPeriod(UUID id, UUID careTeamMemberId, LocalDate startsOn, LocalDate endsOn) {
+		this.id = id;
+		this.careTeamMemberId = careTeamMemberId;
+		this.startsOn = startsOn;
+		this.endsOn = endsOn;
+		this.status = "current";
+	}
+
 	public UUID getId() {
 		return id;
 	}

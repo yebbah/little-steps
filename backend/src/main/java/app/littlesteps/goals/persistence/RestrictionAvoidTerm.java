@@ -32,6 +32,14 @@ public class RestrictionAvoidTerm {
 	protected RestrictionAvoidTerm() {
 	}
 
+	/** The Family comes from the tenant, never from an argument. */
+	public RestrictionAvoidTerm(UUID id, UUID restrictionId, int ordinal, String term) {
+		this.id = id;
+		this.restrictionId = restrictionId;
+		this.ordinal = ordinal;
+		this.term = term;
+	}
+
 	public UUID getId() {
 		return id;
 	}

@@ -32,6 +32,14 @@ public class MemberPromptLevel {
 	protected MemberPromptLevel() {
 	}
 
+	/** The Family comes from the tenant, never from an argument. */
+	public MemberPromptLevel(UUID id, UUID careTeamMemberId, UUID promptLevelId, String label) {
+		this.id = id;
+		this.careTeamMemberId = careTeamMemberId;
+		this.promptLevelId = promptLevelId;
+		this.label = label;
+	}
+
 	public UUID getId() {
 		return id;
 	}

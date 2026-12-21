@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { t } from '../i18n/messages.ts'
 import { InstallOffer } from '../pwa/InstallOffer.tsx'
 import { StatusLineProvider } from '../surfaces/StatusLineProvider.tsx'
+import { DemoLabelSlot } from './demoSlots.tsx'
 import { NavItems } from './NavItems.tsx'
 import { StatusProvider } from './StatusProvider.tsx'
 import { usePinnedBottom } from './usePinnedBottom.ts'
@@ -42,6 +43,7 @@ function ShellFrame() {
       </nav>
       <main id="main-content" tabIndex={-1} ref={mainRef} className={styles.main}>
         <div className={styles.content}>
+          {DemoLabelSlot && <DemoLabelSlot />}
           <Outlet />
         </div>
       </main>

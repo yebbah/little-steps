@@ -1,14 +1,21 @@
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { pwa } from './pwa.config.ts'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [react(), VitePWA(pwa)],
-  // The component gallery exists only in local and test builds (Story 2.1). The flag comes from
-  // .env.development and .env.test; a production build ignores it, whatever the environment says.
-  define: mode !== 'development' && mode !== 'test' ? { 'import.meta.env.VITE_ENABLE_GALLERY': JSON.stringify('false') } : {},
+  define: {
+    // The component gallery exists only in local and test builds (Story 2.1). The flag comes from
+    // .env.development and .env.test; a production build ignores it, whatever the environment says.
+    ...(mode !== 'development' && mode !== 'test' ? { 'import.meta.env.VITE_ENABLE_GALLERY': JSON.stringify('false') } : {}),
+    // The demo label and Caregiver switcher (Story 25.5) are built in only when VITE_ENABLE_DEMO=true: from
+    // .env.development and .env.test, or the environment (the Dockerfile build argument of dev-up.sh --full --demo).
+    // Any other value, or none, is false in every mode, so the default build holds none of their code or copy.
+    'import.meta.env.VITE_ENABLE_DEMO': JSON.stringify(loadEnv(mode, process.cwd(), 'VITE_').VITE_ENABLE_DEMO === 'true' ? 'true' : 'false'),
+  },
   test: {
     // Vitest: unit tests live next to the code. The coverage report is uploaded by CI.
     include: ['src/**/*.test.{ts,tsx}'],

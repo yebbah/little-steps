@@ -2,7 +2,7 @@
 title: 'Story 25.5: Demo seed, reset and indicator'
 type: 'feature'
 created: '2026-11-24'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: '29d9128e2c1eadbb12f0e7c0049e51afc1e487c1'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -64,19 +64,46 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Uuids.named`, the `shared` seed interface, the runner in `family`, and a contributor in each of `family`, `child`, `careteam`, `goals`
-- [ ] Reset mode and `deploy/dev-seed.sh`; `dev-up.sh --demo`, compose and Dockerfile; shell tests and CI wiring
-- [ ] `VITE_ENABLE_DEMO` flag, label, switcher, catalog copy, session hook
-- [ ] Backend tests for every seed matrix row; unit and component tests; bundle tests; e2e (label, switch and wipe, axe light and dark) with the updated fixtures
-- [ ] README and CONTRIBUTING; the Epic 25 release note; epic file, index and sprint status; changelog and security report
+- [x] `Uuids.named`, the `shared` seed interface, the runner in `family`, and a contributor in each of `family`, `child`, `careteam`, `goals`
+- [x] Reset mode and `deploy/dev-seed.sh`; `dev-up.sh --demo`, compose and Dockerfile; shell tests and CI wiring
+- [x] `VITE_ENABLE_DEMO` flag, label, switcher, catalog copy, session hook
+- [x] Backend tests for every seed matrix row; unit and component tests; bundle tests; e2e (label, switch and wipe, axe light and dark) with the updated fixtures
+- [x] README and CONTRIBUTING; the Epic 25 release note; epic file, index and sprint status; changelog and security report
 
 **Acceptance Criteria:** the Story 25.5 acceptance criteria in the epic file.
 
 ## Implementation Notes
 
+- Contributors are `child.domain.DemoChildSeed`, `careteam.domain.DemoCareTeamSeed` and `goals.domain.DemoGoalsSeed`, marked `@DemoSeed` (`shared.api`: profile `local` or `test`, flag on). `family.domain.DemoSeedRunner` seeds Caregivers, Families and memberships and runs them per Family inside `TenantContext.open(familyId)`. Each row is saved on its own (`saveAndFlush`), so `created_at` order follows the seed order.
+- The reset needed a runner that works without a web server: `LittlestepsApplication.main` sets `WebApplicationType.NONE` when `LS_DEMO_RESET=true` (or `--littlesteps.demo.reset=true`) and exits afterwards; `CaregiverFilter` is `@ConditionalOnWebApplication`. `DemoGuard` fails the start for a reset without the flag.
+- The demo copy has a catalog of its own (`frontend/src/demo/messages.ts`) so the default bundle holds none of it; the main catalog is untouched. `DemoSession.choose` now answers `true` or `false` and keeps the current Caregiver on a failed read.
+- The test profile sets `littlesteps.demo.seed=false`; the seed tests seed through the runner themselves.
+- `deploy/release-notes.sh 25` needs the tag `epic-24`, which does not exist (Epic 24 is P2 and not built). The note was generated with a temporary local tag on the commit before Story 25.1 and the tag deleted; the commit hash in the note is to be replaced with the squash commit (CONTRIBUTING, "Finishing an epic").
+- The review pass ran (triage below). Committed on 2026-12-21 without the security scan, by maintainer decision: the scan fails on findings published after 2026-11-24 in dependencies and images already in `main`, plus an expired `dhi.io` login. Tracked in #193. Still to do: the PR (it must link the sprint change proposal and say `Closes #178`) and closing the issues after validation.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Reviewers: BH blind, EC edge, VG verification gap (three separate subagents). The review diff left out the spec, sprint status, the Epic 25 context, `package-lock.json` and the two generated API files.
+
+| # | Finding | Verdict | Route | Evidence |
+|---|---------|---------|-------|----------|
+| 1 | The reset path through `main` (no web server, exit code) is run by no test; the `LS_DEMO_RESET` fallback is checked by a tautology; a reset requested through a system property or `SPRING_APPLICATION_JSON` resets but keeps serving [VG, BH, EC] | high | patch, fixed | `DemoReset` also reads the system property, the env source is injectable, and the exit is extracted so a test drives the real path and a failing reset exits non-zero |
+| 2 | Two quick `choose` calls: the second read failing restores a transient "unresolved, no sub" state and an unverified Caregiver, so the session is stuck; and a superseded call still returns `true` or `false`, so the wrong result is announced [EC, BH, VG] | medium | patch, fixed | the session restores the last settled state, and `choose` returns whether its own answer is the one in effect; tests with overlapping calls |
+| 3 | A demo chunk that fails to load (offline, stale deploy) rejects the lazy import and reaches the router error element, breaking every screen [EC] | medium | patch, fixed | each slot sits in an error boundary that renders nothing; test |
+| 4 | `Uuids.named` is pinned only to a self-generated value; the algorithm is not checked against the RFC 9562 vector [BH] | medium | patch, fixed | a test against the published DNS-namespace vector |
+| 5 | The seed's period dates use the JVM's zone, not the Family's `Europe/Paris` [EC, BH] | low | patch, fixed | dates come from `LocalDate.now(ZoneId.of(...))`; the clock-dependent assertion is fixed |
+| 6 | `LS_DEMO` set as `True` or `1` is accepted by Spring and `dev-seed.sh` but not by Vite, so the label silently disappears; `dev-up --full` does not say whether demo is on; `dev-seed.sh` inherits a stray `LS_DB_HOST` or `SPRING_DATASOURCE_*` [EC, BH] | low | patch, fixed | `dev-up.sh` and `dev-seed.sh` accept only `true` or `false`, `dev-up --full` prints the demo state, `dev-seed.sh` sets its own database host and clears the datasource overrides; shell tests |
+| 7 | The `DemoGuard` reset-without-flag branch has no unit test [BH] | low | patch, fixed | unit tests for reset with the flag off, and for reset or flag on outside `local` and `test` |
+| 8 | Docs: the README repeats CONTRIBUTING; nothing says a reset discards edits, a stray `LS_DEMO_RESET=true` resets on every start, a failed reset is fixed by running it again, the seeded period lasts 13 months, or that the normal image carries the demo only when `LS_DEMO=true` is set [BH] | low | patch, fixed | README links to CONTRIBUTING; the sentences added there |
+| 9 | Records inconsistent (release note `Status`, backend test count, the commit row, changelog "Fixed" empty although the failed-switch bug is fixed, "working tree" scanned, placeholders) [BH] | low | patch, fixed | finished after the fixes, in the finishing step |
+| 10 | `reset` and `seed` are not one transaction, so a failing seed leaves the demo data empty [BH, EC] | low | rejected | the tenant resolver cannot change Family inside one transaction (`validateExistingCurrentSessions`); the error exits non-zero and running the reset again repairs it, now documented |
+| 11 | Two instances starting at once can collide on a key; the default Caregiver is the earliest created, so a re-created `demo-a` could differ [EC] | low | rejected | demo data on one instance (AD-17); a reset recreates in order with distinct timestamps |
+| 12 | `--demo` exports `LS_DEMO` for one run while `dev-seed.sh` needs it in `local.env` [BH] | low | rejected | the refusal message names the setting; both are documented |
+| 13 | The seed's insert helper is copied into three contributors and Family B is special-cased in each [BH] | low | rejected | cosmetic; the three modules own different tables |
+| 14 | `loadEnv` uses the working directory; `clean_value` strips a ` #` in a password [EC] | low | rejected | Vite and the scripts always run from the package or repo root; generated passwords carry no ` #` |
+| 15 | The spec says a contributor in `family`, but `family` has the runner; an idempotent seed does not repair edited rows; `demo-bundle.test.ts` is slow [EC, BH] | low | rejected | the runner is `family`'s part; insert-only is the specified behaviour; the cost is accepted |
 
 ## Design Notes
 

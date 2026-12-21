@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,8 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
  * request is answered {@code 401 unauthenticated} through the problem handler. Story 3.1 replaces
  * this temporary filter with Spring Security.
  */
+// Not in a demo reset, which runs without a web server (Story 25.5).
+@ConditionalOnWebApplication
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 class CaregiverFilter extends OncePerRequestFilter {

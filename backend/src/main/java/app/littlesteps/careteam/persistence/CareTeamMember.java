@@ -35,6 +35,14 @@ public class CareTeamMember {
 	protected CareTeamMember() {
 	}
 
+	/** The Family comes from the tenant, never from an argument. */
+	public CareTeamMember(UUID id, String role, String discipline, String careSetting) {
+		this.id = id;
+		this.role = role;
+		this.discipline = discipline;
+		this.careSetting = careSetting;
+	}
+
 	public UUID getId() {
 		return id;
 	}

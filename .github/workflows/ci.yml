@@ -222,6 +222,7 @@ jobs:
           deploy/tests/check-images.test.sh
           deploy/tests/realm.test.sh
           deploy/tests/dev-scripts.test.sh
+          deploy/tests/dev-seed.test.sh
           deploy/tests/check-urls.test.sh
           deploy/tests/check-records.test.sh
 

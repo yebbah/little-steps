@@ -1,0 +1,11 @@
+/* A quiet strip above the screen: text on a bordered chip, so it never relies on colour alone. */
+.label {
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: var(--space-outline-width) solid var(--color-outline-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-weight: 700;
+}

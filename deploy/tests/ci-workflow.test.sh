@@ -55,6 +55,8 @@ lacks "frontend: the drift check never skips" "$CI" 'api:check script arrives|sk
 has "backend: required test reports are checked" "$CI" 'ModularityTests PersistenceBaselineTests'
 has "backend: a missing report fails the job" "$CI" 'was not produced'
 has "shellcheck on deploy and hooks" "$CI" 'shellcheck deploy/\*\.sh .*\.githooks/\*'
+has "scripts: the dev-seed tests run" "$CI" 'deploy/tests/dev-seed\.test\.sh'
+has "scripts: the dev-scripts tests run" "$CI" 'deploy/tests/dev-scripts\.test\.sh'
 has "images.yaml digest check" "$CI" 'run: deploy/check-images\.sh'
 has "action pinning check" "$CI" 'run: deploy/check-actions\.sh'
 lacks "the image is never pushed" "$CI" 'docker push|push: true'

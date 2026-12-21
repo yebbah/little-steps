@@ -133,3 +133,117 @@ test('a 401 gives null and forgets the stored sub', async () => {
   await offline.refresh()
   expect(offline.state().sub).toBeNull()
 })
+
+test('choose keeps the current Caregiver when the session read fails, and answers failed', async () => {
+  let fail = false
+  const session = createDemoSession(async () => {
+    if (fail) throw new TypeError('Failed to fetch')
+    return answer('demo-a')
+  })
+  await session.refresh()
+  const before = session.info()
+  const seen: (string | null)[] = []
+  session.subscribe(() => seen.push(session.state().sub))
+  fail = true
+  expect(await session.choose('id-b')).toBe('failed')
+  // Unknown while it asked, then the same sub again: the data layer wipes nothing for the same sub.
+  expect(seen).toEqual([null, 'demo-a'])
+  expect(session.state()).toEqual({ resolved: true, sub: 'demo-a' })
+  expect(session.info()).toBe(before)
+  expect(localStorage.getItem('littlesteps.demoCaregiver')).toBeNull()
+})
+
+test('choose keeps the previous choice when a 401 answers', async () => {
+  let deny = false
+  const session = createDemoSession(async () => {
+    if (deny) throw new ApiError(401)
+    return answer('demo-a')
+  })
+  await session.choose('id-a')
+  deny = true
+  expect(await session.choose('id-b')).toBe('failed')
+  expect(localStorage.getItem('littlesteps.demoCaregiver')).toBe('id-a')
+  expect(session.state().sub).toBe('demo-a')
+})
+
+test('choose answers switched when the new Caregiver was read', async () => {
+  const session = createDemoSession(async () => answer('demo-b'))
+  expect(await session.choose('id-demo-b')).toBe('switched')
+  expect(session.state()).toEqual({ resolved: true, sub: 'demo-b' })
+})
+
+function deferred() {
+  const reads: { resolve: (v: ReturnType<typeof answer>) => void; reject: (e: unknown) => void }[] = []
+  const read = () => new Promise<ReturnType<typeof answer>>((resolve, reject) => reads.push({ resolve, reject }))
+  return { reads, read }
+}
+
+test('an older choose that settles after a newer one never overwrites state, info or the stored sub', async () => {
+  const { reads, read } = deferred()
+  const session = createDemoSession(read)
+  const first = session.choose('id-a')
+  const second = session.choose('id-b')
+  reads[1].resolve(answer('demo-b'))
+  expect(await second).toBe('switched')
+  reads[0].resolve(answer('demo-a'))
+  expect(await first).toBe('superseded')
+  expect(session.state()).toEqual({ resolved: true, sub: 'demo-b' })
+  expect(session.info()?.sub).toBe('demo-b')
+  expect(localStorage.getItem('littlesteps.lastSub')).toBe('demo-b')
+  expect(localStorage.getItem('littlesteps.demoCaregiver')).toBe('id-b')
+})
+
+test('an older choose whose read fails after a newer one succeeded restores nothing', async () => {
+  const { reads, read } = deferred()
+  const session = createDemoSession(read)
+  const first = session.choose('id-a')
+  const second = session.choose('id-b')
+  reads[1].resolve(answer('demo-b'))
+  await second
+  reads[0].reject(new TypeError('Failed to fetch'))
+  expect(await first).toBe('superseded')
+  expect(session.state()).toEqual({ resolved: true, sub: 'demo-b' })
+  expect(localStorage.getItem('littlesteps.demoCaregiver')).toBe('id-b')
+})
+
+test('a second choose whose read fails goes back to the last settled Caregiver, not an unresolved state', async () => {
+  const { reads, read } = deferred()
+  const session = createDemoSession(read)
+  const settled = session.choose('id-a')
+  reads[0].resolve(answer('demo-a'))
+  expect(await settled).toBe('switched')
+  const first = session.choose('id-b')
+  const second = session.choose('id-c')
+  reads[0 + 2].reject(new TypeError('Failed to fetch'))
+  expect(await second).toBe('failed')
+  reads[1].resolve(answer('demo-b'))
+  expect(await first).toBe('superseded')
+  expect(session.state()).toEqual({ resolved: true, sub: 'demo-a' })
+  expect(session.info()?.sub).toBe('demo-a')
+  expect(localStorage.getItem('littlesteps.demoCaregiver')).toBe('id-a')
+})
+
+test('a refresh started after a choose wins over it, and the choose answers superseded', async () => {
+  const { reads, read } = deferred()
+  const session = createDemoSession(read)
+  const choosing = session.choose('id-b')
+  const refreshing = session.refresh()
+  reads[1].resolve(answer('demo-b'))
+  await refreshing
+  reads[0].resolve(answer('demo-x'))
+  expect(await choosing).toBe('superseded')
+  expect(session.state()).toEqual({ resolved: true, sub: 'demo-b' })
+})
+
+test('a refresh that settles after a newer choose does not overwrite it', async () => {
+  const { reads, read } = deferred()
+  const session = createDemoSession(read)
+  const refreshing = session.refresh()
+  const choosing = session.choose('id-b')
+  reads[1].resolve(answer('demo-b'))
+  expect(await choosing).toBe('switched')
+  reads[0].resolve(answer('demo-old'))
+  await refreshing
+  expect(session.state().sub).toBe('demo-b')
+  expect(localStorage.getItem('littlesteps.lastSub')).toBe('demo-b')
+})

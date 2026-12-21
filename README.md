@@ -40,6 +40,8 @@ docker login dhi.io                       # Docker Hardened Images account
 (cd frontend && npm ci)                   # frontend dependencies
 deploy/dev-up.sh                          # checks prerequisites, enables the git hook, starts the stack
 deploy/dev-up.sh --full                   # same, plus builds and runs the app image (the product as it ships)
+deploy/dev-up.sh --full --demo            # same with demo data on: seeded demo Caregivers and a "Demo data" label
+deploy/dev-seed.sh --reset                # delete the seeded demo data and seed it again (needs LS_DEMO=true)
 ```
 
 `deploy/dev-up.sh` works from any directory. It checks every prerequisite first and prints one fix step for anything missing, before changing anything. Then it sets `git config core.hooksPath .githooks` (the pre-commit security scan), checks Ollama, creates `deploy/local.env` from the example if it is missing (change the placeholder values when you like), starts PostgreSQL, Keycloak and Mailpit and waits until they are healthy. Running it again while the stack is up changes nothing and reports the state; with `--full` it also rebuilds the image (cached layers are reused) and checks the app's health again.
@@ -98,6 +100,7 @@ deploy/tests/security-scan.test.sh                     # tests for the security 
 deploy/check-images.sh                                 # compose.yaml and images.yaml must agree
 deploy/tests/check-images.test.sh && deploy/tests/realm.test.sh   # tests for the image check and the Keycloak realm
 deploy/tests/dev-scripts.test.sh                       # tests for dev-up.sh and dev-down.sh (stubs, no real Docker)
+deploy/tests/dev-seed.test.sh                          # tests for dev-seed.sh (a stub backend, no database)
 deploy/tests/check-urls.test.sh                        # tests for check-urls.sh (stub curl and nc)
 shellcheck deploy/*.sh deploy/tests/*.sh .githooks/*    # brew install shellcheck
 ```
@@ -136,7 +139,9 @@ The frontend has no hand-written API types and no inline UI text: sentences go i
 
 **App shell and navigation.** `frontend/src/shell/` holds the router (React Router, a data router), the skip link, `<nav>` (bottom nav under 600px, left rail from 600px) and `<main>`, five placeholder screens and one `role="status"` region written only through `useStatus()`. Every route change sets the document title and focuses the `<h1>`; Back restores scroll and focus. Reloading a deep link works in `npm run dev`; the full-mode image needs the fallback tracked in #124.
 
-**Demo identity.** Until sign-in arrives (Epic 3), every `/api/v1` endpoint except `/api/v1/ping` answers `401`. For development, set `LS_DEMO=true` (profile `local` or `test` only) to run as a demo Caregiver and switch with the `X-Demo-Caregiver` header; `GET /api/v1/session` shows who you are. The read-only endpoints `GET /api/v1/child-profile`, `/care-team-members`, `/prompt-levels`, `/goal-periods`, `/goals`, `/strategies` and `/restrictions` (Stories 25.3 and 25.4) are empty until the demo seed of Story 25.5; With the flag on, any caller can act as any Caregiver, and the app logs a `DEMO IDENTITY ON` warning at start: never expose it to other devices or the internet (Tailscale Funnel, a shared tailnet) while `LS_DEMO` is on. The rules, including the Guardrail, are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md#demo-identity-and-tenancy). Anything the app suggests is checked by the `Guardrail` against Restrictions and "avoid" sensitivities, with cases in `eval/guardrails/` that run in `./mvnw verify`.
+**Demo identity.** Until sign-in arrives (Epic 3), every `/api/v1` endpoint except `/api/v1/ping` answers `401`. For development, set `LS_DEMO=true` (profile `local` or `test` only) to run as a demo Caregiver and switch with the `X-Demo-Caregiver` header; `GET /api/v1/session` shows who you are. The read-only endpoints `GET /api/v1/child-profile`, `/care-team-members`, `/prompt-levels`, `/goal-periods`, `/goals`, `/strategies` and `/restrictions` (Stories 25.3 and 25.4) are filled by the demo seed of Story 25.5 (below); with the flag on, any caller can act as any Caregiver, and the app logs a `DEMO IDENTITY ON` warning at start: never expose it to other devices or the internet (Tailscale Funnel, a shared tailnet) while `LS_DEMO` is on. The rules, including the Guardrail, are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md#demo-identity-and-tenancy).
+
+**Demo data.** `deploy/dev-up.sh --full --demo` runs the app with two invented demo Families, a "Demo data" label on every screen and a Caregiver switcher in Settings; `deploy/dev-seed.sh --reset` seeds them again and discards any changes. How to run it from the IDE, what is seeded and the rules are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md#demo-seed-reset-and-indicator). Anything the app suggests is checked by the `Guardrail` against Restrictions and "avoid" sensitivities, with cases in `eval/guardrails/` that run in `./mvnw verify`.
 
 **Device data layer.** `frontend/src/data/` is the one way the frontend reads and saves; the rules are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md#frontend-data-layer).
 
@@ -197,7 +202,7 @@ backend/            Spring Boot, Maven, root package app.littlesteps, one packag
 frontend/           React + Vite PWA
 content/            curated content YAML
 eval/guardrails/    AI guardrail evaluation cases
-deploy/             security scan, Docker Compose stack, image manifest (images.yaml), Keycloak realm, `dev-up.sh`, `dev-down.sh`, `check-urls.sh` and `release-notes.sh`, tests, and the app `Dockerfile`
+deploy/             security scan, Docker Compose stack, image manifest (images.yaml), Keycloak realm, `dev-up.sh`, `dev-down.sh`, `dev-seed.sh`, `check-urls.sh` and `release-notes.sh`, tests, and the app `Dockerfile`
 security/           vulnerability scan exceptions
 .githooks/          git hooks (pre-commit runs the security scan)
 .github/            issue templates (deferred items) and the CI workflow (workflows/ci.yml)

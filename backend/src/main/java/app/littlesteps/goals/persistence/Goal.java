@@ -101,6 +101,63 @@ public class Goal {
 	protected Goal() {
 	}
 
+	/** A Care Team Goal: prescribed, confirmed, Source the Care Team Member. The Family comes from the tenant. */
+	private static Goal prescribed(UUID id, UUID goalPeriodId, String domain, String text, UUID careTeamMemberId,
+			String goalType, String context) {
+		Goal goal = new Goal();
+		goal.id = id;
+		goal.goalPeriodId = goalPeriodId;
+		goal.domain = domain;
+		goal.description = text;
+		goal.sourceKind = "care_team_member";
+		goal.sourceId = careTeamMemberId;
+		goal.origin = "prescribed";
+		goal.originalText = text;
+		goal.goalType = goalType;
+		goal.context = context;
+		goal.reviewStatus = "confirmed";
+		goal.lineage = "new";
+		return goal;
+	}
+
+	/** A Structured Care Team Goal with a Criterion of the given kind (and, for trials, "out of"). */
+	public static Goal prescribedStructured(UUID id, UUID goalPeriodId, String domain, String text,
+			UUID careTeamMemberId, String context, String criterionKind, int target, Integer outOf,
+			UUID criterionPromptLevelId, String criterionContext) {
+		Goal goal = prescribed(id, goalPeriodId, domain, text, careTeamMemberId, "structured", context);
+		goal.criterionKind = criterionKind;
+		goal.criterionTarget = target;
+		goal.criterionOutOf = outOf;
+		goal.criterionPromptLevelId = criterionPromptLevelId;
+		goal.criterionContext = criterionContext;
+		return goal;
+	}
+
+	/** A Narrative Care Team Goal: no Criterion. */
+	public static Goal prescribedNarrative(UUID id, UUID goalPeriodId, String domain, String text,
+			UUID careTeamMemberId, String context) {
+		return prescribed(id, goalPeriodId, domain, text, careTeamMemberId, "narrative", context);
+	}
+
+	/** A Narrative Goal proposed by a Caregiver to a Care Team Member: Source the Caregiver, not yet discussed. */
+	public static Goal parentProposed(UUID id, UUID goalPeriodId, String domain, String text, UUID caregiverId,
+			UUID proposedToCareTeamMemberId) {
+		Goal goal = new Goal();
+		goal.id = id;
+		goal.goalPeriodId = goalPeriodId;
+		goal.domain = domain;
+		goal.description = text;
+		goal.sourceKind = "caregiver";
+		goal.sourceId = caregiverId;
+		goal.origin = "parent_proposed";
+		goal.originalText = text;
+		goal.goalType = "narrative";
+		goal.reviewStatus = "proposed";
+		goal.proposedTo = proposedToCareTeamMemberId;
+		goal.lineage = "new";
+		return goal;
+	}
+
 	public UUID getId() {
 		return id;
 	}

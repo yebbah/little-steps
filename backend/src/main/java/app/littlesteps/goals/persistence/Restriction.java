@@ -53,6 +53,21 @@ public class Restriction {
 	protected Restriction() {
 	}
 
+	/**
+	 * A Restriction prescribed by a Care Team Member, of a Goal or (null Goal) of the Family. The Family comes from
+	 * the tenant, never from an argument.
+	 */
+	public static Restriction prescribed(UUID id, UUID goalId, UUID careTeamMemberId, String text) {
+		Restriction restriction = new Restriction();
+		restriction.id = id;
+		restriction.goalId = goalId;
+		restriction.sourceKind = "care_team_member";
+		restriction.sourceId = careTeamMemberId;
+		restriction.origin = "prescribed";
+		restriction.originalText = text;
+		return restriction;
+	}
+
 	public UUID getId() {
 		return id;
 	}
