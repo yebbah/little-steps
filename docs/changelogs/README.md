@@ -6,6 +6,7 @@ Newest first. Add a line here with every new changelog.
 
 | Story | Title | Changelog |
 |---|---|---|
+| 26.3 | String Catalog and tone check | [story-26-3-string-catalog-and-tone-check.md](story-26-3-string-catalog-and-tone-check.md) |
 | 26.2 | Design tokens, type and Domain tints in SwiftUI | [story-26-2-design-tokens-type-and-domain-tints-in-swiftui.md](story-26-2-design-tokens-type-and-domain-tints-in-swiftui.md) |
 | 26.1 | The iPhone project, CI, and the web stack removed | [story-26-1-the-iphone-project-ci-and-the-web-stack-removed.md](story-26-1-the-iphone-project-ci-and-the-web-stack-removed.md) |
 | 25.3 | Child, Care Team and Goal model with read APIs | [story-25-3-child-care-team-and-goal-model-with-read-apis.md](story-25-3-child-care-team-and-goal-model-with-read-apis.md) |

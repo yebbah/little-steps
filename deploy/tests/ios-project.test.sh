@@ -4,6 +4,7 @@
 #   - DEVELOPMENT_TEAM in ios/project.yml is only "${DEVELOPMENT_TEAM}" and no team ID (DEVELOPMENT_TEAM or the
 #     XcodeGen DevelopmentTeam attribute) is written anywhere in ios/;
 #   - the Finmo-style settings (Swift 6, MainActor default isolation, approachable concurrency, iOS 27.0, iPhone, portrait);
+#   - the app target sets SWIFT_EMIT_LOC_STRINGS: NO, so builds never write into the String Catalog (Story 26.3);
 #   - the AD-1 source folders exist;
 #   - no Swift package is declared (no third-party code without review);
 #   - every launch-argument read in the app sits inside #if DEBUG, so a Release build has none.
@@ -45,6 +46,14 @@ rule_settings() { # IOS
   return "$bad"
 }
 
+# The app target (the "  LittleSteps:" block under targets) must set SWIFT_EMIT_LOC_STRINGS: NO.
+rule_emit_loc() { # IOS
+  awk '
+    /^  [A-Za-z]+:/ { app = ($0 ~ /^  LittleSteps:/) }
+    app && /^[[:space:]]+SWIFT_EMIT_LOC_STRINGS:[[:space:]]*NO([[:space:]]|$)/ { found = 1 }
+    END { exit found ? 0 : 1 }' "$1/project.yml" || { echo "the app target does not set SWIFT_EMIT_LOC_STRINGS: NO"; return 1; }
+}
+
 rule_folders() { # IOS
   local d bad=0
   for d in App Domain Models Services Features Shared Resources; do
@@ -75,7 +84,7 @@ rule_debug_args() { # IOS
 }
 
 # ---- the real project ----
-for r in team settings folders packages debug_args; do
+for r in team settings emit_loc folders packages debug_args; do
   out="$("rule_$r" "$IOS" 2>&1)" && ok "ios/: rule $r holds" || ko "ios/: rule $r" "$out"
 done
 
@@ -93,6 +102,12 @@ plant; printf '    attributes:\n      DevelopmentTeam: ABCDE12345\n' >> "$TMP/io
 expect_fail "a team ID as the XcodeGen DevelopmentTeam attribute" team
 plant; sed -i.bak 's/SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor/SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated/' "$TMP/ios/project.yml"
 expect_fail "a changed default isolation" settings
+plant; sed -i.bak 's/SWIFT_EMIT_LOC_STRINGS: NO/SWIFT_EMIT_LOC_STRINGS: YES/' "$TMP/ios/project.yml"
+expect_fail "SWIFT_EMIT_LOC_STRINGS set to YES" emit_loc
+plant; sed -i.bak '/SWIFT_EMIT_LOC_STRINGS/d' "$TMP/ios/project.yml"
+expect_fail "SWIFT_EMIT_LOC_STRINGS removed" emit_loc
+plant; sed -i.bak 's/^\(.*\)SWIFT_EMIT_LOC_STRINGS: NO.*/\1X: 1/' "$TMP/ios/project.yml"; printf '  LittleStepsTests2:\n    settings:\n      base:\n        SWIFT_EMIT_LOC_STRINGS: NO\n' >> "$TMP/ios/project.yml"
+expect_fail "SWIFT_EMIT_LOC_STRINGS set on another target only" emit_loc
 plant; rm -rf "$TMP/ios/LittleSteps/Domain"
 expect_fail "a missing Domain folder" folders
 plant; printf 'packages:\n  Some:\n    url: https://example.invalid/some\n' >> "$TMP/ios/project.yml"
