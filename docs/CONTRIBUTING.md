@@ -59,7 +59,7 @@ Example: `feature/epic-01-issue-28-hardened-local-infrastructure`.
 
 ## Continuous integration
 
-- CI ([ci.yml](../.github/workflows/ci.yml)) runs on every push and pull request. The jobs, secrets, artifacts and caches are in the [README](../README.md#continuous-integration); the flow is in [workflow.md](workflow.md#5-continuous-integration).
+- CI ([ci.yml](../.github/workflows/ci.yml)) runs on every push and pull request. The iOS job runs only on pull requests and on `main`, so a pull request runs it once and a tag push not at all (hosted macOS runners are scarce). The jobs, secrets, artifacts and caches are in the [README](../README.md#continuous-integration); the flow is in [workflow.md](workflow.md#5-continuous-integration).
 - A PR is merged only when all CI jobs are green. Never merge on red, never skip or disable a job to get green, and never rerun a failing job until it passes without finding out why (a flaky test becomes a `deferred` issue).
 - A change to the CI workflow follows the same rules as code: spec first when it changes what a spec requires (for example which scans run in CI), and every action is pinned to a full commit SHA.
 - CI has three jobs, all required on `main`: the repository checks, the secret scan, and the iPhone unit tests on GitHub's hosted `xcode-27` image (spine AD-19). Tools CI downloads (gitleaks, XcodeGen) are pinned by version and checksum.

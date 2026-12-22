@@ -89,7 +89,7 @@ Rule: [Continuous integration](CONTRIBUTING.md#continuous-integration). Jobs and
 flowchart LR
   E["push or pull request"] --> J1["Checks<br/>action SHA pins, shellcheck,<br/>records, check-script tests"]
   E --> J2["Secret scan<br/>gitleaks over the history"]
-  E --> J3["iOS<br/>xcodegen, xcodebuild test<br/>(xcode-27 image)"]
+  E -- "pull request or main" --> J3["iOS<br/>xcodegen, xcodebuild test<br/>(xcode-27 image)"]
   J1 --> G{"All three green?"}
   J2 --> G
   J3 --> G

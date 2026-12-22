@@ -25,6 +25,7 @@ lacks() {
 
 has "runs on push" "$CI" '^  push:'
 has "runs on pull request" "$CI" '^  pull_request:'
+has "iOS: runs on pull requests and main only (#238)" "$CI" "if: github.event_name == 'pull_request' \|\| github.ref == 'refs/heads/main'"
 has "scripts: the records check runs on pull requests only" "$CI" "if: github.event_name == 'pull_request'"
 has "scripts: the records check runs" "$CI" 'run: deploy/check-records.sh "origin/.BASE_REF"'
 has "scripts: the records check has the full history" "$CI" 'fetch-depth: 0'
