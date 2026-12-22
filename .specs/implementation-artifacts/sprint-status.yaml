@@ -83,7 +83,13 @@ development_status:
   26-6-the-tab-shell-settings-and-the-component-gallery: backlog
   epic-26-retrospective: optional
 
-  epic-27: backlog
+  epic-27: backlog  # approved 2026-12-22; stories #211 to #216
+  27-1-family-caregiver-and-the-write-path: backlog
+  27-2-child-profile-and-care-team: backlog
+  27-3-goal-periods-and-goals: backlog
+  27-4-strategies-restrictions-and-the-guardrail: backlog
+  27-5-curated-content-in-the-app: backlog
+  27-6-demo-data-and-the-demo-data-label: backlog
   epic-27-retrospective: optional
 
   epic-3: backlog  # rewritten: first launch, consent, the Family on this phone; its old stories 3.1 to 3.10 are superseded

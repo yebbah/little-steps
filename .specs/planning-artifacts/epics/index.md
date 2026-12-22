@@ -17,7 +17,7 @@ LittleSteps v1 is split into small, feature-sized epics. Each epic is built, tes
   - The epic's release note is written in `docs/release-notes/` (AD-27).
 - **GitHub tracking:**
   - Each epic has a parent issue (Epic N is issue #N+1, except Epic 24; see [Issues](../../../docs/CONTRIBUTING.md#issues)).
-  - Each story gets a sub-issue, labelled `story` and `P1` or `P2`, when its epic is approved. Epic 1 is #26–#34, Epic 2 is #35–#42 plus #104–#106 (Stories 2.9 to 2.11), Epic 25 is #178 with stories #179–#183, Epics 26–28 are #194–#196, and Epic 26's stories are #203–#208. Epic 3's old stories (#44–#53) and Epic 25 are closed as superseded.
+  - Each story gets a sub-issue, labelled `story` and `P1` or `P2`, when its epic is approved. Epic 1 is #26–#34, Epic 2 is #35–#42 plus #104–#106 (Stories 2.9 to 2.11), Epic 25 is #178 with stories #179–#183, Epics 26–28 are #194–#196, Epic 26's stories are #203–#208, and Epic 27's are #211–#216. Epic 3's old stories (#44–#53) and Epic 25 are closed as superseded.
   - A story's issue is closed, with a summary comment, when the story is confirmed.
   - The epic's PR closes the epic issue.
 - **Platform change (2026-12-22):** LittleSteps is now a native iPhone app, built like Finmo, with all data on the phone and one Caregiver per Family in v1 ([sprint-change-proposal-2026-12-22.md](../sprint-change-proposal-2026-12-22.md)). Epics 1, 2 and 25 are superseded: their web and Java code is kept under the tag `archive/web-stack`. Epic 10 is retired. Epics 3, 13, 16, 17, 18, 19 and 24 are rewritten for the device when their epic files are written. The SPEC, PRD, the new [iPhone architecture spine](../architecture/architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md) and the UX were updated to match on 2026-12-22 (#201).
@@ -55,7 +55,7 @@ LittleSteps v1 is split into small, feature-sized epics. Each epic is built, tes
 | 24 | Assistive-technology passes: VoiceOver on iPhone (P2) | planned | 25 | [#107](https://github.com/yebbah/little-steps/issues/107) |
 | 25 | [Demo Family and domain foundations](epic-25-demo-family-foundations.md) | superseded | — | [#178](https://github.com/yebbah/little-steps/issues/178) |
 | 26 | [iPhone foundation](epic-26-iphone-foundation.md) | approved | 1 | [#194](https://github.com/yebbah/little-steps/issues/194) |
-| 27 | [Domain model on the device](epic-27-domain-model-on-device.md) | planned (stories in review) | 2 | [#195](https://github.com/yebbah/little-steps/issues/195) |
+| 27 | [Domain model on the device](epic-27-domain-model-on-device.md) | approved | 2 | [#195](https://github.com/yebbah/little-steps/issues/195) |
 | 28 | Sharing a Family (P2, parked) | parked | — | [#196](https://github.com/yebbah/little-steps/issues/196) |
 
 ### Epic 1: Local environment and project skeleton
