@@ -79,6 +79,98 @@ enum ArchitectureRules {
         return out
     }
 
+    // MARK: Write path and calendar rules (spine AD-4, AD-7)
+
+    /// `@Model` class names and every `var` name declared in each, read from the `Models` files.
+    static func modelProperties(in files: [SourceFile]) -> [String: Set<String>] {
+        var result: [String: Set<String>] = [:]
+        for file in files {
+            let segments = stripComments(file.text).components(separatedBy: "@Model").dropFirst()
+            for segment in segments {
+                guard let name = firstMatch(#"\bclass\s+([A-Z][A-Za-z0-9_]*)"#, in: segment) else { continue }
+                result[name, default: []].formUnion(allMatches(#"\bvar\s+([a-z_][A-Za-z0-9_]*)\s*:"#, in: segment))
+            }
+        }
+        return result
+    }
+
+    /// Writes to saved models outside `Services`: a context call that inserts, deletes, saves or rolls back;
+    /// a `@Bindable` model; an assignment (`=`, `+=`, `-=`, `.append(`) to a stored property of a variable
+    /// declared with a `@Model` type in the same file. A draft struct with the same property name is not flagged.
+    static func modelWriteViolations(models: [String: Set<String>], files: [SourceFile]) -> [String] {
+        var messages: [String] = []
+        let typeNames = Set(models.keys)
+        for file in files {
+            let text = stripComments(file.text)
+            for (index, line) in text.components(separatedBy: "\n").enumerated() {
+                let at = "\(file.path):\(index + 1)"
+                if line.range(of: #"\b(?:modelContext|context)\s*\.\s*(?:insert|delete|save|rollback)\s*\("#, options: .regularExpression) != nil {
+                    messages.append("\(at) writes through a context; use a Store")
+                }
+                if line.range(of: #"@Environment\s*\(\s*\\\.modelContext\s*\)"#, options: .regularExpression) != nil {
+                    messages.append("\(at) reads the model context from the environment; read with @Query and write through a Store")
+                }
+                if let type = firstMatch(#"@Bindable\s+(?:\w+\s+)*var\s+\w+\s*:\s*([A-Z]\w*)"#, in: line), typeNames.contains(type) {
+                    messages.append("\(at) binds the saved model \(type) with @Bindable; edit a draft")
+                }
+            }
+            // Variables of a model type (also `for x in <[Model]>`), then assignments to their stored properties.
+            var variables: [String: String] = [:]
+            var collections: [String: String] = [:]
+            for pair in allPairs(#"\b([a-z_]\w*)\s*:\s*([A-Z]\w*)\b"#, in: text) where typeNames.contains(pair.1) {
+                variables[pair.0] = pair.1
+            }
+            for pair in allPairs(#"\b([a-z_]\w*)\s*:\s*\[([A-Z]\w*)\]"#, in: text) where typeNames.contains(pair.1) {
+                collections[pair.0] = pair.1
+            }
+            for pair in allPairs(#"\bfor\s+([a-z_]\w*)\s+in\s+(?:self\.)?([a-z_]\w*)"#, in: text) {
+                if let type = collections[pair.1] { variables[pair.0] = type }
+            }
+            for (variable, type) in variables.sorted(by: { $0.key < $1.key }) {
+                for property in (models[type] ?? []).sorted() {
+                    let pattern = #"(?<![\w.$])(?:self\.)?"# + variable + #"\??\.\#(property)\s*(?:[+\-]?=(?!=)|\.append\s*\()"#
+                    if text.range(of: pattern, options: .regularExpression) != nil {
+                        messages.append("\(file.path) sets \(variable).\(property) on the saved model \(type); use a Store")
+                    }
+                }
+            }
+        }
+        return messages
+    }
+
+    /// Date bucketing outside `LittleSteps/Domain/FamilyCalendar.swift` (the path form `swiftFiles(under:)` gives
+    /// for the whole app folder): any `Calendar` or `NSCalendar` token, `.dateComponents(`, `startOfDay(`,
+    /// `inSameDayAs`. One message per offending line.
+    static func calendarViolations(_ files: [SourceFile]) -> [String] {
+        let patterns = [#"\bCalendar\b"#, #"\bNSCalendar\b"#, #"\.dateComponents\s*\("#, #"\bstartOfDay\s*\("#, #"\binSameDayAs\b"#]
+        return files.filter { $0.path != "LittleSteps/Domain/FamilyCalendar.swift" }.flatMap { file -> [String] in
+            stripComments(file.text).components(separatedBy: "\n").enumerated().compactMap { index, line in
+                patterns.contains { line.range(of: $0, options: .regularExpression) != nil }
+                    ? "\(file.path):\(index + 1) buckets dates with Calendar; use FamilyCalendar" : nil
+            }
+        }
+    }
+
+    private static func firstMatch(_ pattern: String, in text: String) -> String? {
+        allMatches(pattern, in: text).first
+    }
+
+    private static func allMatches(_ pattern: String, in text: String) -> [String] {
+        allPairs(pattern, in: text, groups: 1).map { $0.0 }
+    }
+
+    private static func allPairs(_ pattern: String, in text: String, groups: Int = 2) -> [(String, String)] {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let range = NSRange(text.startIndex..., in: text)
+        return regex.matches(in: text, range: range).map { match in
+            func group(_ i: Int) -> String {
+                guard i <= groups, let r = Range(match.range(at: i), in: text) else { return "" }
+                return String(text[r])
+            }
+            return (group(1), group(2))
+        }
+    }
+
     // MARK: Reading the source tree
 
     /// `ios/LittleSteps`, found from this file's path (`ios/LittleStepsTests/ArchitectureTests.swift`).
@@ -160,5 +252,87 @@ struct ArchitectureTests {
         let today = ArchitectureRules.SourceFile(path: "Features/Today/TodayView.swift", text: "// like GoalCard\n/* GoalCard */ struct TodayView {}")
         let goals = ArchitectureRules.SourceFile(path: "Features/Goals/GoalCard.swift", text: "struct GoalCard {}")
         #expect(ArchitectureRules.crossFeatureViolations(["Today": [today], "Goals": [goals]]).isEmpty)
+    }
+
+    @Test func noViewWritesASavedModel() {
+        let models = ArchitectureRules.modelProperties(in: ArchitectureRules.swiftFiles(under: root.appendingPathComponent("Models")))
+        #expect(models["Family"]?.contains("weekStartRaw") == true)
+        let files = ["App", "Features", "Shared"].flatMap { ArchitectureRules.swiftFiles(under: root.appendingPathComponent($0)) }
+        let violations = ArchitectureRules.modelWriteViolations(models: models, files: files)
+        #expect(violations.isEmpty, "\(violations.joined(separator: "\n"))")
+    }
+
+    @Test func nothingOutsideFamilyCalendarBucketsDates() {
+        let files = ArchitectureRules.swiftFiles(under: root)
+        #expect(files.contains { $0.path == "LittleSteps/Domain/FamilyCalendar.swift" })
+        let violations = ArchitectureRules.calendarViolations(files)
+        #expect(violations.isEmpty, "\(violations.joined(separator: "\n"))")
+    }
+
+    // MARK: Write path and calendar negative tests
+
+    private static let plantedModels = ["Goal": Set(["title", "notes"])]
+
+    private func writeViolations(_ text: String) -> [String] {
+        ArchitectureRules.modelWriteViolations(models: Self.plantedModels,
+                                               files: [.init(path: "Features/Goals/V.swift", text: text)])
+    }
+
+    @Test func aPlantedContextWriteIsCaught() {
+        #expect(writeViolations("modelContext.insert(x)").count == 1)
+        #expect(writeViolations("try context.save()").count == 1)
+        #expect(writeViolations("context.delete(x)\ncontext.rollback()").count == 2)
+        #expect(writeViolations("let n = context.fetch(d)").isEmpty)
+    }
+
+    @Test func aPlantedBindableModelIsCaught() {
+        #expect(writeViolations("@Bindable var goal: Goal").count == 1)
+        #expect(writeViolations("@Bindable var draft: GoalDraft").isEmpty)
+    }
+
+    @Test func aPlantedPropertyAssignmentIsCaught() {
+        #expect(writeViolations("let goal: Goal\nfunc f() { goal.title = \"x\" }").count == 1)
+        #expect(writeViolations("var goal: Goal\ngoal.title += \"x\"").count == 1)
+        #expect(writeViolations("let goal: Goal\ngoal.notes.append(\"x\")").count == 1)
+        #expect(writeViolations("@Query var goals: [Goal]\nfunc f() { for g in goals { g.title = \"x\" } }").count == 1)
+    }
+
+    @Test func readsComparisonsAndDraftsAreNotAssignments() {
+        #expect(writeViolations("let goal: Goal\nlet t = goal.title\nif goal.title == \"x\" {}").isEmpty)
+        #expect(writeViolations("struct GoalDraft { var title = \"\" }\nvar draft: GoalDraft\ndraft.title = \"x\"").isEmpty)
+        #expect(writeViolations("let goal: Goal\n// goal.title = \"x\"").isEmpty)
+    }
+
+    @Test func modelPropertiesAreParsedFromModelFiles() {
+        let file = ArchitectureRules.SourceFile(path: "Models/Goal.swift", text: "@Model\nfinal class Goal {\n var title: String = \"\"\n var done: Bool { false }\n}")
+        #expect(ArchitectureRules.modelProperties(in: [file]) == ["Goal": ["title", "done"]])
+    }
+
+    @Test func aPlantedCalendarUseIsCaught() {
+        func hits(_ text: String, path: String = "LittleSteps/Features/Today/V.swift") -> Int {
+            ArchitectureRules.calendarViolations([.init(path: path, text: text)]).count
+        }
+        #expect(hits("let c = Calendar(identifier: .gregorian)") == 1)
+        #expect(hits("let c = Calendar.current") == 1)
+        #expect(hits("let c = Calendar.autoupdatingCurrent") == 1)
+        #expect(hits("let c = NSCalendar.current") == 1)
+        #expect(hits("x.dateComponents([.day], from: a)") == 1)
+        #expect(hits("let d = cal.startOfDay(for: now)") == 1)
+        #expect(hits("cal.isDate(a, inSameDayAs: b)") == 1)
+        #expect(hits("Calendar.current.startOfDay(for: a)\nlet ok = 1\nCalendar.current") == 2)
+        #expect(hits("let c = Calendar.current", path: "LittleSteps/Domain/FamilyCalendar.swift") == 0)
+        #expect(hits("let c = Calendar.current", path: "LittleSteps/Features/Other/FamilyCalendar.swift") == 1)
+        #expect(hits("// Calendar.current\nlet c = FamilyCalendar()") == 0)
+    }
+
+    @Test func selfAndOptionalAssignmentsAreCaught() {
+        #expect(writeViolations("let goal: Goal\nfunc f() { self.goal.title = \"x\" }").count == 1)
+        #expect(writeViolations("var goal: Goal?\ngoal?.title = \"x\"").count == 1)
+        #expect(writeViolations("let goal: Goal\ngoal.title == \"x\"").isEmpty)
+    }
+
+    @Test func aModelContextFromTheEnvironmentIsCaught() {
+        #expect(writeViolations("@Environment(\\.modelContext) private var modelContext").count == 1)
+        #expect(writeViolations("@Environment(\\.dismiss) private var dismiss").isEmpty)
     }
 }

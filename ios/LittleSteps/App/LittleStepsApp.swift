@@ -6,10 +6,15 @@ struct LittleStepsApp: App {
     /// The only `ModelContainer` in the app (spine AD-13). Stores, previews and tests never make their own
     /// against the on-disk store.
     let container: ModelContainer
+    /// The one write path and the Family Store, shared through the environment (spine AD-4).
+    let storeContext: StoreContext
+    let familyStore: FamilyStore
     @AppStorage(Prefs.appearance) private var appearance = Theme.Appearance.system.rawValue
 
     init() {
         container = LittleStepsApp.makeContainer(inMemory: LaunchOptions.current.inMemoryStore)
+        storeContext = StoreContext(container.mainContext)
+        familyStore = FamilyStore(storeContext)
         Log.app.info("LittleSteps started")
     }
 
@@ -28,6 +33,8 @@ struct LittleStepsApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(storeContext)
+                .environment(familyStore)
                 .preferredColorScheme(Theme.Appearance(stored: appearance).colorScheme)
         }
         .modelContainer(container)

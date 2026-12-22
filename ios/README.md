@@ -65,7 +65,7 @@ Launch arguments are read only inside `#if DEBUG`, and the gallery (`Features/Ga
 | `LittleSteps/App` | Entry point, root view, the tab shell (`AppShell`), launch options, `Prefs` (stored preferences such as the appearance) |
 | `LittleSteps/Domain` | Pure logic, Foundation only (checked by `ArchitectureTests`) |
 | `LittleSteps/Models` | SwiftData models and the versioned schema (`LittleStepsSchemaV1`) |
-| `LittleSteps/Services` | Logging, backup, on-device AI, reminders |
+| `LittleSteps/Services` | The write path (`StoreContext`, Stores, revisions), logging, backup, on-device AI, reminders; see [Services/README.md](LittleSteps/Services/README.md) |
 | `LittleSteps/Features/<Area>` | One folder per area; never names another area's types (checked by `ArchitectureTests`) |
 | `LittleSteps/Shared` | Components and theme every feature uses; the theme is described in [Shared/README.md](LittleSteps/Shared/README.md) |
 | `LittleSteps/Resources` | Assets, the String Catalog, curated content (`Content/`); how to add copy is in [Resources/README.md](LittleSteps/Resources/README.md) |
