@@ -154,6 +154,23 @@ struct CatalogTests {
         "settings.deleteEverything": "Delete everything",
         "confirm.deleteEverything": "Everything in LittleSteps on this iPhone will be deleted now. Back up first if you may want it again.",
         "state.aiUnavailable": "More ideas need Apple Intelligence, which isn't on this iPhone",
+        // Story 26.4: core controls.
+        "stepper.fewer": "Fewer %@",
+        "stepper.more": "More %@",
+        "stepper.trials": "Trials",
+        "stepper.succeeded": "Succeeded",
+        "stepper.tried": "Tried",
+        "toggle.helpful": "Helpful",
+        "toggle.favourite": "Favourite",
+        "toggle.favouriteOn": "Favourite ✓",
+        "toggle.hide": "Hide",
+        "toggle.hidden": "Hidden ✓",
+        "toggle.helpfulLabel": "Helpful: %@",
+        "toggle.favouriteLabel": "Favourite %@",
+        "toggle.hideLabel": "Hide %@",
+        "control.expanded": "Expanded",
+        "control.collapsed": "Collapsed",
+        "unit.minutes": "minutes",
     ]
 
     private func catalog() throws -> CatalogFile {
@@ -210,7 +227,7 @@ struct CatalogTests {
         let entries = try catalog().entries
         #expect(Self.carried.count == 78)
         let expected = Set(Self.carried.keys).union(Self.added.keys).union(["banner.backupStale"])
-        #expect(expected.count == 94)
+        #expect(expected.count == 110)
         #expect(Set(entries.keys).subtracting(expected).sorted() == [], "keys in the catalog that are neither carried nor added")
         #expect(expected.subtracting(entries.keys).sorted() == [], "carried or added keys missing from the catalog")
         for (key, texts) in Self.carried {

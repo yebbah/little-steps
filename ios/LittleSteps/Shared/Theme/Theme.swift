@@ -179,6 +179,8 @@ enum Theme {
     // MARK: Spacing, radius, targets, lines (points)
 
     enum spacing {
+        /// No space (items that touch, such as a Stepper's buttons and dividers).
+        static let none: CGFloat = 0
         static let s1: CGFloat = 4
         static let s2: CGFloat = 8
         static let s3: CGFloat = 12
@@ -204,6 +206,13 @@ enum Theme {
         static let min: CGFloat = 48
         static let button: CGFloat = 52
         static let mark: CGFloat = 72
+    }
+
+    /// Press and motion values. Not DESIGN.md tokens: the pressed opacity of the filled buttons and the
+    /// duration of the short ease every control uses (instant under Reduce Motion).
+    enum motion {
+        static let pressedOpacity: Double = 0.8
+        static let duration: Double = 0.15
     }
 
     enum line {
