@@ -1,0 +1,88 @@
+# XcodeGen spec for the LittleSteps iPhone app (spine AD-19). Generate with `xcodegen generate` in ios/;
+# the generated LittleSteps.xcodeproj is git-ignored. Never write a team ID here: DEVELOPMENT_TEAM comes
+# from the environment (deploy/tests/ios-project.test.sh fails otherwise). No Swift packages (AD-20).
+name: LittleSteps
+options:
+  bundleIdPrefix: app.littlesteps
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    DEVELOPMENT_TEAM: "${DEVELOPMENT_TEAM}"   # from the environment; never committed
+    CODE_SIGN_STYLE: Automatic
+targets:
+  LittleSteps:
+    type: application
+    platform: iOS
+    sources:
+      - path: LittleSteps
+        excludes:
+          - "**/README.md"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.littlesteps.LittleSteps
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Support/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: LittleSteps
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  LittleStepsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LittleStepsTests
+        excludes:
+          - "Guardrails/**"   # read by Story 27.4; not compiled yet
+          - "**/README.md"
+    dependencies:
+      - target: LittleSteps
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LittleSteps.app/LittleSteps"
+  LittleStepsTour:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - LittleStepsTour
+    dependencies:
+      - target: LittleSteps
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: LittleSteps
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+schemes:
+  LittleSteps:
+    build:
+      targets:
+        LittleSteps: all
+        LittleStepsTests: [test]
+    test:
+      targets:
+        - LittleStepsTests
+  LittleStepsTests:
+    build:
+      targets:
+        LittleSteps: all
+        LittleStepsTests: [test]
+    test:
+      targets:
+        - LittleStepsTests
+  LittleStepsTour:
+    build:
+      targets:
+        LittleSteps: all
+        LittleStepsTour: [test]
+    test:
+      targets:
+        - LittleStepsTour

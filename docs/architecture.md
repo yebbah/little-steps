@@ -1,203 +1,87 @@
 # Architecture diagrams
 
-> **Web stack, retired.** These diagrams draw the web and Java code that is still on `main` until Story 26.1 removes it. The iPhone app follows the [iPhone architecture spine](../.specs/planning-artifacts/architecture/architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md); Story 26.1 redraws this page for it.
+Three views of the LittleSteps iPhone app: where it runs, how the code is layered, and how a change is saved. The rules behind them are in the [iPhone architecture spine](../.specs/planning-artifacts/architecture/architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md) (AD-1 to AD-21). This page only draws them. If a diagram and the spine disagree, the spine wins: fix the diagram.
 
-Two views of LittleSteps: where it runs (local and cloud) and what it is made of (components). The rules behind them live in the [architecture spine](../.specs/planning-artifacts/architecture/architecture-little-steps-2026-11-05/ARCHITECTURE-SPINE.md) (AD-1 module graph, AD-22 deployment); this page only draws them. If a diagram and the spine disagree, the spine wins: fix the diagram.
+The retired web version (Spring Boot, React PWA, Docker) is drawn in the [web spine](../.specs/planning-artifacts/architecture/architecture-little-steps-2026-11-05/ARCHITECTURE-SPINE.md); its code is under the tag `archive/web-stack`.
 
 Status legend: solid boxes exist today; dashed boxes are planned and arrive with later stories.
 
-## 1. Infrastructure: local and cloud
+## 1. Where it runs
 
-### Local (available now)
-
-Everything runs on one Mac. Ports are the defaults from `deploy/local.env`; the compose file is `deploy/compose.yaml`.
+Everything runs on the phone. Nothing is sent to a server; the only data that leaves the app is a file the Caregiver chooses to write or share.
 
 ```mermaid
 graph LR
-  subgraph phone["Phone (optional)"]
-    pwaPhone["PWA in browser"]
+  subgraph phone["iPhone (iOS 27)"]
+    app["LittleSteps app"]
+    store[("SwiftData store<br/>iOS data protection")]
+    fm["Apple Intelligence<br/>on-device model"]
+    un["Local notifications"]
+    app --> store
+    app -.-> fm
+    app -.-> un
   end
-  subgraph mac["Developer Mac"]
-    browser["Browser: PWA + service worker"]
-    ide["Backend from IDE :8080 (profile local)"]
-    vite["Vite dev server (proxies /api, /actuator)"]
-    ollama["Ollama (native, optional)"]
-    ts["Tailscale serve (HTTPS)"]
-    subgraph compose["Docker Compose project littlesteps"]
-      app["app :8080 (profile full only)<br/>Spring Boot + PWA, non-root"]
-      kc["Keycloak :8180"]
-      init["keycloak-db-init (one-shot)"]
-      pg[("PostgreSQL :5432<br/>schemas: app, keycloak")]
-      mail["Mailpit :8025"]
-    end
-    data[("data/ local storage folder")]
+  drive[("iCloud Drive folder:<br/>backup file")]
+  share["Share sheet:<br/>Summary PDF"]
+  app -. "file, at most daily, Caregiver's choice" .-> drive
+  app -. "Caregiver confirms" .-> share
+  subgraph mac["Mac (development)"]
+    xcode["Xcode 27 + XcodeGen"]
   end
-  browser --> vite
-  vite -- "/api" --> ide
-  browser -- "full mode" --> app
-  browser -- "OIDC + PKCE" --> kc
-  pwaPhone -- "HTTPS" --> ts
-  ts --> app
-  app --> pg
-  ide --> pg
-  app --> data
-  kc --> pg
-  init -. "creates role + schema" .-> pg
-  kc --> mail
-  app --> mail
-  app -. "AI tasks" .-> ollama
-  ide -. "AI tasks" .-> ollama
+  xcode -- "Release build, free Apple account, reinstall every 7 days" --> app
+  ci["GitHub Actions, xcode-27 image:<br/>xcodegen + xcodebuild test"]
 ```
 
-Development mode uses `ide` and `vite`; full mode (`deploy/dev-up.sh --full`) uses `app`. Both talk to the same PostgreSQL, Keycloak and Mailpit.
-
-### Cloud (planned: hosting is decided at launch)
-
-The spine fixes the shape, not the provider: the same compose file and the same app image on a small VM, with managed or hosted services swapped in by Spring profile `prod` and environment variables (AD-22).
-
-```mermaid
-graph LR
-  subgraph device["Caregiver device"]
-    pwa["PWA: React + service worker + Dexie"]
-  end
-  subgraph vm["Small VM (provider TBD)"]
-    proxy["TLS termination on a real domain"]
-    app["app container (profile prod)<br/>Spring Boot + PWA + /api + jobs"]
-    kc["Keycloak"]
-    pg[("PostgreSQL<br/>encrypted disk")]
-    files[("Storage volume<br/>AES-GCM ciphertext only")]
-    presidio["Presidio (P2)"]
-  end
-  email["Transactional email"]
-  llm["Hosted model, no-training,<br/>US$5 per Family ceiling"]
-  push["Browser push services"]
-  backup[("Nightly backups, kept 14 days")]
-  pwa -- "HTTPS" --> proxy --> app
-  pwa -- "OIDC + PKCE" --> kc
-  app --> pg
-  app --> files
-  app --> presidio
-  app --> email
-  app --> llm
-  app --> push
-  app -- "admin API" --> kc
-  kc --> pg
-  pg -.-> backup
-  files -.-> backup
-```
-
-| Concern | Local | Cloud |
+| Concern | Development | v1 use |
 |---|---|---|
-| App | IDE run or `--full` image | One container image, profile `prod` |
-| Email | Mailpit (catches all mail) | Transactional email provider |
-| AI | Ollama on the host | Hosted model set not to train on user data |
-| Storage | `data/` folder | Encrypted volume or S3-compatible store |
-| HTTPS | `localhost`, or Tailscale for real devices | Real domain with TLS |
-| Backups | none | Nightly, 14 days |
+| Build | `xcodegen generate`, then Xcode or `xcodebuild` ([ios/README.md](../ios/README.md)) | Release build from the Mac |
+| Install | Simulator | The maintainer's iPhone with a free Apple account; reinstall every 7 days, data kept |
+| Data | In memory with `-inMemoryStore` (and `-demo-data` from Epic 27) | On the phone; optional backup file in iCloud Drive (Epic 17) |
+| AI | Curated fallback on the simulator | On-device model where available (Epic 13); never a cloud model |
+| Signing | None in CI (`CODE_SIGNING_ALLOWED=NO`) | Automatic, team from the `DEVELOPMENT_TEAM` environment variable |
 
-## 2. Components
+## 2. Layers
 
-### Backend: modules and ports
-
-One Spring Boot app, a modular monolith (Spring Modulith). Each module is a package under `app.littlesteps`. Solid arrows mean "may call the `api` package of"; the closed set of edges is AD-1 and is checked by `ApplicationModules.verify()`. The module packages, their declared dependencies and the Flyway layout exist since Story 1.6 (empty `api`, `web`, `domain` and `persistence` packages); the code arrives with the epics. Today the shared module holds the problem types, the redacting text types and the request ID filter (Story 1.7).
+One SwiftUI app with a functional core (AD-1). An arrow means "may reference". `Domain` imports only Foundation, and one feature folder never names another's types; `ArchitectureTests` checks both on every test run.
 
 ```mermaid
 graph TD
-  subgraph client["Client (browser)"]
-    pwa["React PWA"]
-  end
-  subgraph web["Web layer"]
-    rest["REST controllers /api/v1<br/>RFC 9457 problem details"]
-    spa["SPA fallback + static PWA"]
-  end
-  subgraph features["Feature modules"]
-    family
-    child --> family
-    careteam --> family
-    goals --> careteam
-    goals --> child
-    library --> goals
-    practice --> goals
-    practice --> library
-    planning --> goals
-    progress --> practice
-    summary --> progress
-    importer["import"] --> goals
-  end
-  subgraph platform["Platform modules"]
-    ai
-    notifications
-    audit
-    privacy
-    metrics
-  end
-  shared["shared kernel: IDs, FamilyCalendar, StoragePort,<br/>problem-type registry, redacting types"]
-  subgraph ports["Ports and adapters (hexagonal)"]
-    aiP["AI: Ollama / hosted model"]
-    ocrP["OCR"]
-    maskP["Masking: Presidio"]
-    fileP["File storage"]
-    idP["Identity admin: Keycloak"]
-    mailP["Email: Mailpit / provider"]
-    pushP["Web push"]
-    pdfP["PDF"]
-  end
-  db[("PostgreSQL via JPA + Flyway<br/>tenant column family_id")]
-  pwa --> rest
-  pwa --> spa
-  rest --> features
-  features --> shared
-  platform --> shared
-  library --> ai
-  progress --> ai
-  summary --> ai
-  importer --> ai
-  features -. "events" .-> platform
-  ai --> aiP
-  importer --> ocrP
-  importer --> maskP
-  shared --> fileP
-  family --> idP
-  notifications --> mailP
-  notifications --> pushP
-  summary --> pdfP
-  features --> db
-  platform --> db
+  App --> Features
+  App --> Services
+  App --> Models
+  Features --> Services
+  Features --> Domain
+  Features --> Models
+  Features --> Shared
+  Services --> Domain
+  Services --> Models
+  Models --> Domain
+  Shared --> Domain
 ```
 
-### Frontend: PWA components
+| Layer | Folder (`ios/LittleSteps/`) | Today | Planned |
+|---|---|---|---|
+| App | `App/` | `LittleStepsApp` with the one `ModelContainer`, `RootView`, `LaunchOptions` (Debug-only arguments) | tab shell (26.6), `DemoData` (27.6), first-launch routing (Epic 3) |
+| Domain | `Domain/` | empty | `FamilyCalendar`, `Guardrail`, measures, Plan and Summary drafting |
+| Models | `Models/` | `LittleStepsSchemaV1` (no models yet) and `LittleStepsMigrationPlan` | the Family and the domain models (Epic 27) |
+| Services | `Services/` | `Log` categories, `CaregiverText`, `AIText` | one `Store` per aggregate, `OnDeviceAI`, `ReminderScheduler`, `BackupService`, `CloudBackup`, `ContentLibrary` |
+| Features | `Features/<Area>/` | empty | Today, Goals, Activities, Share, Family, Settings, FirstLaunch, ... |
+| Shared | `Shared/` | empty | `Theme` (26.2), controls and surfaces (26.4, 26.5) |
 
-Offline-first. Reads come from the server or a local snapshot; every write goes through one command outbox (AD-5, AD-23).
+## 3. How a change is saved
+
+Views read with `@Query` and never set properties on a saved record. They hand a draft value to the aggregate's `Store`, which validates, applies, writes the revision and audit event, and saves once (AD-4, AD-5). Anything the app suggests passes the `Guardrail` first, and fails closed (AD-10). This arrives with Epic 27.
 
 ```mermaid
-graph TD
-  subgraph pwa["React PWA (Vite + vite-plugin-pwa)"]
-    shell["App shell + routing"]
-    screens["Screens and Radix UI components"]
-    query["TanStack Query<br/>server state + cache"]
-    outbox["Command outbox"]
-    dexie[("Dexie / IndexedDB<br/>snapshot, drafts, queued commands")]
-    auth["OIDC client (code + PKCE)"]
-    api["Typed API client<br/>(openapi-typescript)"]
-    sw["Service worker<br/>precache + offline shell"]
-  end
-  backend["Spring Boot /api/v1"]
-  kc["Keycloak"]
-  shell --> screens
-  screens --> query
-  screens -- "enqueue(command)" --> outbox
-  query --> api
-  query <--> dexie
-  outbox <--> dexie
-  outbox -- "replay when online" --> api
-  api -- "Bearer JWT" --> backend
-  auth -- "tokens" --> api
-  auth --> kc
-  sw -. "caches shell and assets" .-> shell
+graph LR
+  view["Feature view"] -- "@Query (read)" --> store[("SwiftData")]
+  view -- "draft value" --> s["Aggregate Store<br/>(GoalStore, PracticeStore, ...)"]
+  s -- "validate, apply, revision, audit event, save() once" --> store
+  s -.-> other["Another Store's method<br/>(no save of its own)"]
+  ai["OnDeviceAI / curated content"] -.-> g["Guardrail<br/>(Restrictions, avoid sensitivities)"]
+  g -.-> view
 ```
-
-Today the frontend is the scaffold (`App.tsx`, `main.tsx`); the boxes above fill in with the data-layer and authentication stories.
 
 ## Keeping these current
 
-Update this page in any story that adds a module, a container, an adapter or an environment, and record it in the changelog's Operations impact table ([CONTRIBUTING](CONTRIBUTING.md#finishing-a-story)).
+Update this page in any story that adds a layer, a store, a service, a platform capability or an environment, and record it in the changelog's Operations impact table ([CONTRIBUTING](CONTRIBUTING.md#finishing-a-story)).

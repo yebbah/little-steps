@@ -1,6 +1,8 @@
 # Accessibility passes
 
-What has been checked for accessibility, screen by screen. The automated checks ran in CI as the job "Frontend: accessibility" (Playwright and axe, `frontend/e2e/tests/a11y-reflow.spec.ts` and the specs beside it) until #199 removed the web jobs; on the iPhone the checks are VoiceOver and Dynamic Type (spine AD-18). The manual screen-reader passes are not done yet: they belong to Epic 24 (P2) and are added to this file then.
+What has been checked for accessibility, screen by screen. On the iPhone the checks are VoiceOver semantics and Dynamic Type, in unit tests and the `LittleStepsTour` walk (spine AD-18); iPhone results are added here as the screens arrive (Epic 26 onward). The manual VoiceOver passes belong to Epic 24 (P2).
+
+The results below are from the retired web version (removed in Story 26.1, tag `archive/web-stack`), kept as a record. They ran in CI as the job "Frontend: accessibility" (Playwright and axe) until #199.
 
 Rules checked: no serious or critical axe violation in light or dark (UX-DR119); no horizontal scroll and no truncated label at 320 CSS px and 200% text (UX-DR120); the reflow rules (UX-DR121); no state shown by colour alone (UX-DR123).
 
