@@ -90,6 +90,7 @@ context:
 - `security-scan.sh` default command is now `secrets`; it writes `build/security/summary.txt` for the release note. `release-notes.sh` reads `xcresulttool get test-results summary|tests` (hooks `LS_XCRESULT_SUMMARY_JSON`, `LS_XCRESULT_TESTS_JSON`), lists `VersionedSchema` declarations added since the base, warns on any Swift package, and takes the newest reachable `epic-*` tag as base.
 - Guardrail matching rules stay in CONTRIBUTING (platform-neutral) because Story 27.4 relies on them and the epic does not restate them. The web-only CONTRIBUTING sections (demo identity, frontend data layer) were removed.
 - The git-ignored `deploy/local.env` of the old stack is left on the maintainer's disk; it is not tracked.
+- First CI run (PR #223): iOS job and secret scan green; Checks failed because `release-notes.test.sh`, newly run in CI, tags a throwaway repo and the runner has no git identity. Fixed by exporting a test identity in the test; it passes with an empty `HOME` and no system git config.
 - Local results: 15 unit tests, tour 1 test, Release build clean with no Swift warnings; shell suites check-actions 17, check-records 11, ci-workflow 32, ios-project 15, release-notes 85, security-scan 23; shellcheck clean.
 
 ## Spec Change Log
@@ -109,7 +110,7 @@ The three lenses (blind, edge cases, verification gaps) were run in sequence by 
 | 7 | Identifier scan also sees capitalised words in string literals, so a literal naming another feature's type would be flagged [EC] | low | rejected | Unlikely in practice; the failure is loud and names the file; fixing needs a string-literal stripper |
 | 8 | A summary JSON with `totalTestCount` but no `failedTests` would show `null` failures [EC] | low | rejected | `xcresulttool` always emits `failedTests`; a summary without `totalTestCount` already becomes a TODO |
 | 9 | `ProcessInfo.processInfo` split over two lines before `.arguments` would evade `rule_debug_args` [EC] | low | rejected | Unlikely formatting; Story 26.6 adds the Release-binary check that catches any form |
-| 10 | The hosted `xcode-27` image might lack `jq`, or `xcodebuild` might not create `../build/test-reports` [VG] | maybe-false | patch, fixed | Settled by the first CI run on this branch (see Spec Change Log is not needed; result recorded below after the run) |
+| 10 | The hosted `xcode-27` image might lack `jq`, or `xcodebuild` might not create `../build/test-reports` [VG] | false | rejected | First CI run on PR #223: the iOS job passed on `xcode-27` (simulator picked with `jq`, result bundle written) |
 | 11 | `LaunchOptions` Release branch is never executed by the Debug test run [VG] | low | rejected | Covered statically by `rule_debug_args` and its planted cases; a Release test target is not worth the cost |
 
 ## Design Notes

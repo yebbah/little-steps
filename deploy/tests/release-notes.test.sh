@@ -10,6 +10,8 @@ SCRIPT="$HERE/../release-notes.sh"
 TEMPLATE_SRC="$HERE/../../docs/release-notes/TEMPLATE.md"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+# The script itself runs `git tag -a`, which needs an identity; CI runners have none.
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com
 
 pass=0; fail=0
 # check NAME EXPECTED_EXIT PATTERN COMMAND...
