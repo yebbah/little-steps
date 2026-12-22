@@ -21,6 +21,7 @@ None.
 ## Changed
 
 - `docs/release-notes/epic-26-iphone-foundation.md`: `Commit` row and the last "Changes" entry.
+- `.specs/implementation-artifacts/deferred-work.md`: #224, #228 and #230 removed (closed by Story 26.6). The remaining manual VoiceOver checks from #228 and #230 moved to #233, which is retitled.
 
 ## Fixed
 
@@ -53,4 +54,4 @@ Not applicable (docs change). `deploy/release-notes.sh check --strict` and `depl
 
 ## Deferred and known issues
 
-None.
+The manual VoiceOver pass is #233 (Epic 24). #226 stays open for `Services/` and Info.plist strings.
