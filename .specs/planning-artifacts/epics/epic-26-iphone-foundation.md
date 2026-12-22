@@ -1,7 +1,7 @@
 ---
 epic: 26
 title: iPhone foundation
-status: planned
+status: approved
 phase: P1
 build-order: 1
 ---
@@ -10,7 +10,7 @@ build-order: 1
 
 A developer generates, tests and installs the LittleSteps iPhone app the same way as Finmo. The app opens to a five-tab shell in the Playroom look, with the shared SwiftUI components every feature screen uses and a copy catalog with a tone check. The web and Java stack leaves `main`. Feature epics then only assemble parts.
 
-Added by the sprint change of 2026-12-22 ([proposal](../sprint-change-proposal-2026-12-22.md)). It replaces Epics 1 and 2, which are superseded and kept under the tag `archive/web-stack`. Epic issue #194. Stories are below for review; their sub-issues are created when the epic is approved.
+Added by the sprint change of 2026-12-22 ([proposal](../sprint-change-proposal-2026-12-22.md)). It replaces Epics 1 and 2, which are superseded and kept under the tag `archive/web-stack`. Approved on 2026-12-22. Epic issue #194, stories #203 to #208.
 
 **Done when:**
 - `xcodegen generate` and one `xcodebuild test` command build and test the app on a simulator, and CI runs them on every pull request.
