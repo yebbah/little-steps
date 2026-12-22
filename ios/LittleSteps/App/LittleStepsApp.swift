@@ -11,6 +11,7 @@ struct LittleStepsApp: App {
     let familyStore: FamilyStore
     let childStore: ChildStore
     let careTeamStore: CareTeamStore
+    let goalStore: GoalStore
     @AppStorage(Prefs.appearance) private var appearance = Theme.Appearance.system.rawValue
 
     init() {
@@ -19,6 +20,7 @@ struct LittleStepsApp: App {
         familyStore = FamilyStore(storeContext)
         childStore = ChildStore(storeContext)
         careTeamStore = CareTeamStore(storeContext)
+        goalStore = GoalStore(storeContext)
         Log.app.info("LittleSteps started")
     }
 
@@ -41,6 +43,7 @@ struct LittleStepsApp: App {
                 .environment(familyStore)
                 .environment(childStore)
                 .environment(careTeamStore)
+                .environment(goalStore)
                 .preferredColorScheme(Theme.Appearance(stored: appearance).colorScheme)
         }
         .modelContainer(container)

@@ -10,6 +10,7 @@ enum LittleStepsSchemaV1: VersionedSchema {
         ChildProfile.self, Sensitivity.self, ChildProfileRevision.self,
         CareTeamMember.self, CareTeamMemberRevision.self,
         PromptLevel.self, PromptLevelMapping.self, StatusVocabularyTerm.self,
+        GoalPeriod.self, Goal.self, GoalRevision.self,
     ] }
 }
 

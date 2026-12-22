@@ -24,6 +24,9 @@ final class Family {
     @Relationship(deleteRule: .cascade, inverse: \StatusVocabularyTerm.family) var statusTerms: [StatusVocabularyTerm] = []
     @Relationship(deleteRule: .cascade, inverse: \ChildProfileRevision.family) var childProfileRevisions: [ChildProfileRevision] = []
     @Relationship(deleteRule: .cascade, inverse: \CareTeamMemberRevision.family) var careTeamMemberRevisions: [CareTeamMemberRevision] = []
+    @Relationship(deleteRule: .cascade, inverse: \GoalPeriod.family) var goalPeriods: [GoalPeriod] = []
+    @Relationship(deleteRule: .cascade, inverse: \Goal.family) var goals: [Goal] = []
+    @Relationship(deleteRule: .cascade, inverse: \GoalRevision.family) var goalRevisions: [GoalRevision] = []
 
     /// An unknown raw value reads as `nil`; the raw value is kept.
     var weekStart: Weekday? {

@@ -9,4 +9,9 @@ nonisolated enum AuditKind: String, Codable, CaseIterable, Sendable {
     case careTeamMemberEdited
     case promptLevelChanged
     case statusTermChanged
+    case goalPeriodStarted
+    case goalCreated
+    case goalEdited
+    case goalReviewStatusChanged
+    case goalClosed
 }
