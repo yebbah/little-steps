@@ -1,12 +1,22 @@
 import SwiftUI
 
-/// The app's root. Story 26.6 replaces the body with the tab shell; the identifier stays so the tour can find it.
+/// The app's root: the tab shell. In a Debug build, `-screen gallery` opens the component gallery instead,
+/// until its Close returns to the tabs.
 struct RootView: View {
+    #if DEBUG
+    @State private var showsGallery = LaunchOptions.current.screen == "gallery"
+    #endif
+
     var body: some View {
-        Text("LittleSteps")
-            .font(.largeTitle)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier("root")
+        #if DEBUG
+        if showsGallery {
+            GalleryScreen(onClose: { showsGallery = false })
+        } else {
+            AppShell()
+        }
+        #else
+        AppShell()
+        #endif
     }
 }
 

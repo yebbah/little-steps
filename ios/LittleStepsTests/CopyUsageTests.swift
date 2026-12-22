@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// Source scan (Story 26.3): feature and shared UI code shows only catalog text. In SwiftUI a literal in
+/// Source scan (Story 26.3, `App/` from 26.6): app, feature and shared UI code shows only catalog text. In SwiftUI a literal in
 /// `Text("…")` is already a localisation key, so the rule is that the literal *is* a catalog key. Like
 /// `ThemeUsageRules`, the rules are pure functions over file text so the negative tests can plant violations.
 enum CopyUsageRules {
@@ -23,7 +23,7 @@ enum CopyUsageRules {
 
     private static func inScope(_ path: String) -> Bool {
         let parts = path.split(separator: "/").map(String.init)
-        return (parts.contains("Features") || parts.contains("Shared")) && !isExempt(path)
+        return (parts.contains("App") || parts.contains("Features") || parts.contains("Shared")) && !isExempt(path)
     }
 
     private struct Literal {
@@ -260,7 +260,15 @@ struct CopyUsageTests {
         #expect(!CopyUsageRules.isExempt("LittleSteps/Features/Goals/G.swift"))
     }
 
+    @Test func theAppFolderIsScanned() {
+        #expect(scan("Text(\"Hello\")", path: "LittleSteps/App/V.swift")
+                == ["LittleSteps/App/V.swift:1: \"Hello\" in Text( is not a catalog key"])
+        #expect(scan("Text(\"nav.today\")", path: "LittleSteps/App/V.swift").isEmpty)
+    }
+
     @Test func otherLayersAreNotScanned() {
-        #expect(scan("Text(\"Hello\")", path: "LittleSteps/App/V.swift").isEmpty)
+        for folder in ["Models", "Services", "Domain", "Resources"] {
+            #expect(scan("Text(\"Hello\")", path: "LittleSteps/\(folder)/V.swift").isEmpty, "\(folder)")
+        }
     }
 }

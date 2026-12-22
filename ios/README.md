@@ -53,15 +53,16 @@ With a free Apple account the app stops opening after 7 days. Run step 2 again t
 | Launch argument | Effect |
 |---|---|
 | `-inMemoryStore` | Keeps the data store in memory, so a run leaves nothing behind |
+| `-screen gallery` | Opens the component gallery instead of the tabs: every component in every state, with switches for appearance and text size. Its Close returns to the tabs |
 
-Launch arguments are read only inside `#if DEBUG`; a Release build contains none of them (`deploy/tests/ios-project.test.sh` checks it). Later stories add `-demo-data` and `-screen gallery`.
+Launch arguments are read only inside `#if DEBUG`, and the gallery (`Features/Gallery/`) is compiled only into Debug builds; a Release build contains neither (`deploy/tests/ios-project.test.sh` checks both). A later story adds `-demo-data`. `-UIPreferredContentSizeCategoryName <category>` is a UIKit argument that works in every build; the tour uses it to run at AX5.
 
 ## Layout
 
 | Folder | What goes there |
 |---|---|
 | `project.yml` | The XcodeGen spec. The generated `LittleSteps.xcodeproj` is git-ignored |
-| `LittleSteps/App` | Entry point, root view, launch options, `Prefs` (stored preferences such as the appearance) |
+| `LittleSteps/App` | Entry point, root view, the tab shell (`AppShell`), launch options, `Prefs` (stored preferences such as the appearance) |
 | `LittleSteps/Domain` | Pure logic, Foundation only (checked by `ArchitectureTests`) |
 | `LittleSteps/Models` | SwiftData models and the versioned schema (`LittleStepsSchemaV1`) |
 | `LittleSteps/Services` | Logging, backup, on-device AI, reminders |

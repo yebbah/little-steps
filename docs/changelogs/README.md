@@ -6,6 +6,7 @@ Newest first. Add a line here with every new changelog.
 
 | Story | Title | Changelog |
 |---|---|---|
+| 26.6 | The tab shell, Settings and the component gallery | [story-26-6-the-tab-shell-settings-and-the-component-gallery.md](story-26-6-the-tab-shell-settings-and-the-component-gallery.md) |
 | 26.5 | Surfaces, feedback and labels | [story-26-5-surfaces-feedback-and-labels.md](story-26-5-surfaces-feedback-and-labels.md) |
 | 26.4 | Core controls with VoiceOver semantics | [story-26-4-core-controls-with-voiceover-semantics.md](story-26-4-core-controls-with-voiceover-semantics.md) |
 | 26.3 | String Catalog and tone check | [story-26-3-string-catalog-and-tone-check.md](story-26-3-string-catalog-and-tone-check.md) |

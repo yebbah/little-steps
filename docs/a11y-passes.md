@@ -23,6 +23,24 @@ Run: Chromium against the Vite test-mode dev server (`npm run test:e2e`), 2026-1
 | Sheet | gallery "Open sheet" | Pass (360px, light and dark, in `dialog.spec.ts`) | Pass | Phone, tablet and short viewport sizing in `dialog.spec.ts` and `a11y-reflow.spec.ts` |
 | Dialog | gallery "Open dialog", and the install offer | Pass (install offer: `settings.spec.ts`) | Pass | Stacked actions below a 400px container and above 130% text, side by side otherwise |
 
+## iPhone (Epic 26)
+
+Checked by the `LittleStepsTour` scheme (UI tests, Story 26.6) in the simulator, once at the default text size and once at AX5 (`-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL`). VoiceOver itself is not running, so traits, labels and values are read through XCUITest; "focus lands on the title" is checked as "the title exists and is the first text". The header trait is not exposed to XCUITest, so the tour asserts the title's position instead. The manual VoiceOver pass is Epic 24.
+
+| Screen | Default size | AX5 |
+|---|---|---|
+| Tab bar (five tabs) | Each tab has the selected trait when tapped; Today is selected at launch | Same, walked again after the gallery |
+| Today, Goals, Activities, Share, Family | `title.<area>` exists, reads the area name and sits above the intro text | Same |
+| Settings | Dark chip reads selected; the appearance probe reads "dark"; the Status line says "Theme set to Dark."; a later tap on empty content, Back to Family and a tab change each clear it; System chip selects again | Opens; title and the three theme chips exist and are hittable |
+| Gallery: chips | Selected single-select chip has the selected trait; tapping another moves it | Chip groups exist and are hittable |
+| Gallery: Stepper | "−" at 0 is labelled "0, minimum" and leaves 0; the adjustable value goes "0, minimum" → "1" after "More tried" (XCUITest cannot send the VoiceOver adjust gesture) | Steppers exist and are hittable |
+| Gallery: toggles | Helpful toggle's value flips when tapped | All six exist and are hittable |
+| Gallery: disclosure row | Value changes Collapsed → Expanded | All four exist and are hittable |
+| Gallery: sheet | Opens on its heading; Close closes it | Opens; Close is hittable and closes it |
+| Gallery: Destructive confirm | Typed: Danger before typing keeps it open and the count unchanged; typing DELETE then Danger confirms once; Cancel changes nothing. Plain confirms once | Typed confirm opens and Cancel leaves the count unchanged |
+| Gallery: Theme, buttons, text fields, Status line, Banners, Badges | Exist (the gallery opens on them) | Exist and are hittable after scrolling |
+| Bold Text (#224) | Unit tests: `body` is wider under Bold Text, and so is every token below weight 700 (`body`, `body-sm`, `meta`, `cue`). `heading` and `label` (700 and 800) are not asserted; `display`, `title` and `section-label` do not change width under Bold Text | Not applicable |
+
 ## Reflow rules (UX-DR121), automated
 
 | Rule | Check |
