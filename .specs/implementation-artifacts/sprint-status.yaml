@@ -92,7 +92,10 @@ development_status:
   27-6-demo-data-and-the-demo-data-label: backlog
   epic-27-retrospective: optional
 
-  epic-3: backlog  # rewritten: first launch, consent, the Family on this phone; its old stories 3.1 to 3.10 are superseded
+  epic-3: backlog  # rewritten and approved 2026-12-22: first launch, consent, the Family on this phone; stories #219 to #221 (old 3.1 to 3.10 superseded)
+  3-1-consent-cards: backlog
+  3-2-create-the-family-and-your-display-name: backlog
+  3-3-first-launch-routing-and-the-demo-boundary: backlog
   epic-3-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-status-and-epic-issue"

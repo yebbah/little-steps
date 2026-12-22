@@ -17,7 +17,7 @@ LittleSteps v1 is split into small, feature-sized epics. Each epic is built, tes
   - The epic's release note is written in `docs/release-notes/` (AD-27).
 - **GitHub tracking:**
   - Each epic has a parent issue (Epic N is issue #N+1, except Epic 24; see [Issues](../../../docs/CONTRIBUTING.md#issues)).
-  - Each story gets a sub-issue, labelled `story` and `P1` or `P2`, when its epic is approved. Epic 1 is #26–#34, Epic 2 is #35–#42 plus #104–#106 (Stories 2.9 to 2.11), Epic 25 is #178 with stories #179–#183, Epics 26–28 are #194–#196, Epic 26's stories are #203–#208, and Epic 27's are #211–#216. Epic 3's old stories (#44–#53) and Epic 25 are closed as superseded.
+  - Each story gets a sub-issue, labelled `story` and `P1` or `P2`, when its epic is approved. Epic 1 is #26–#34, Epic 2 is #35–#42 plus #104–#106 (Stories 2.9 to 2.11), Epic 25 is #178 with stories #179–#183, Epics 26–28 are #194–#196, Epic 26's stories are #203–#208, Epic 27's are #211–#216, and the rewritten Epic 3's are #219–#221. Epic 3's old stories (#44–#53) and Epic 25 are closed as superseded.
   - A story's issue is closed, with a summary comment, when the story is confirmed.
   - The epic's PR closes the epic issue.
 - **Platform change (2026-12-22):** LittleSteps is now a native iPhone app, built like Finmo, with all data on the phone and one Caregiver per Family in v1 ([sprint-change-proposal-2026-12-22.md](../sprint-change-proposal-2026-12-22.md)). Epics 1, 2 and 25 are superseded: their web and Java code is kept under the tag `archive/web-stack`. Epic 10 is retired. Epics 3, 13, 16, 17, 18, 19 and 24 are rewritten for the device when their epic files are written. The SPEC, PRD, the new [iPhone architecture spine](../architecture/architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md) and the UX were updated to match on 2026-12-22 (#201).
@@ -31,7 +31,7 @@ LittleSteps v1 is split into small, feature-sized epics. Each epic is built, tes
 | --- | --- | --- | --- | --- |
 | 1 | [Local environment and project skeleton](epic-01-local-environment.md) | superseded | — | [#2](https://github.com/yebbah/little-steps/issues/2) |
 | 2 | [App shell and design foundations](epic-02-app-shell.md) | superseded | — | [#3](https://github.com/yebbah/little-steps/issues/3) |
-| 3 | [First launch, consent and the Family on this phone](epic-03-first-launch-consent.md) (old web file: [epic-03-sign-in-family-consent.md](epic-03-sign-in-family-consent.md)) | planned (stories in review) | 3 | [#4](https://github.com/yebbah/little-steps/issues/4) |
+| 3 | [First launch, consent and the Family on this phone](epic-03-first-launch-consent.md) (old web file: [epic-03-sign-in-family-consent.md](epic-03-sign-in-family-consent.md)) | approved | 3 | [#4](https://github.com/yebbah/little-steps/issues/4) |
 | 4 | Child Profile and Care Team | planned | 12 | [#5](https://github.com/yebbah/little-steps/issues/5) |
 | 5 | Goals and Goal Periods | planned | 13 | [#6](https://github.com/yebbah/little-steps/issues/6) |
 | 6 | Strategies and Restrictions | planned | 14 | [#7](https://github.com/yebbah/little-steps/issues/7) |

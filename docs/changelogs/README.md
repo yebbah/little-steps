@@ -36,6 +36,7 @@ Every pull request that is not a story carries a changelog and a security report
 
 | PR | Title | Changelog | Security report |
 |---|---|---|---|
+| docs | Epic 3 approved, story issues created | [change-epic-03-approved.md](change-epic-03-approved.md) | [report](../security-reports/change-epic-03-approved.md) |
 | docs | Epic 3 rewritten (first launch, consent and the Family on this phone) | [change-epic-03-first-launch.md](change-epic-03-first-launch.md) | [report](../security-reports/change-epic-03-first-launch.md) |
 | docs | Epic 27 approved, story issues created | [change-epic-27-approved.md](change-epic-27-approved.md) | [report](../security-reports/change-epic-27-approved.md) |
 | docs | Epic 27 stories (domain model on the device) | [change-epic-27-domain-model.md](change-epic-27-domain-model.md) | [report](../security-reports/change-epic-27-domain-model.md) |
