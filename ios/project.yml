@@ -41,7 +41,7 @@ targets:
     sources:
       - path: LittleStepsTests
         excludes:
-          - "Guardrails/**"   # read by Story 27.4; not compiled yet
+          - "Guardrails/**"   # case files are read from the repository by GuardrailCaseTests, not bundled
           - "**/README.md"
     dependencies:
       - target: LittleSteps

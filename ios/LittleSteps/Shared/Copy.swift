@@ -19,3 +19,13 @@ enum Copy {
         return String(format: format, locale: .current, arguments: args)
     }
 }
+
+extension GuardrailFlag {
+    /// The catalog text shown next to an item carrying this flag.
+    var text: String {
+        switch self {
+        case .restrictionConflict: Copy.string("flag.restrictionConflict")
+        case .checkUnavailable: Copy.string("flag.checkUnavailable")
+        }
+    }
+}

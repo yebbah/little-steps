@@ -528,6 +528,28 @@
         }
       }
     },
+    "flag.checkUnavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't check this against your Restrictions — check with your therapist"
+          }
+        }
+      }
+    },
+    "flag.restrictionConflict" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflicts with a recorded Restriction — check with your therapist"
+          }
+        }
+      }
+    },
     "label.aiSuggested" : {
       "extractionState" : "manual",
       "localizations" : {
