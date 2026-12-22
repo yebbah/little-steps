@@ -142,7 +142,7 @@ The frontend has no hand-written API types and no inline UI text: sentences go i
 
 **Day-to-day development.** The backend reads all its configuration from the environment and has no datasource unless a profile supplies one. Run it from the IDE (port 8080) with `SPRING_PROFILES_ACTIVE=local` and the variables of `deploy/local.env` exported (`LS_POSTGRES_DB`, `LS_POSTGRES_USER`, `LS_POSTGRES_PASSWORD`, and `LS_POSTGRES_PORT` if it is not 5432), after `deploy/dev-up.sh`. The `prod` profile takes `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`. Run the Vite dev server with `(cd frontend && npm run dev)`. Vite proxies `/api` and `/actuator` to `http://localhost:8080`, and hot reload works on both sides. Use `dev-up.sh --full` to check the product as it ships.
 
-Reports are written to `build/security/`. The first run downloads the vulnerability database and the CISA KEV feed (cached for a day). CI repeats the scan (see "Continuous integration").
+Reports are written to `build/security/`. The first run downloads the vulnerability database and the CISA KEV feed (cached for a day). CI repeats only the secret scan (see "Continuous integration").
 
 **Branches, commits and finishing a story.** The rules are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
@@ -150,23 +150,19 @@ Reports are written to `build/security/`. The first run downloads the vulnerabil
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request, on free GitHub-hosted runners, in five parallel jobs. A failing step is named in the run, so the name says what failed.
+`.github/workflows/ci.yml` runs on every push and pull request, on free GitHub-hosted runners, in two parallel jobs. A failing step is named in the run, so the name says what failed.
 
 | Job | Runs |
 |---|---|
-| Backend | `./mvnw verify`: all tests, JaCoCo coverage, SBOM, then a check that the `ModularityTests` and `PersistenceBaselineTests` reports exist. Tests tagged `guardrail-eval` are excluded by default (wired up in Epic 13) |
-| Frontend | `npm ci`, lint (oxlint and stylelint), lint rule tests, typecheck, Vitest with coverage (fails below 80%), build, then the OpenAPI type drift check (`api:check`) |
-| Frontend: accessibility | Playwright against a test-mode build with the gallery on: axe (no serious or critical violation, light and dark, every shell screen and gallery frame), reflow at 320px and 200% text, the reflow rules, focus and the sheet and dialog rules. Chromium on pull requests; results are listed in [docs/a11y-passes.md](docs/a11y-passes.md) |
-| Nightly browsers (`nightly-e2e.yml`, scheduled 03:17 UTC, or by hand with "Run workflow") | The whole Playwright suite on Chromium, WebKit and Firefox against the built bundle (`vite build --mode test` served by `vite preview`). Not part of the pull request checks; a red night is a defect to raise as an issue |
-| Scripts | `deploy/check-actions.sh` (every action pinned to a commit SHA, version in a comment), `deploy/check-records.sh` (pull requests only: the pull request adds or changes a changelog and a security report), `shellcheck` on `deploy/*.sh`, `deploy/tests/*.sh` and `.githooks/*`, `deploy/check-images.sh`, and the tests of the check scripts |
-| Security | The pinned scan tools are downloaded from GitHub releases (each download retried up to 4 times, checksum verified after), then `deploy/security-scan.sh secrets` (commit history), `scan backend` and `scan frontend`; same KEV or CVSS 7.0+ rule as the hook. Image scans (`scan images`, `scan app-image`) are not in CI: run them by hand before a release (tracked in #95) |
+| Checks | `deploy/check-actions.sh` (every action pinned to a commit SHA, version in a comment), `shellcheck` on `deploy/*.sh`, `deploy/tests/*.sh` and `.githooks/*`, `deploy/check-records.sh` (pull requests only: the pull request adds or changes a changelog and a security report), and the tests of those check scripts |
+| Secret scan | The pinned scan tools are downloaded from GitHub releases (checksum verified), then `deploy/security-scan.sh secrets` over the commit history |
 
-- **Secrets to add once** (Settings, Secrets and variables, Actions): `DHI_USERNAME` and `DHI_TOKEN`, a Docker Hardened Images account, used for `docker login dhi.io` in the Backend job (retried up to 4 times when the registry answers 503, then it fails), because the integration tests pull the PostgreSQL image. Without them the Backend job fails at that step and says so. Pull requests from forks never receive secrets.
-- **Build artifacts** (30 days): `backend-reports` (surefire, JaCoCo, SBOM), `frontend-reports` (coverage), `accessibility-reports` (Playwright report and traces), `nightly-browser-reports` (the nightly run) and `security-reports` (summary, report.json, Grype reports); they feed the epic release note.
-- **Caches**: Maven and npm (by the setup actions) and the Grype vulnerability database. The pinned scan tools and the KEV feed are fetched and verified every run, never cached.
+The backend, frontend, accessibility, dependency-scan and image jobs and the nightly browser run were removed in #199: that code is retired by the iPhone change and leaves `main` in Story 26.1, which adds the iOS test job. Until then `backend/` and `frontend/` are not checked in CI.
+
+- **Secrets:** none needed.
 - **Adding or updating an action**: pin it to the full commit SHA of the release (`gh api repos/<owner>/<repo>/commits/<tag> -q .sha`) and put the version in a comment after it. `deploy/check-actions.sh` fails on a tag or branch.
-- **Run the same checks locally**: the commands under "Development" above; the Security job is `deploy/security-scan.sh secrets`, `scan backend` and `scan frontend`; add `deploy/security-scan.sh scan images` and `scan app-image` for the image scans CI does not run.
-- **Branch protection** is a repository setting, not code. `main` requires a pull request and the CI jobs (Backend, Frontend, Frontend: accessibility, Scripts, Security) before merge (add "Frontend: accessibility" under Settings, Branches); the repository owner can still bypass it in an emergency. Change it under Settings, Branches.
+- **Run the same checks locally**: `deploy/check-actions.sh`, `shellcheck deploy/*.sh deploy/tests/*.sh .githooks/*`, `deploy/check-records.sh origin/main`, and `deploy/security-scan.sh secrets` (the pre-commit hook runs it on the staged change).
+- **Branch protection** is a repository setting, not code. `main` requires a pull request and the two CI jobs (Checks, Secret scan) before merge; the repository owner can still bypass it in an emergency. Change it under Settings, Branches.
 
 ## Release
 
@@ -176,7 +172,6 @@ How a story or epic is finished is in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.m
 |---|---|
 | Per story: changelog and security report, pull request squash-merged to `main` | in use |
 | Per epic: release note in `docs/release-notes/`, generated by `deploy/release-notes.sh <epic>`, then tag `epic-NN` | in use (steps in [docs/release-notes/README.md](docs/release-notes/README.md)) |
-| Scan reports uploaded as build artifacts by CI (app image build and image scans are manual, #95) | in use (see "Continuous integration") |
 | Publishing images or artifacts | not available yet; CI never pushes an image |
 
 ## Deployment
@@ -199,7 +194,7 @@ content/            curated content YAML
 eval/guardrails/    AI guardrail evaluation cases
 deploy/             security scan, Docker Compose stack, image manifest (images.yaml), Keycloak realm, `dev-up.sh`, `dev-down.sh`, `check-urls.sh` and `release-notes.sh`, tests, and the app `Dockerfile`
 security/           vulnerability scan exceptions
-.githooks/          git hooks (pre-commit runs the security scan)
+.githooks/          git hooks (pre-commit runs the secret scan)
 .github/            issue templates (deferred items) and the CI workflow (workflows/ci.yml)
 .specs/, .ideas/    product and design specs, input brief and project context
 .tools/             pinned scanners installed by the security scan (git-ignored)

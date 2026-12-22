@@ -8,7 +8,6 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CI="${LS_CI_FILE:-$HERE/../../.github/workflows/ci.yml}"
 README="$HERE/../../README.md"
-POM="$HERE/../../backend/pom.xml"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -26,54 +25,19 @@ lacks() {
 
 has "runs on push" "$CI" '^  push:'
 has "runs on pull request" "$CI" '^  pull_request:'
-has "backend: ./mvnw verify" "$CI" 'run: \./mvnw .*verify'
-has "backend: logs in to dhi.io before Testcontainers pulls the image" "$CI" "name: \"Backend: log in to dhi.io"
-has "backend: the dhi.io login is retried" "$CI" 'for attempt in 1 2 3 4'
-has "backend: the dhi.io login still fails loudly after the retries" "$CI" 'the login failed after 4 attempts'
-has "frontend: npm ci" "$CI" 'run: npm ci$'
-has "frontend: lint" "$CI" 'run: npm run lint$'
-has "frontend: typecheck" "$CI" 'run: npm run typecheck$'
-has "frontend: Vitest with coverage" "$CI" 'run: npm run test:coverage$'
-VITE="$HERE/../../frontend/vite.config.ts"
-has "frontend: the coverage floor is 80% for lines, statements, functions and branches (AD-28)" "$VITE" 'thresholds: \{ lines: 80, statements: 80, functions: 80, branches: 80 \}'
-NIGHTLY="$HERE/../../.github/workflows/nightly-e2e.yml"
-[ -f "$NIGHTLY" ] || { fail=$((fail + 1)); echo "FAIL missing $NIGHTLY"; }
-has "nightly: runs on a schedule" "$NIGHTLY" '^  schedule:'
-has "nightly: can be started by hand" "$NIGHTLY" '^  workflow_dispatch:'
-has "nightly: all three browsers" "$NIGHTLY" 'E2E_ALL_BROWSERS: "true"'
-has "nightly: tests the built bundle, not the dev server" "$NIGHTLY" 'E2E_SERVER: preview'
-has "nightly: installs Chromium, WebKit and Firefox" "$NIGHTLY" 'run: npm run test:e2e:install:all$'
-has "nightly: uploads its reports" "$NIGHTLY" 'name: nightly-browser-reports'
-lacks "nightly: no write permission" "$NIGHTLY" 'contents: write'
 has "scripts: the records check runs on pull requests only" "$CI" "if: github.event_name == 'pull_request'"
 has "scripts: the records check runs" "$CI" 'run: deploy/check-records.sh "origin/.BASE_REF"'
 has "scripts: the records check has the full history" "$CI" 'fetch-depth: 0'
 has "scripts: the records check tests run" "$CI" 'deploy/tests/check-records.test.sh'
-has "frontend: build" "$CI" 'run: npm run build$'
-has "frontend: OpenAPI drift check" "$CI" 'run: npm run api:check$'
-lacks "frontend: the drift check never skips" "$CI" 'api:check script arrives|skipped, the'
-has "backend: required test reports are checked" "$CI" 'ModularityTests PersistenceBaselineTests'
-has "backend: a missing report fails the job" "$CI" 'was not produced'
 has "shellcheck on deploy and hooks" "$CI" 'shellcheck deploy/\*\.sh .*\.githooks/\*'
-has "images.yaml digest check" "$CI" 'run: deploy/check-images\.sh'
 has "action pinning check" "$CI" 'run: deploy/check-actions\.sh'
-lacks "the image is never pushed" "$CI" 'docker push|push: true'
 has "secret scan of the history" "$CI" 'run: deploy/security-scan\.sh secrets$'
-has "backend dependency scan" "$CI" 'security-scan\.sh scan backend'
-has "frontend dependency scan" "$CI" 'security-scan\.sh scan frontend'
-lacks "no image scan in CI" "$CI" 'scan app-image|scan images|docker build'
 has "secret scan reads the history in CI" "$CI" 'LS_SECRETS_SCOPE: history'
-has "full history is checked out" "$CI" 'fetch-depth: 0'
-has "Maven cache" "$CI" 'cache: maven'
-has "npm cache" "$CI" 'cache: npm'
-has "vulnerability database cache" "$CI" 'grype'
-has "backend reports uploaded" "$CI" 'name: backend-reports'
-has "frontend reports uploaded" "$CI" 'name: frontend-reports'
-has "security reports uploaded" "$CI" 'name: security-reports'
+has "scan test overrides are refused" "$CI" 'these LS_\* test hooks are set'
+lacks "no web jobs after #199 (backend, frontend, dependency or image scans)" "$CI" 'mvnw|npm |scan backend|scan frontend|scan images|docker|dhi\.io login'
+if [ -e "$HERE/../../.github/workflows/nightly-e2e.yml" ]; then fail=$((fail + 1)); echo "FAIL the nightly browser workflow still exists (#199)"; else pass=$((pass + 1)); echo "ok   the nightly browser workflow is gone (#199)"; fi
 has "read-only token" "$CI" '^  contents: read'
 lacks "only GitHub-hosted free runners" "$CI" 'runs-on:[[:space:]]*(self-hosted|.*(large|xlarge|-[0-9]+-core))'
-has "guardrail-eval is excluded by default" "$POM" '<excludedGroups>guardrail-eval</excludedGroups>'
-has "JaCoCo report in the backend build" "$POM" 'jacoco-maven-plugin'
 has "README shows the status badge" "$README" 'actions/workflows/ci\.yml/badge\.svg'
 
 # Every step has a name, so a failure says what failed.
@@ -86,11 +50,11 @@ if [ -z "$unnamed" ]; then pass=$((pass + 1)); echo "ok   every step has a name"
 
 # Negative: the checks above really fail when a step is removed (skipped in the nested run).
 if [ -z "${LS_CI_NESTED:-}" ]; then
-  grep -v 'deploy/check-images.sh' "$CI" > "$TMP/ci.yml"
+  grep -v 'deploy/security-scan.sh secrets' "$CI" > "$TMP/ci.yml"
   if LS_CI_NESTED=1 LS_CI_FILE="$TMP/ci.yml" "${BASH_SOURCE[0]}" >/dev/null 2>&1; then
-    fail=$((fail + 1)); echo "FAIL a workflow without the images.yaml check still passes"
+    fail=$((fail + 1)); echo "FAIL a workflow without the secret scan still passes"
   else
-    pass=$((pass + 1)); echo "ok   a workflow without the images.yaml check fails"
+    pass=$((pass + 1)); echo "ok   a workflow without the secret scan fails"
   fi
 fi
 
