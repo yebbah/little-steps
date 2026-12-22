@@ -1,6 +1,6 @@
 # Resources
 
-Assets (`Assets.xcassets`), curated content (`Content/`) and the String Catalog (`Localizable.xcstrings`).
+Assets (`Assets.xcassets`), curated content (`Content/`, see its README; loaded by `ContentLibrary`) and the String Catalog (`Localizable.xcstrings`). Curated item text lives only in the JSON, never in the catalog.
 
 ## Copy: how to add a sentence
 

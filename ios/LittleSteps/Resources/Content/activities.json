@@ -1,0 +1,869 @@
+{
+  "activities": [
+    {
+      "slug": "look-where-i-point",
+      "contentVersion": 1,
+      "title": "Look where I point",
+      "domain": "Joint attention",
+      "goalDomains": [
+        "Joint attention",
+        "Communication"
+      ],
+      "purpose": "Practise following a point and sharing interest in something together.",
+      "materials": [
+        "a soft toy",
+        "a picture book"
+      ],
+      "minutes": 5,
+      "steps": [
+        "Sit facing your child with a soft toy beside you.",
+        "Point to the toy and say: Look. Then wait a moment.",
+        "When your child looks, smile and name it: Bear.",
+        "Move the toy to a new spot and point again."
+      ],
+      "variations": [
+        "Point to a picture in a book instead.",
+        "Point to something across the room, such as a lamp."
+      ],
+      "cues": [
+        {
+          "slug": "cue-look-where-i-point-1",
+          "contentVersion": 1,
+          "text": "Point, then wait."
+        },
+        {
+          "slug": "cue-look-where-i-point-2",
+          "contentVersion": 1,
+          "text": "Look together."
+        },
+        {
+          "slug": "cue-look-where-i-point-3",
+          "contentVersion": 1,
+          "text": "Name it, smile."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-pause-and-wait",
+        "tip-notice-the-try"
+      ],
+      "observe": "Does your child look toward what you point to? Do they look back at you?"
+    },
+    {
+      "slug": "peek-a-boo-pause",
+      "contentVersion": 1,
+      "title": "Peek-a-boo pause",
+      "domain": "Joint attention",
+      "goalDomains": [
+        "Joint attention",
+        "Play"
+      ],
+      "purpose": "Build back-and-forth looking with a game your child may already know.",
+      "materials": [
+        "a light cloth"
+      ],
+      "minutes": 4,
+      "steps": [
+        "Hold the cloth in front of your face and wait.",
+        "Pull it down and say: Peek-a-boo.",
+        "Stop and wait. See if your child looks, smiles or makes a sound to ask for more.",
+        "Play again when they show you."
+      ],
+      "variations": [
+        "Hide a soft toy under the cloth instead.",
+        "Let your child pull the cloth down."
+      ],
+      "cues": [
+        {
+          "slug": "cue-peek-a-boo-pause-1",
+          "contentVersion": 1,
+          "text": "Hide, wait, peek."
+        },
+        {
+          "slug": "cue-peek-a-boo-pause-2",
+          "contentVersion": 1,
+          "text": "Wait for a sign."
+        },
+        {
+          "slug": "cue-peek-a-boo-pause-3",
+          "contentVersion": 1,
+          "text": "Smile and play again."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-even-turns",
+        "tip-pause-and-wait"
+      ],
+      "observe": "Does your child look at your face or reach for the cloth? Do they ask for more?",
+      "safetyNote": "Keep the cloth light and thin, and never leave it over your child's face."
+    },
+    {
+      "slug": "bubble-watching",
+      "contentVersion": 1,
+      "title": "Bubble watching",
+      "domain": "Joint attention",
+      "goalDomains": [
+        "Joint attention",
+        "Communication"
+      ],
+      "purpose": "Share the fun of watching something together and ask for more.",
+      "materials": [
+        "bubble solution and a wand"
+      ],
+      "minutes": 5,
+      "steps": [
+        "Blow a few bubbles and watch them with your child.",
+        "Point to one bubble and say: Pop. Or: Up.",
+        "Stop and wait. See how your child asks for more, with a look, a sound or a gesture.",
+        "Blow more when they show you."
+      ],
+      "variations": [
+        "Let your child hold the bottle while you blow.",
+        "Blow bubbles from different spots in the room."
+      ],
+      "cues": [
+        {
+          "slug": "cue-bubble-watching-1",
+          "contentVersion": 1,
+          "text": "Watch together."
+        },
+        {
+          "slug": "cue-bubble-watching-2",
+          "contentVersion": 1,
+          "text": "Stop and wait."
+        },
+        {
+          "slug": "cue-bubble-watching-3",
+          "contentVersion": 1,
+          "text": "More? Wait for a sign."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-pause-and-wait",
+        "tip-offer-a-choice"
+      ],
+      "observe": "Does your child look at the bubbles, then at you? How do they ask for more?",
+      "safetyNote": "Stay close, and keep the bubble solution out of your child's mouth and eyes."
+    },
+    {
+      "slug": "ready-steady-go",
+      "contentVersion": 1,
+      "title": "Ready, steady, go",
+      "domain": "Communication",
+      "goalDomains": [
+        "Communication",
+        "Play"
+      ],
+      "purpose": "Practise asking for more or for a turn with a simple toy and a pause.",
+      "materials": [
+        "a small toy car",
+        "a tray or a flat book"
+      ],
+      "minutes": 5,
+      "steps": [
+        "Tilt the tray and let the car roll down.",
+        "Catch the car at the bottom and hold it. Say: Ready, steady.",
+        "Wait. Let your child say or show go with a sound, a word or a gesture.",
+        "Say: Go, and let the car roll."
+      ],
+      "variations": [
+        "Use a ball and a slope made from a cushion.",
+        "Swap turns: your child holds the tray."
+      ],
+      "cues": [
+        {
+          "slug": "cue-ready-steady-go-1",
+          "contentVersion": 1,
+          "text": "Ready, steady, wait."
+        },
+        {
+          "slug": "cue-ready-steady-go-2",
+          "contentVersion": 1,
+          "text": "Say it, then go."
+        },
+        {
+          "slug": "cue-ready-steady-go-3",
+          "contentVersion": 1,
+          "text": "Any sign counts."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-use-few-words",
+        "tip-pause-and-wait"
+      ],
+      "observe": "How does your child ask for go? With a look, a sound, a gesture or a word?",
+      "safetyNote": "Use a toy car that is too big to swallow, and stay beside your child."
+    },
+    {
+      "slug": "two-choices",
+      "contentVersion": 1,
+      "title": "Two choices",
+      "domain": "Communication",
+      "goalDomains": [
+        "Communication"
+      ],
+      "purpose": "Practise choosing by looking, pointing or saying a word.",
+      "materials": [
+        "two toys your child likes"
+      ],
+      "minutes": 4,
+      "steps": [
+        "Hold up two toys, one in each hand, a little apart.",
+        "Name each one slowly.",
+        "Wait. Let your child look, point or say which one they want.",
+        "Say the name again and hand it over."
+      ],
+      "variations": [
+        "Use two picture book pages.",
+        "Offer two songs to sing."
+      ],
+      "cues": [
+        {
+          "slug": "cue-two-choices-1",
+          "contentVersion": 1,
+          "text": "Two toys, wait."
+        },
+        {
+          "slug": "cue-two-choices-2",
+          "contentVersion": 1,
+          "text": "Look, point or say."
+        },
+        {
+          "slug": "cue-two-choices-3",
+          "contentVersion": 1,
+          "text": "Name it, hand it over."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-offer-a-choice",
+        "tip-use-few-words"
+      ],
+      "observe": "How does your child show their choice? Do they look longer at one toy?"
+    },
+    {
+      "slug": "song-with-a-pause",
+      "contentVersion": 1,
+      "title": "Song with a pause",
+      "domain": "Communication",
+      "goalDomains": [
+        "Communication",
+        "Joint attention"
+      ],
+      "purpose": "Use a familiar song to practise filling in a missing sound or word.",
+      "materials": [],
+      "minutes": 4,
+      "steps": [
+        "Sing a short song you both know, with its actions.",
+        "Sing it a few times so it feels familiar.",
+        "Stop just before the last word and wait with a smile.",
+        "Finish the song when your child makes a sound, word or action."
+      ],
+      "variations": [
+        "Pause before an action instead of a word.",
+        "Use a rhyme from a picture book."
+      ],
+      "cues": [
+        {
+          "slug": "cue-song-with-a-pause-1",
+          "contentVersion": 1,
+          "text": "Sing, then pause."
+        },
+        {
+          "slug": "cue-song-with-a-pause-2",
+          "contentVersion": 1,
+          "text": "Leave a gap."
+        },
+        {
+          "slug": "cue-song-with-a-pause-3",
+          "contentVersion": 1,
+          "text": "Finish together."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-pause-and-wait",
+        "tip-repeat-tomorrow"
+      ],
+      "observe": "Does your child try to fill the gap with a sound, a word or an action?"
+    },
+    {
+      "slug": "copy-my-clap",
+      "contentVersion": 1,
+      "title": "Copy my clap",
+      "domain": "Motor and imitation",
+      "goalDomains": [
+        "Motor and imitation",
+        "Joint attention"
+      ],
+      "purpose": "Practise copying a simple action, one turn at a time.",
+      "materials": [],
+      "minutes": 3,
+      "steps": [
+        "Sit facing your child. Clap your hands once and wait.",
+        "If your child claps, clap back and smile.",
+        "Try a new action: pat your knees or tap the floor.",
+        "Take turns for a few rounds."
+      ],
+      "variations": [
+        "Copy your child's action first, then add a new one.",
+        "Use a soft toy to tap along."
+      ],
+      "cues": [
+        {
+          "slug": "cue-copy-my-clap-1",
+          "contentVersion": 1,
+          "text": "Show once."
+        },
+        {
+          "slug": "cue-copy-my-clap-2",
+          "contentVersion": 1,
+          "text": "Wait for a turn."
+        },
+        {
+          "slug": "cue-copy-my-clap-3",
+          "contentVersion": 1,
+          "text": "Copy them back."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-show-then-wait",
+        "tip-even-turns"
+      ],
+      "observe": "Does your child copy an action, even a small one? Do they copy it later?"
+    },
+    {
+      "slug": "stack-the-cups",
+      "contentVersion": 1,
+      "title": "Stack the cups",
+      "domain": "Motor and imitation",
+      "goalDomains": [
+        "Motor and imitation",
+        "Play"
+      ],
+      "purpose": "Practise using both hands to build and knock down a small tower.",
+      "materials": [
+        "three plastic cups"
+      ],
+      "minutes": 5,
+      "steps": [
+        "Put the cups upside down on the floor between you.",
+        "Stack two cups slowly while your child watches.",
+        "Hand your child a cup and wait to see what they do.",
+        "Knock the tower down together and start again."
+      ],
+      "variations": [
+        "Line the cups up in a row instead.",
+        "Try stacking three cups."
+      ],
+      "cues": [
+        {
+          "slug": "cue-stack-the-cups-1",
+          "contentVersion": 1,
+          "text": "Build slowly."
+        },
+        {
+          "slug": "cue-stack-the-cups-2",
+          "contentVersion": 1,
+          "text": "Your turn, my turn."
+        },
+        {
+          "slug": "cue-stack-the-cups-3",
+          "contentVersion": 1,
+          "text": "Knock it down together."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-show-then-wait",
+        "tip-keep-it-short"
+      ],
+      "observe": "How does your child hold the cup? Do they try to stack or knock down?"
+    },
+    {
+      "slug": "post-the-cards",
+      "contentVersion": 1,
+      "title": "Post the cards",
+      "domain": "Motor and imitation",
+      "goalDomains": [
+        "Motor and imitation",
+        "Play"
+      ],
+      "purpose": "Practise letting go of an object on purpose into a target.",
+      "materials": [
+        "a cardboard box with a slot cut in the lid",
+        "playing cards or large cardboard squares"
+      ],
+      "minutes": 5,
+      "steps": [
+        "Show your child the box and post one card through the slot.",
+        "Hand your child a card and wait.",
+        "Cheer them on quietly when it goes in: In.",
+        "Post the rest, one at a time."
+      ],
+      "variations": [
+        "Use a wider opening at first.",
+        "Post a large soft toy into a laundry basket."
+      ],
+      "cues": [
+        {
+          "slug": "cue-post-the-cards-1",
+          "contentVersion": 1,
+          "text": "Show, then wait."
+        },
+        {
+          "slug": "cue-post-the-cards-2",
+          "contentVersion": 1,
+          "text": "One at a time."
+        },
+        {
+          "slug": "cue-post-the-cards-3",
+          "contentVersion": 1,
+          "text": "In."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-show-then-wait",
+        "tip-notice-the-try"
+      ],
+      "observe": "Does your child let go of the card in the right place? How many tries do they make?",
+      "safetyNote": "Use cards that are large enough to hold easily, and stay beside your child."
+    },
+    {
+      "slug": "hide-and-find",
+      "contentVersion": 1,
+      "title": "Hide and find",
+      "domain": "Play",
+      "goalDomains": [
+        "Play",
+        "Joint attention"
+      ],
+      "purpose": "Play a short hiding game that builds looking and searching.",
+      "materials": [
+        "a soft toy",
+        "a light cloth"
+      ],
+      "minutes": 5,
+      "steps": [
+        "Show your child the soft toy.",
+        "While they watch, cover it with the cloth.",
+        "Say: Where is it? Wait for your child to look or reach.",
+        "Pull the cloth off together and say: Here it is."
+      ],
+      "variations": [
+        "Hide the toy under one of two cloths.",
+        "Let your child hide the toy for you."
+      ],
+      "cues": [
+        {
+          "slug": "cue-hide-and-find-1",
+          "contentVersion": 1,
+          "text": "Cover, wait, find."
+        },
+        {
+          "slug": "cue-hide-and-find-2",
+          "contentVersion": 1,
+          "text": "Where is it?"
+        },
+        {
+          "slug": "cue-hide-and-find-3",
+          "contentVersion": 1,
+          "text": "Here it is."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-follow-their-lead",
+        "tip-pause-and-wait"
+      ],
+      "observe": "Does your child look at the cloth and try to find the toy?",
+      "safetyNote": "Keep the cloth light and thin, and never leave it over your child's face."
+    },
+    {
+      "slug": "roll-the-ball",
+      "contentVersion": 1,
+      "title": "Roll the ball",
+      "domain": "Play",
+      "goalDomains": [
+        "Play",
+        "Motor and imitation",
+        "Joint attention"
+      ],
+      "purpose": "Play a simple turn-taking game with a soft ball.",
+      "materials": [
+        "a soft ball"
+      ],
+      "minutes": 5,
+      "steps": [
+        "Sit on the floor facing your child, with your legs apart.",
+        "Roll the ball to your child and say: Your turn.",
+        "Wait. Let your child roll or push it back.",
+        "Keep rolling back and forth for a few turns."
+      ],
+      "variations": [
+        "Sit closer if the ball goes wide.",
+        "Roll the ball down a cushion slope."
+      ],
+      "cues": [
+        {
+          "slug": "cue-roll-the-ball-1",
+          "contentVersion": 1,
+          "text": "Roll. Your turn."
+        },
+        {
+          "slug": "cue-roll-the-ball-2",
+          "contentVersion": 1,
+          "text": "Back and forth."
+        },
+        {
+          "slug": "cue-roll-the-ball-3",
+          "contentVersion": 1,
+          "text": "Wait and watch."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-even-turns",
+        "tip-follow-their-lead"
+      ],
+      "observe": "Does your child send the ball back? Do they look at you while you play?"
+    },
+    {
+      "slug": "put-teddy-to-bed",
+      "contentVersion": 1,
+      "title": "Put teddy to bed",
+      "domain": "Play",
+      "goalDomains": [
+        "Play",
+        "Communication"
+      ],
+      "purpose": "Try a short pretend game with a soft toy.",
+      "materials": [
+        "a soft toy",
+        "a small blanket"
+      ],
+      "minutes": 6,
+      "steps": [
+        "Show your child the soft toy and say: Teddy is sleepy.",
+        "Lay the toy down and cover it with the blanket.",
+        "Whisper: Night night. Wait to see if your child joins in.",
+        "Wake teddy up and start again."
+      ],
+      "variations": [
+        "Give teddy a pretend wash first.",
+        "Put two soft toys to bed."
+      ],
+      "cues": [
+        {
+          "slug": "cue-put-teddy-to-bed-1",
+          "contentVersion": 1,
+          "text": "Teddy is sleepy."
+        },
+        {
+          "slug": "cue-put-teddy-to-bed-2",
+          "contentVersion": 1,
+          "text": "Your turn to tuck in."
+        },
+        {
+          "slug": "cue-put-teddy-to-bed-3",
+          "contentVersion": 1,
+          "text": "Night night."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-follow-their-lead",
+        "tip-use-few-words"
+      ],
+      "observe": "Does your child join in the pretend game? Do they copy the actions or the words?",
+      "safetyNote": "Keep the blanket for the soft toy, and away from your child's face."
+    },
+    {
+      "slug": "blow-the-scarf",
+      "contentVersion": 1,
+      "title": "Blow the scarf",
+      "domain": "Regulation",
+      "goalDomains": [
+        "Regulation",
+        "Motor and imitation"
+      ],
+      "purpose": "Practise slow, gentle breathing in a playful way.",
+      "materials": [
+        "a light scarf"
+      ],
+      "minutes": 3,
+      "steps": [
+        "Hold the scarf up in front of you, near your mouth.",
+        "Take a slow breath in, then blow out gently so the scarf moves.",
+        "Hold the scarf for your child and ask them to try.",
+        "Do it a few times, slowly, then rest."
+      ],
+      "variations": [
+        "Blow a paper boat across a bowl of water.",
+        "Blow the scarf together, one on each side."
+      ],
+      "cues": [
+        {
+          "slug": "cue-blow-the-scarf-1",
+          "contentVersion": 1,
+          "text": "Slow breath in."
+        },
+        {
+          "slug": "cue-blow-the-scarf-2",
+          "contentVersion": 1,
+          "text": "Blow gently."
+        },
+        {
+          "slug": "cue-blow-the-scarf-3",
+          "contentVersion": 1,
+          "text": "Rest."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-calm-body-first",
+        "tip-keep-it-short"
+      ],
+      "observe": "Can your child slow down for a moment? Do they copy the blowing?",
+      "safetyNote": "Hold the scarf yourself and keep it away from your child's neck. Stay beside your child the whole time."
+    },
+    {
+      "slug": "cosy-corner",
+      "contentVersion": 1,
+      "title": "Cosy corner",
+      "domain": "Regulation",
+      "goalDomains": [
+        "Regulation",
+        "Sensory"
+      ],
+      "purpose": "Make a quiet place to visit when things are calm, so it feels familiar.",
+      "materials": [
+        "a blanket",
+        "two cushions",
+        "a soft toy"
+      ],
+      "minutes": 8,
+      "steps": [
+        "Pick a quiet spot and set out the blanket and cushions.",
+        "Invite your child to sit with you for a minute.",
+        "Sit quietly together with the soft toy.",
+        "Leave when your child is ready, and say: We can come back."
+      ],
+      "variations": [
+        "Add a book to look at.",
+        "Dim the lights a little."
+      ],
+      "cues": [
+        {
+          "slug": "cue-cosy-corner-1",
+          "contentVersion": 1,
+          "text": "Quiet spot."
+        },
+        {
+          "slug": "cue-cosy-corner-2",
+          "contentVersion": 1,
+          "text": "Sit together."
+        },
+        {
+          "slug": "cue-cosy-corner-3",
+          "contentVersion": 1,
+          "text": "We can come back."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-calm-body-first",
+        "tip-quiet-space"
+      ],
+      "observe": "Does your child settle in the corner? How long are they happy to stay?"
+    },
+    {
+      "slug": "slow-and-fast",
+      "contentVersion": 1,
+      "title": "Slow and fast",
+      "domain": "Regulation",
+      "goalDomains": [
+        "Regulation",
+        "Motor and imitation",
+        "Play"
+      ],
+      "purpose": "Practise speeding up and slowing down the body with a stopping game.",
+      "materials": [],
+      "minutes": 4,
+      "steps": [
+        "Stand facing your child and march slowly on the spot.",
+        "March fast, then stop and stand still together.",
+        "Say: Slow. Fast. Stop. Wait at the stop.",
+        "Swap, and let your child lead."
+      ],
+      "variations": [
+        "Use a drum sound to show slow and fast.",
+        "Walk slowly and quickly across the room."
+      ],
+      "cues": [
+        {
+          "slug": "cue-slow-and-fast-1",
+          "contentVersion": 1,
+          "text": "Slow. Fast. Stop."
+        },
+        {
+          "slug": "cue-slow-and-fast-2",
+          "contentVersion": 1,
+          "text": "Stand still together."
+        },
+        {
+          "slug": "cue-slow-and-fast-3",
+          "contentVersion": 1,
+          "text": "Your turn to lead."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-calm-body-first",
+        "tip-even-turns"
+      ],
+      "observe": "Can your child slow down or stop when you do? Do they enjoy leading?"
+    },
+    {
+      "slug": "pour-and-splash",
+      "contentVersion": 1,
+      "title": "Pour and splash",
+      "domain": "Sensory",
+      "goalDomains": [
+        "Sensory",
+        "Play"
+      ],
+      "purpose": "Explore water through touch and pouring.",
+      "materials": [
+        "a bowl of water",
+        "two plastic cups",
+        "a towel"
+      ],
+      "minutes": 8,
+      "steps": [
+        "Put the bowl on a towel on the floor and stay close.",
+        "Fill a cup and pour it back into the bowl.",
+        "Hand your child a cup and let them explore.",
+        "Name what you see and hear: Splash. Pour."
+      ],
+      "variations": [
+        "Add a sponge to squeeze.",
+        "Play with a cup of warm water in the bath."
+      ],
+      "cues": [
+        {
+          "slug": "cue-pour-and-splash-1",
+          "contentVersion": 1,
+          "text": "Pour and listen."
+        },
+        {
+          "slug": "cue-pour-and-splash-2",
+          "contentVersion": 1,
+          "text": "Splash is fine."
+        },
+        {
+          "slug": "cue-pour-and-splash-3",
+          "contentVersion": 1,
+          "text": "Follow their lead."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-notice-comforts",
+        "tip-follow-their-lead"
+      ],
+      "observe": "How does your child feel about the water? Do they touch it, pour it or pull away?",
+      "safetyNote": "Stay beside your child the whole time. Keep the water shallow."
+    },
+    {
+      "slug": "texture-basket",
+      "contentVersion": 1,
+      "title": "Texture basket",
+      "domain": "Sensory",
+      "goalDomains": [
+        "Sensory",
+        "Joint attention"
+      ],
+      "purpose": "Explore different textures one at a time, at your child's pace.",
+      "materials": [
+        "a basket",
+        "a soft cloth",
+        "a wooden spoon",
+        "a sponge",
+        "a soft brush"
+      ],
+      "minutes": 8,
+      "steps": [
+        "Put the objects in the basket and sit with your child.",
+        "Take one out and touch it gently yourself.",
+        "Offer it to your child and wait. Let them choose to touch or not.",
+        "Name how it feels: Soft. Bumpy. Smooth."
+      ],
+      "variations": [
+        "Touch each object to your own hand first.",
+        "Hide one in a cloth bag for a guessing game."
+      ],
+      "cues": [
+        {
+          "slug": "cue-texture-basket-1",
+          "contentVersion": 1,
+          "text": "One at a time."
+        },
+        {
+          "slug": "cue-texture-basket-2",
+          "contentVersion": 1,
+          "text": "Let them choose."
+        },
+        {
+          "slug": "cue-texture-basket-3",
+          "contentVersion": 1,
+          "text": "Name how it feels."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-notice-comforts",
+        "tip-change-one-thing"
+      ],
+      "observe": "Which textures does your child reach for? Which do they move away from?",
+      "safetyNote": "Stay beside your child, and keep the objects large enough that they cannot be swallowed."
+    },
+    {
+      "slug": "tap-and-listen",
+      "contentVersion": 1,
+      "title": "Tap and listen",
+      "domain": "Sensory",
+      "goalDomains": [
+        "Sensory",
+        "Motor and imitation"
+      ],
+      "purpose": "Explore sounds and rhythm with household objects.",
+      "materials": [
+        "an upturned pan",
+        "a wooden spoon",
+        "a cushion"
+      ],
+      "minutes": 6,
+      "steps": [
+        "Put the pan upside down on the floor and tap it softly with the spoon.",
+        "Tap the cushion and listen to the different sound.",
+        "Hand your child the spoon and wait.",
+        "Take turns tapping, slow and then fast."
+      ],
+      "variations": [
+        "Use a cardboard box as a drum.",
+        "Tap along to a song."
+      ],
+      "cues": [
+        {
+          "slug": "cue-tap-and-listen-1",
+          "contentVersion": 1,
+          "text": "Tap and listen."
+        },
+        {
+          "slug": "cue-tap-and-listen-2",
+          "contentVersion": 1,
+          "text": "Soft, then loud."
+        },
+        {
+          "slug": "cue-tap-and-listen-3",
+          "contentVersion": 1,
+          "text": "Your turn."
+        }
+      ],
+      "coachTipSlugs": [
+        "tip-quiet-space",
+        "tip-notice-comforts"
+      ],
+      "observe": "How does your child respond to the sounds? Do they tap, listen or cover their ears?"
+    }
+  ]
+}
