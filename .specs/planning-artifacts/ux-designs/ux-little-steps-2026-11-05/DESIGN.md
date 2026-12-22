@@ -79,8 +79,8 @@ colors:
   focus-ring-dark: '#A9B8EC'
 typography:
   # The system font (SF Pro on iPhone). Heavier weights carry the Playroom personality. On iPhone, 1rem = 16pt at the
-  # default Dynamic Type size, and every token maps to a Dynamic Type text style (see Typography). The rem values and
-  # font stack stay because the web frontend's token test reads them until Story 26.1 removes it.
+  # default Dynamic Type size, and every token maps to a Dynamic Type text style (see Typography). The iPhone token
+  # tests read the sizes, weights, line heights and letter spacing below; the font stack is a leftover and unused.
   display:
     fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
     fontSize: 2.25rem

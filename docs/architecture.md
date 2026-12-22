@@ -61,12 +61,12 @@ graph TD
 
 | Layer | Folder (`ios/LittleSteps/`) | Today | Planned |
 |---|---|---|---|
-| App | `App/` | `LittleStepsApp` with the one `ModelContainer`, `RootView`, `LaunchOptions` (Debug-only arguments) | tab shell (26.6), `DemoData` (27.6), first-launch routing (Epic 3) |
+| App | `App/` | `LittleStepsApp` with the one `ModelContainer`, `RootView`, `LaunchOptions` (Debug-only arguments), `Prefs` (appearance) | tab shell (26.6), `DemoData` (27.6), first-launch routing (Epic 3) |
 | Domain | `Domain/` | empty | `FamilyCalendar`, `Guardrail`, measures, Plan and Summary drafting |
 | Models | `Models/` | `LittleStepsSchemaV1` (no models yet) and `LittleStepsMigrationPlan` | the Family and the domain models (Epic 27) |
 | Services | `Services/` | `Log` categories, `CaregiverText`, `AIText` | one `Store` per aggregate, `OnDeviceAI`, `ReminderScheduler`, `BackupService`, `CloudBackup`, `ContentLibrary` |
 | Features | `Features/<Area>/` | empty | Today, Goals, Activities, Share, Family, Settings, FirstLaunch, ... |
-| Shared | `Shared/` | empty | `Theme` (26.2), controls and surfaces (26.4, 26.5) |
+| Shared | `Shared/` | `Theme` (see [Shared/README.md](../ios/LittleSteps/Shared/README.md)) | controls and surfaces (26.4, 26.5) |
 
 ## 3. How a change is saved
 

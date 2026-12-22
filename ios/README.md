@@ -61,12 +61,12 @@ Launch arguments are read only inside `#if DEBUG`; a Release build contains none
 | Folder | What goes there |
 |---|---|
 | `project.yml` | The XcodeGen spec. The generated `LittleSteps.xcodeproj` is git-ignored |
-| `LittleSteps/App` | Entry point, root view, launch options |
+| `LittleSteps/App` | Entry point, root view, launch options, `Prefs` (stored preferences such as the appearance) |
 | `LittleSteps/Domain` | Pure logic, Foundation only (checked by `ArchitectureTests`) |
 | `LittleSteps/Models` | SwiftData models and the versioned schema (`LittleStepsSchemaV1`) |
 | `LittleSteps/Services` | Logging, backup, on-device AI, reminders |
 | `LittleSteps/Features/<Area>` | One folder per area; never names another area's types (checked by `ArchitectureTests`) |
-| `LittleSteps/Shared` | Components and theme every feature uses |
+| `LittleSteps/Shared` | Components and theme every feature uses; the theme is described in [Shared/README.md](LittleSteps/Shared/README.md) |
 | `LittleSteps/Resources` | Assets, the String Catalog, curated content (`Content/`) |
 | `LittleStepsTests` | Swift Testing unit tests; `Guardrails/` holds the Guardrail cases (used from Story 27.4) |
 | `LittleStepsTour` | The scripted UI walk |
