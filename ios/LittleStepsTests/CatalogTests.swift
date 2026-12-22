@@ -171,6 +171,8 @@ struct CatalogTests {
         "control.expanded": "Expanded",
         "control.collapsed": "Collapsed",
         "unit.minutes": "minutes",
+        // Story 26.5: surfaces.
+        "confirm.cancel": "Cancel",
     ]
 
     private func catalog() throws -> CatalogFile {
@@ -227,7 +229,7 @@ struct CatalogTests {
         let entries = try catalog().entries
         #expect(Self.carried.count == 78)
         let expected = Set(Self.carried.keys).union(Self.added.keys).union(["banner.backupStale"])
-        #expect(expected.count == 110)
+        #expect(expected.count == 111)
         #expect(Set(entries.keys).subtracting(expected).sorted() == [], "keys in the catalog that are neither carried nor added")
         #expect(expected.subtracting(entries.keys).sorted() == [], "carried or added keys missing from the catalog")
         for (key, texts) in Self.carried {
