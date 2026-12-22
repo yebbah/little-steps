@@ -3,7 +3,7 @@ name: LittleSteps
 description: Home therapy companion for caregivers of young children. "Playroom" direction, flat. Like a tidy playroom shelf, with confident soft colour blocks, generous rounded shapes, and one deep indigo for action. Warm and natural, never clinical. No streaks, no scores, no guilt.
 status: final
 created: 2026-11-05
-updated: 2026-11-05
+updated: 2026-12-22
 sources:
   - ../../prds/prd-little-steps-2026-11-05/prd.md
   - ../../prds/prd-little-steps-2026-11-05/addendum.md
@@ -78,9 +78,9 @@ colors:
   mask-cover-foreground-dark: '#FFFFFF'
   focus-ring-dark: '#A9B8EC'
 typography:
-  # System font stack: no web-font download, works offline and in every browser.
-  # Heavier weights carry the Playroom personality. All sizes are in rem from a root that is never set in px
-  # (100%, or -apple-system-body on iOS/iPadOS; see Typography) so browser and OS text size are honoured.
+  # The system font (SF Pro on iPhone). Heavier weights carry the Playroom personality. On iPhone, 1rem = 16pt at the
+  # default Dynamic Type size, and every token maps to a Dynamic Type text style (see Typography). The rem values and
+  # font stack stay because the web frontend's token test reads them until Story 26.1 removes it.
   display:
     fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
     fontSize: 2.25rem
@@ -145,8 +145,6 @@ spacing:
   '7': 48px
   gutter: 16px
   margin-mobile: 16px
-  margin-tablet: 24px
-  margin-desktop: 32px
   content-max: 720px
   target-min: 48px
   button-height: 52px
@@ -162,11 +160,11 @@ components:
   focus-indicator:
     outline: '{spacing.focus-width} solid {colors.focus-ring}'
     outline-offset: '{spacing.focus-offset}'
-    note: ':focus-visible on every control; a real CSS outline (survives forced-colors), never outline:none without this'
+    note: 'Full Keyboard Access and Voice Control use the system focus ring, tinted {colors.focus-ring}; never hidden'
   focus-indicator-image:
     outline: '{spacing.focus-width} solid {colors.mask-cover}'
     outer-ring: '{spacing.focus-width} solid {colors.mask-cover-foreground} outside the inner ring'
-    note: 'Document image layer only (masking review: lines, covers, keyboard box), same in both modes'
+    note: 'Document image layer only (cover review: lines, covers), same in both modes'
   button-primary:
     background: '{colors.action}'
     foreground: '{colors.action-foreground}'
@@ -249,7 +247,7 @@ components:
     background: '{colors.card}'
     scrim: '{colors.scrim}'
     border-dark: '{spacing.outline-width} solid {colors.outline-strong-dark} (top and sides, dark mode only)'
-    radius: '{rounded.xl} {rounded.xl} 0 0 (phone) / {rounded.xl} (centred, tablet and laptop)'
+    radius: '{rounded.xl} {rounded.xl} 0 0'
     padding: '{spacing.5}'
     note: 'Shared by Log a moment, Practice options, Confirm-to-share and dialogs'
   choice-chip:
@@ -263,7 +261,7 @@ components:
     radius: '{rounded.full}'
     minHeight: '{spacing.target-min}'
   helpful-toggle:
-    note: 'A choice-chip; aria-pressed="true" uses the selected styling and check glyph. The pressed token is only the momentary touch fill'
+    note: 'A choice-chip; the selected state uses the selected styling and check glyph. The pressed token is only the momentary touch fill'
   favourite-toggle:
     foreground: '{colors.action}'
     on: 'filled heart + visible text "Favourite ✓" in {typography.label}'
@@ -341,13 +339,13 @@ components:
     foreground: '{colors.ink}'
     radius: '{rounded.md}'
     typography: '{typography.body-sm}'
-    note: 'Offline line, deletion pending, membership and deletion security notices'
+    note: 'Persistent notices such as a backup that is overdue'
   summary-document:
     page: 'A4 / US Letter portrait, 18mm margins, white, single column'
     foreground: '{colors.ink}'
     rules: '{spacing.outline-width} solid {colors.outline-strong}'
     note: 'Print-safe: no fills carry meaning, no Domain tints; badges and labels are outlined text pills'
-  bottom-nav:
+  tab-bar:
     background: '{colors.card}'
     border-top: '{spacing.outline-width} solid {colors.outline}'
     active-foreground: '{colors.action}'
@@ -355,10 +353,12 @@ components:
     active-indicator: '{spacing.nav-indicator-width} x {spacing.nav-indicator-height} {colors.action} bar, {rounded.full}, directly above the icon'
     inactive-foreground: '{colors.ink-soft}'
     inactive-weight: '600'
-    note: 'Same indicator on the left rail (vertical bar at the leading edge)'
+    note: 'The system tab bar styled with these colours and weights; the indicator bar is drawn only if the system appearance allows it, otherwise the selected tab relies on colour, weight and the filled icon'
 ---
 
 ## Brand & Style
+
+> **Changed 2026-12-22** by the [sprint change proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md) (§4.4): LittleSteps is a native iPhone app. Tokens, colours, shapes and components stay. All `px` values in this file are read as **points (pt)**. Changed: Typography (Dynamic Type text styles instead of the CSS root), Layout & Spacing (iPhone only, native reflow rules), the tab bar, and the focus indicator.
 
 The product owner chose the **Playroom** direction. LittleSteps should feel like a tidy playroom shelf: soft colour blocks, chunky rounded shapes like wooden toys, and everything in its place. It is confident and cheerful without being loud, and organised without being clinical. The product promise, *"less time wondering what to do, more confidence supporting every little step forward"*, shapes the posture: a clear structure lets a tired caregiver find the next step at a glance.
 
@@ -406,10 +406,8 @@ Avoid traffic-light status colours, gradients, Domain tints used outside their D
 
 ## Typography
 
-The app uses the system font stack: SF on Apple devices, Roboto on Android, and Segoe on Windows. Nothing is downloaded, so text works offline and in every browser. The Playroom personality comes from **heavy weights and size contrast**, not from a custom font.
+The app uses the system font, SF Pro. Nothing is bundled. The Playroom personality comes from **heavy weights and size contrast**, not from a custom font.
 
-| Role | Size / weight | Use |
-|---|---|---|
 | `display` | 36px / 800, tight | The Activity name on the Prep card |
 | `title` | 24px / 800 | Screen titles, the Activity name on the Today card, and the Today greeting |
 | `heading` | 20px / 800 | Section heads (e.g. "This week") and Mark labels |
@@ -420,36 +418,32 @@ The app uses the system font stack: SF on Apple devices, Roboto on Android, and 
 | `label` | 15px / 700 | Buttons, chips, and field labels |
 | `meta` | 13px / 400 | Dates, badges, AI labels, Prompt Level glosses, and data notes |
 
-The jump from `display` to `body-sm` makes the Activity name read first. Pixel sizes above assume a 16px default. On iOS and iPadOS the base is the Dynamic Type body size (17px at the default setting), so everything renders about 6% larger there. That is intended; never "correct" it in px.
+The jump from `display` to `body-sm` makes the Activity name read first. Sizes above are points at the default Dynamic Type size.
 
-**Text sizing (honours OS and browser settings):**
-- Never set the root font size in px. The root is `html { font-size: 100%; }`.
-- On iOS and iPadOS only: `@supports (font: -apple-system-body) and (-webkit-touch-callout: none) { html { font: -apple-system-body; } }`, so Dynamic Type (every iOS browser) scales the base. The `-webkit-touch-callout` guard keeps macOS Safari (whose system body is about 13px) on the 100% root. `body` then resets `font-family` to the stack; all type tokens stay in rem from that base.
-- Test: macOS Safari at default zoom renders `body` at 17px. If the guard misfires on iPadOS desktop-class Safari, fall back to a script check for touch WebKit before applying the rule.
-- Layouts reflow at 200% text size and at iOS's largest accessibility sizes (rules in Layout & Spacing).
+**Text sizing (Dynamic Type):**
+- Every token scales with Dynamic Type through its text style: `display` → Large Title, `title` → Title 1, `heading` → Title 3, `cue` → Title 3 (semibold), `body` → Body, `label` → Callout (bold), `body-sm` → Subheadline, `section-label` and `meta` → Footnote. The sizes in the table are the default-size points; weights stay as listed.
+- No text is fixed-size. Layouts follow the reflow rules in Layout & Spacing up to the largest accessibility size.
 
 ## Layout & Spacing
 
 The layout is block-structured, with medium density. The spacing scale is 4 / 8 / 12 / 16 / 24 / 32 / 48. Cards in the same group sit 8–12px apart, and groups sit 24–28px apart.
 
-- **Phone:** a single column with 16px margins. Primary actions sit in the bottom third, and the Prep footer and Review Save are pinned.
-- **Tablet:** content is centred at 720px, with a left rail.
-- **Laptop:** a left rail, plus two columns for import and the Summary builder.
-- **Touch targets:** at least 48px. Buttons are 52px and Mark buttons are 72px.
+- **iPhone:** a single column with 16pt margins, inside the safe area. Primary actions sit in the bottom third, and the Prep footer and Review Save are pinned.
+- **Touch targets:** at least 48pt. Buttons are 52pt and Mark buttons are 72pt.
 
-**Reflow (320 CSS px, 200% text):**
+**Reflow (largest accessibility text sizes):**
 
 | Where | Rule |
 |---|---|
-| Two-button footers (Prep, Review, dialogs) | Side by side only while the container is ≥ 400px and text scale ≤ 130% (container query). Otherwise stack full width, primary at the bottom nearest the thumb. Labels wrap; never `nowrap`. |
-| Review header | "‹ Back" and the title on one row; "Not attempted / child not available" on its own full-width quiet row below the title. |
-| Inline label + control (steppers) | Wraps to label above the control. |
-| Mark grid | 2×2 becomes one column above 130% text or under 340px. |
-| Short viewports (height < 500px, e.g. landscape, or large text) | Pinned footers and the bottom nav unpin and sit in the flow. |
-| Focused fields | `scroll-padding-bottom` equals the pinned footer height, so a focused field is never hidden behind it. |
-| Text spacing | Chips, the status line and the stepper value use min-height and padding, never fixed height or fixed line-height (WCAG 1.4.12). |
-| Practice at large text | When one-column Marks plus Done exceed the viewport, the Practice screen scrolls; it never clips, and Done stays reachable. |
-| Sheets | `max-height: calc(100dvh - 24px)` and scroll internally; Close and "Back to practice" stay reachable. |
+| Two-button footers (Prep, Review, dialogs) | Side by side at standard sizes; at accessibility sizes they stack full width, primary at the bottom nearest the thumb. Labels wrap; never truncate. |
+| Review header | Back and the title on one row; "Not attempted / child not available" on its own full-width quiet row below the title. |
+| Inline label + control (steppers) | Wraps to label above the control at accessibility sizes. |
+| Mark grid | 2×2 becomes one column at accessibility sizes. |
+| Pinned footers | Unpin and sit in the scroll content when the screen can't fit them and the content (landscape is not supported; large text is the case). |
+| Focused fields | Scroll into view above the keyboard and any pinned footer. |
+| Text spacing | Chips, the status line and the stepper value grow with their text; never a fixed height. |
+| Practice at large text | When one-column Marks plus Done exceed the screen, the Practice screen scrolls; it never clips, and Done stays reachable. |
+| Sheets | Use system detents and scroll internally; Close and "Back to practice" stay reachable. |
 
 ## Elevation & Depth
 
@@ -483,8 +477,8 @@ Frontmatter component keys are in parentheses. Behaviour lives in EXPERIENCE.md 
 - **Source badge** (`source-badge-care-team`, `source-badge-parent-proposed`): blue for Care Team and honey for parent-proposed, always with text. The **AI label** (`ai-label`) is a neutral outlined pill reading "AI-suggested". Data notes are `meta` text in ink-soft.
 - **Status line** (`status-line`). A white outlined pill in `body-sm`, e.g. "Review saved.", with an optional quiet "Undo" at the end, no icon, and no animation. It sits directly under the screen's `<h1>` and any banners.
 - **Banner** (`banner`). Card fill with a 1px `outline-strong` edge, `body-sm` text, at most one quiet action, and a quiet × "Dismiss" where dismissable. Full width at the top of the content, directly under the `<h1>`; banners stack newest first, 8px apart.
-- **Bottom nav (phone) / left rail** (`bottom-nav`). Five destinations, each with a line icon and a label. The active destination is indigo, weight 800, with a 32×4px `action` bar above the icon (9.14:1 on card; dark 7.85:1); inactive is ink-soft at 600. On the rail the bar is vertical at the leading edge. The bar, not the colour, carries the state.
-- **Sheets and dialogs** (`sheet`). Card fill over the scrim, `xl` top corners and a grabber on phones, centred with all corners `xl` (560px max) on tablet and laptop. Heading in `heading`, Close top right.
+- **Tab bar** (`tab-bar`). The system tab bar with five tabs, each with a line icon and a label. The selected tab is indigo, weight 800, with a filled icon; inactive is ink-soft at 600. Where the system allows it, a 32×4pt `action` bar sits above the selected icon (9.14:1 on card; dark 7.85:1). The state never rests on colour alone.
+- **Sheets and dialogs** (`sheet`). Card fill over the scrim, `xl` top corners and a grabber on phones. Heading in `heading`, Close top right.
 
 **Core loop**
 - **Today screen** → [mock](mockups/key-today.html)
@@ -534,10 +528,10 @@ Frontmatter component keys are in parentheses. Behaviour lives in EXPERIENCE.md 
 - **Get new ideas** (P2). Optional filter `choice-chip` rows (time, materials, Where) above suggestion `block-card`s, each with the AI label.
 
 **Import, sharing and consent**
-- **Masking review.** The page image on `card`, identifiers under `mask-cover` blocks labelled "Covered", focus per `focus-indicator-image`. Beside it (laptop) or below it (phone), a `card` with the line list as checkbox rows in two groups headed in `section-label`: "We covered these" and "Everything else on the page"; manual covers join the first group. A secondary "Cover more" toggle shows its on state with the selected styling and check glyph. Pinned primary send button.
+- **Cover review.** The page image on `card`, identifiers under `mask-cover` blocks labelled "Covered", focus per `focus-indicator-image`. Below it, a `card` with the line list as toggle rows in two groups headed in `section-label`: "We found these" and "Everything else on the page"; manual covers join the first group. A secondary "Cover more" toggle shows its on state with the selected styling and check glyph. Pinned primary "Keep" button.
 - **Draft review.** Each extracted item is a `card` with Confirm (primary), Edit (secondary), Discard (quiet). Uncertain fields take a 1px `attention` edge plus a `check-tag` "Please check this" with an info glyph, placed inside the field's card. Original wording sits in a `block-card` beside any simplification.
 - **Summary builder.** Laptop: two columns, choices and section editing on the left, the live Summary preview on the right. Phone: steps as full screens with `choice-chip` groups (Care Team Member; "Goal Period" or "Date range" with two date `text-field`s), then the preview. Each editable section has a quiet "Edit"; AI-suggested questions carry the AI label.
-- **Summary preview and document** (`summary-document`). On screen, the preview is the document on a white print-like page (`card`, 1px `outline`) at `{spacing.content-max}`. The exported PDF is the same document:
+- **Summary preview and document** (`summary-document`). On screen, the preview is the document on a white page (`card`, 1px `outline`), full width. The PDF made on the phone is the same document:
 
   | Part | Treatment |
   |---|---|
