@@ -26,7 +26,7 @@ The SPEC and the PRD now describe v1 as a native iPhone app with all data on the
 - The web spine of 2026-11-05 is marked superseded; it binds nothing. `docs/architecture.md` says it draws the retired web stack until Story 26.1 redraws it.
 - SPEC architecture constraint: the iPhone spine's AD-1 to AD-21 bind.
 - EXPERIENCE.md: native iPhone foundation, the system tab bar, first launch instead of sign-in and invites, local reminders, the cover review instead of the masking gate, backup and restore in Settings → Privacy, "delete everything" with no undo window, VoiceOver and Dynamic Type semantics instead of web semantics, and the flows (UJ-3 deferred to Epic 28). Offline, sync, invite and security-notice states are removed.
-- DESIGN.md: tokens, colours, shapes and components unchanged; `px` read as points; type tokens mapped to Dynamic Type text styles; the tab bar; native reflow rules; tablet and laptop layouts removed.
+- DESIGN.md: tokens, colours, shapes and components unchanged; `px` read as points, `1rem` as 16pt; type tokens mapped to Dynamic Type text styles (the `rem` values and font stack stay, because the web frontend's token test reads them until Story 26.1); the tab bar; native reflow rules; tablet and laptop layouts removed.
 
 - SPEC: the title, CAP-1, CAP-5, CAP-13, CAP-17, CAP-19, the constraints (privacy, platform, deployment and cost, speed, resilience, observability, supply chain, architecture, demo data), the non-goals and the success signal.
 - PRD: user journeys UJ-0 to UJ-4 (UJ-3 is deferred to Epic 28), the glossary (Family, Caregiver), FR-1, FR-5, FR-13, FR-17, §5 privacy, §6 NFRs, §7, §8 scope, §9 and the §10 decisions. Superseded decisions are struck through, not deleted.

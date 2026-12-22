@@ -78,54 +78,55 @@ colors:
   mask-cover-foreground-dark: '#FFFFFF'
   focus-ring-dark: '#A9B8EC'
 typography:
-  # The system font (SF Pro). Heavier weights carry the Playroom personality. Sizes are the default-size points
-  # of each token; every token maps to a Dynamic Type text style (see Typography) and scales with it.
+  # The system font (SF Pro on iPhone). Heavier weights carry the Playroom personality. On iPhone, 1rem = 16pt at the
+  # default Dynamic Type size, and every token maps to a Dynamic Type text style (see Typography). The rem values and
+  # font stack stay because the web frontend's token test reads them until Story 26.1 removes it.
   display:
-    fontFamily: 'SF Pro (system)'
-    fontSize: 36px
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontSize: 2.25rem
     fontWeight: '800'
     lineHeight: '1.08'
     letterSpacing: -0.02em
   title:
-    fontFamily: 'SF Pro (system)'
-    fontSize: 24px
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontSize: 1.5rem
     fontWeight: '800'
     lineHeight: '1.15'
     letterSpacing: -0.01em
   heading:
-    fontFamily: 'SF Pro (system)'
-    fontSize: 20px
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontSize: 1.25rem
     fontWeight: '800'
     lineHeight: '1.25'
   section-label:
-    fontFamily: 'SF Pro (system)'
-    fontSize: 13px
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontSize: 0.8125rem
     fontWeight: '700'
     lineHeight: '1.3'
     letterSpacing: 0.04em
   body:
-    fontFamily: 'SF Pro (system)'
-    fontSize: 17px
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontSize: 1.0625rem
     fontWeight: '400'
     lineHeight: '1.55'
   body-sm:
-    fontFamily: 'SF Pro (system)'
-    fontSize: 14px
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontSize: 0.875rem
     fontWeight: '400'
     lineHeight: '1.55'
   cue:
-    fontFamily: 'SF Pro (system)'
-    fontSize: 19px
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontSize: 1.1875rem
     fontWeight: '600'
     lineHeight: '1.35'
   label:
-    fontFamily: 'SF Pro (system)'
-    fontSize: 15px
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontSize: 0.9375rem
     fontWeight: '700'
     lineHeight: '1.3'
   meta:
-    fontFamily: 'SF Pro (system)'
-    fontSize: 13px
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+    fontSize: 0.8125rem
     fontWeight: '400'
     lineHeight: '1.4'
 rounded:
