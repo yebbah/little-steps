@@ -9,3 +9,5 @@
 - #226  2027-02-04  Copy checks for App/, Services/ and Info.plist strings  (origin #205, Story 26.3)
 - #228  2027-01-21  On-device VoiceOver, Reduce Motion, AX5 shape and RTL pass of the core controls  (origin #206, Story 26.4)
 - #230  2027-01-21  Wire the status line; check sheet focus, announcement order and the typed confirm on device  (origin #207, Story 26.5)
+- #232  2027-02-04  Decide how LittleStepsTour runs before merge  (origin #208, Story 26.6)
+- #233  2027-03-01  VoiceOver-only behaviours: activation clears the status line; the Stepper adjustable action  (origin #208, Story 26.6)

@@ -7,7 +7,9 @@
 #   - the app target sets SWIFT_EMIT_LOC_STRINGS: NO, so builds never write into the String Catalog (Story 26.3);
 #   - the AD-1 source folders exist;
 #   - no Swift package is declared (no third-party code without review);
-#   - every launch-argument read in the app sits inside #if DEBUG, so a Release build has none.
+#   - every launch-argument read in the app sits inside #if DEBUG, so a Release build has none;
+#   - every Swift file under Features/Gallery/ has #if DEBUG as its first code line and #endif as its last, so a
+#     Release build has no component gallery (Story 26.6).
 # Each rule is also run on a planted violation in a temporary copy and must fail there.
 #
 #   deploy/tests/ios-project.test.sh
@@ -83,8 +85,33 @@ rule_debug_args() { # IOS
   [ -z "$out" ] || { echo "launch arguments read outside #if DEBUG:"; echo "$out"; return 1; }
 }
 
+# Every Swift file in Features/Gallery/ opens with #if DEBUG and closes with the #endif of that same #if (comments
+# and blank lines aside; a trailing comment on a directive is fine). An #else or #elseif at the top level would
+# put code outside Debug, so it fails. The folder must exist: a missing gallery folder is a failure.
+rule_gallery() { # IOS
+  local dir="$1/LittleSteps/Features/Gallery" f out bad=0
+  [ -d "$dir" ] || { echo "missing source folder LittleSteps/Features/Gallery"; return 1; }
+  while IFS= read -r -d '' f; do
+    out="$(awk '
+      { line = $0; sub(/^[[:space:]]+/, "", line); if (line ~ /^#/) sub(/[[:space:]]*\/\/.*$/, "", line); sub(/[[:space:]]+$/, "", line) }
+      line == "" || line ~ /^\/\// { next }
+      { n++; if (n == 1) first = line; last = line
+        if (line ~ /^#if/) depth++
+        else if (line ~ /^#(else|elseif)/ && depth == 1) top = 1
+        else if (line ~ /^#endif/) { depth--; if (depth == 0 && !closedAt) closedAt = n } }
+      END {
+        if (first != "#if DEBUG") print "the first code line is not #if DEBUG"
+        if (last != "#endif") print "the last code line is not #endif"
+        if (closedAt != n) print "the #if DEBUG is closed before the end of the file"
+        if (top) print "#else or #elseif at the top level of #if DEBUG puts code outside Debug"
+      }' "$f")"
+    [ -z "$out" ] || { echo "$f:"; echo "$out" | sed 's/^/  /'; bad=1; }
+  done < <(find "$dir" -name '*.swift' -print0)
+  return "$bad"
+}
+
 # ---- the real project ----
-for r in team settings emit_loc folders packages debug_args; do
+for r in team settings emit_loc folders packages debug_args gallery; do
   out="$("rule_$r" "$IOS" 2>&1)" && ok "ios/: rule $r holds" || ko "ios/: rule $r" "$out"
 done
 
@@ -120,6 +147,26 @@ plant; printf '#if DEBUG\n#if os(iOS)\nlet a = 1\n#endif\n#endif\nlet planted = 
 expect_fail "an argument name after a nested #if DEBUG block" debug_args
 plant; printf '#if DEBUG\nlet fine = CommandLine.arguments.contains("-fine")\n#endif\n' > "$TMP/ios/LittleSteps/App/Planted.swift"
 if out="$(rule_debug_args "$TMP/ios" 2>&1)"; then ok "an argument read inside #if DEBUG is allowed"; else ko "an argument read inside #if DEBUG is allowed" "$out"; fi
+
+plant; printf 'import SwiftUI\n#if DEBUG\nlet a = 1\n#endif\n' > "$TMP/ios/LittleSteps/Features/Gallery/Planted.swift"
+expect_fail "a gallery file with code before #if DEBUG" gallery
+plant; printf '#if DEBUG\nlet a = 1\n' > "$TMP/ios/LittleSteps/Features/Gallery/Planted.swift"
+expect_fail "a gallery file with no closing #endif" gallery
+plant; printf 'let a = 1\n' > "$TMP/ios/LittleSteps/Features/Gallery/Planted.swift"
+expect_fail "a gallery file with no #if DEBUG at all" gallery
+plant; printf '#if DEBUG\nlet a = 1\n#endif\nlet b = 2\n#if DEBUG\nlet c = 3\n#endif\n' > "$TMP/ios/LittleSteps/Features/Gallery/Planted.swift"
+expect_fail "a gallery file whose #if DEBUG closes early" gallery
+plant; printf '// header\n\n#if DEBUG\n#if os(iOS)\nlet a = 1\n#endif\n#endif\n' > "$TMP/ios/LittleSteps/Features/Gallery/Planted.swift"
+if out="$(rule_gallery "$TMP/ios" 2>&1)"; then ok "a gallery file wholly inside #if DEBUG (with comments and a nested #if) is allowed"; else ko "a gallery file wholly inside #if DEBUG is allowed" "$out"; fi
+
+plant; printf '#if DEBUG\nlet a = 1\n#else\nlet b = 2\n#endif\n' > "$TMP/ios/LittleSteps/Features/Gallery/Planted.swift"
+expect_fail "a gallery file with #else at the top level" gallery
+plant; printf '#if DEBUG\nlet a = 1\n#elseif os(iOS)\nlet b = 2\n#endif\n' > "$TMP/ios/LittleSteps/Features/Gallery/Planted.swift"
+expect_fail "a gallery file with #elseif at the top level" gallery
+plant; rm -rf "$TMP/ios/LittleSteps/Features/Gallery"
+expect_fail "a missing Gallery folder" gallery
+plant; printf '#if DEBUG\n#if os(iOS)\nlet a = 1\n#else\nlet b = 2\n#endif\nlet c = 3\n#endif // DEBUG\n' > "$TMP/ios/LittleSteps/Features/Gallery/Planted.swift"
+if out="$(rule_gallery "$TMP/ios" 2>&1)"; then ok "a nested #else and a trailing comment on the last #endif are allowed"; else ko "a nested #else and a trailing comment on the last #endif are allowed" "$out"; fi
 
 echo
 echo "$pass passed, $fail failed"

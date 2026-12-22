@@ -13,7 +13,8 @@ Components, theme and helpers every feature uses (Epic 26 stories 26.2 to 26.6).
   - `DisclosureRow.swift`: dashed or solid row with a turning chevron, "Expanded"/"Collapsed".
   - `Motion.swift`: `.lsAnimation(_:value:)`, the one way a control animates (none under Reduce Motion).
 - `Surfaces/` (Story 26.5): feedback, sheets and labels, with their rules in pure, tested functions.
-  - `StatusLine.swift`: `StatusLineState` (post, first navigation keeps it, then clears; no timer), `@Observable StatusCenter` (announces each post, queued after the title), `StatusLineView` and `.lsStatusLine(_:)` under the screen title.
+  - `ScreenTitle.swift`: `ScreenTitle(textKey:area:)`, a screen's one heading (title type, header trait, `title.<area>`, takes VoiceOver focus when its tab is selected or the screen appears).
+  - `StatusLine.swift`: `StatusLineState` (post, first navigation keeps it, then clears; a tap clears it only after `actionGrace`, 0.5s; no timer), `@Observable StatusCenter` (announces each post, queued after the title), `StatusLineView` and `.lsStatusLine(_:)` under the screen title.
   - `Banner.swift`: `BannerView` (at most one action, optional ×), `BannerStack` (newest first, in content, never an overlay) and `BannerRules`.
   - `Sheet.swift`: `.lsSheet(isPresented:headingKey:content:)` with system detents, a visible Close, heading focus in and focus back to the opener (attach it to the opening control itself, not a container).
   - `DestructiveConfirm.swift`: `.lsDestructiveConfirm(...)`, plain or typed (the Danger button stays tappable until the text matches, then moves focus to the field), and `ConfirmRules`.

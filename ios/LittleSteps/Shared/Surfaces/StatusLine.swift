@@ -8,14 +8,20 @@ struct StatusLineState {
     private(set) var text: String?
     private(set) var undo: (() -> Void)?
     private var navigations = 0
+    private var posted: Date?
+
+    /// A tap or other action within this many seconds after a post does not clear it: the action that posted
+    /// the message is itself still being handled.
+    static let actionGrace: TimeInterval = 0.5
 
     var hasMessage: Bool { text != nil }
 
     /// Shows `text` (with an optional Undo), replacing any current message.
-    mutating func post(text: String, undo: (() -> Void)? = nil) {
+    mutating func post(text: String, undo: (() -> Void)? = nil, at now: Date = .now) {
         self.text = text
         self.undo = undo
         navigations = 0
+        posted = now
     }
 
     /// A navigation happened. The first one after a post keeps the message; a later one clears it.
@@ -28,6 +34,15 @@ struct StatusLineState {
     /// The next user action clears the message.
     mutating func noteAction() { clear() }
 
+    /// A user action at `now`. It clears a message posted more than `actionGrace` seconds earlier; the tap
+    /// that posted the message (or one right after it) leaves it in place.
+    mutating func noteAction(at now: Date) {
+        guard let posted else { return }
+        let elapsed = now.timeIntervalSince(posted)
+        // A clock that moved backwards (negative elapsed time) counts as past the grace.
+        if elapsed > Self.actionGrace || elapsed < 0 { clear() }
+    }
+
     /// Runs Undo once and clears the message. Does nothing without a message or an Undo.
     mutating func performUndo() {
         let action = undo
@@ -39,6 +54,7 @@ struct StatusLineState {
         text = nil
         undo = nil
         navigations = 0
+        posted = nil
     }
 }
 
@@ -59,6 +75,7 @@ final class StatusCenter {
 
     func noteNavigation() { state.noteNavigation() }
     func noteAction() { state.noteAction() }
+    func noteAction(at now: Date) { state.noteAction(at: now) }
     func performUndo() { state.performUndo() }
 }
 
