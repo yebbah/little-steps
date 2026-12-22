@@ -3,6 +3,8 @@
 Vulnerability scan policy and `exceptions.yaml`: written exceptions with a reason, a mitigation and an expiry of at most 30 days.
 The scan itself is `deploy/security-scan.sh` (Story 1.2).
 
+> **Since #199** the pre-commit hook and CI run only the secret scan (`deploy/security-scan.sh secrets`). The dependency and image scans below cover the retired web stack; they run only by hand until Story 26.1 removes that code, and the entries in `exceptions.yaml` (all for the retired `dhi.io/keycloak` image) are no longer checked on commit.
+
 ## Blocking rule
 
 A finding blocks the commit when its CVE is in the CISA KEV catalog, or its CVSS is 7.0 or above (High or Critical). A finding with no score that Grype rates High or Critical also blocks. Anything lower passes with a warning.
