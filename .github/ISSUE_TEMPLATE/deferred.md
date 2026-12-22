@@ -1,6 +1,6 @@
 ---
 name: Deferred item
-about: Work parked from a story (review finding, known issue, accepted warning, or expiring security exception)
+about: Work parked from a story (review finding, known issue, or security follow-up)
 labels: deferred
 ---
 
@@ -21,9 +21,3 @@ Origin: #<issue number of the story where this arose>
 ## Target date
 
 <YYYY-MM-DD. See docs/deferred-items.md for the suggested periods.>
-
-## Security exception (delete this section if none)
-
-- Exceptions covered: <CVE ids in security/exceptions.yaml>
-- `expires` in security/exceptions.yaml: <same date as the target date above>
-- Closing this issue means deleting those entries.

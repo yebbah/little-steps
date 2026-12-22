@@ -3,7 +3,7 @@
 <!--
 One report per story, from this template, in docs/security-reports/story-{N}-{M}-{slug}.md.
 Fill every section; write "None" or "Not applicable (reason)" rather than deleting one.
-Take the numbers from build/security/summary.txt and report.json, not from memory.
+Take the result from build/security/summary.txt (deploy/security-scan.sh secrets), not from memory.
 The repository is public: no personal data, no absolute local paths, no secret values.
 Epic release notes (docs/release-notes/) link to the reports of their stories.
 -->
@@ -22,32 +22,20 @@ Epic release notes (docs/release-notes/) link to the reports of their stories.
 
 ## 2. Scan result
 
-Scan tool versions: Grype {x}, Syft {x}, gitleaks {x}. Blocking rule: CVE in CISA KEV, or CVSS 7.0 or above.
+Tool: gitleaks {x} (from build/security/summary.txt). Rule: any secret found blocks.
 
-| Target | Components | Result | Blocking | Warnings |
-|---|---|---|---|---|
-| Staged secrets (gitleaks) | n/a | {PASS/FAIL} | {n} | {n} |
-| Backend dependencies | {n} | {PASS/FAIL/SKIP} | {n} | {n} |
-| Frontend dependencies | {n} | {PASS/FAIL/SKIP} | {n} | {n} |
-| Container images | {n} | {PASS/FAIL/SKIP} | {n} | {n} |
+| Check | Result |
+|---|---|
+| Secret scan, staged change (gitleaks) | {PASS/FAIL} |
+| Team ID check (`deploy/tests/ios-project.test.sh`) | {PASS/FAIL} |
 
-### Warnings (below 7.0, not in KEV)
+## 3. Third-party packages
 
-| Package | Version | CVE | CVSS | Fixed in | Decision |
-|---|---|---|---|---|---|
-| {name} | {version} | {CVE} | {score} | {version or none} | {accepted until X / upgrade planned in story Y} |
+{Swift packages this story adds, each with its review record: purpose, licence, maintainers, exact pinned version. "None" if `ios/project.yml` still declares no packages.}
 
-## 3. Exceptions
+## 4. Platform permissions and entitlements
 
-{Every active entry in security/exceptions.yaml: CVE, reason, mitigation, expiry. "None" if empty.}
-
-## 4. Container images
-
-| Image | Source (dhi or other) | Digest | Why not DHI (if other) |
-|---|---|---|---|
-| {name} | {source} | {digest} | {reason} |
-
-Images from outside Docker Hardened Images are warnings in the release note: {None / list}.
+{Info.plist usage strings, entitlements or capabilities this story adds (notifications, iCloud, file access), and why. "None" if no change.}
 
 ## 5. Supply chain
 
@@ -55,7 +43,7 @@ Images from outside Docker Hardened Images are warnings in the release note: {No
 
 ## 6. Secrets and data handling
 
-{Result of the secret scan. Anything this story logs, stores or sends that could carry child data. "No change" if nothing.}
+{Anything this story logs, stores, backs up or shares that could carry child data, and how it is kept private (CaregiverText, AIText, private log values, on-device only). "No change" if nothing.}
 
 ## 7. Tests
 

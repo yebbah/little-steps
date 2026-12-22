@@ -4,14 +4,15 @@ local.env
 *.env
 !*.env.example
 
-# Backend build output
-backend/target/
+# Xcode: the project is generated from ios/project.yml (xcodegen generate); user state and build output
+ios/*.xcodeproj/
+ios/build/
+DerivedData/
+*.xcresult
+xcuserdata/
+*.xcuserstate
 
-# Frontend dependencies and build output
-frontend/node_modules/
-frontend/dist/
-
-# Generated reports (including build/security/)
+# Generated reports and builds (build/security/, build/test-reports/, build/DerivedData/)
 /build/
 
 # Local storage folder
@@ -34,7 +35,3 @@ Thumbs.db
 
 # Pinned security tools (installed by deploy/security-scan.sh install-tools)
 .tools/
-
-# Frontend test coverage output
-frontend/coverage/
-frontend/test-results/

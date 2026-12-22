@@ -74,13 +74,11 @@ Rule: [security/README.md](../security/README.md#blocking-rule).
 
 ```mermaid
 flowchart TD
-  X["Scan finding"] --> K{"In CISA KEV, or CVSS 7.0+,<br/>or unscored High/Critical?"}
-  K -- "no" --> WARN["Passes with a warning<br/>(deferred issue if it needs follow-up)"]
-  K -- "yes" --> FV{"Fix available?<br/>(images: in the latest image of the tag)"}
-  FV -- "yes" --> UP["Upgrade, replace or remove the component"]
-  FV -- "no" --> EX["Entry in security/exceptions.yaml:<br/>reason, mitigation, expiry at most 30 days"]
-  EX --> ISS["One deferred issue per set, target date = expiry"]
-  ISS --> REL["Listed in the epic release note"]
+  X["Secret scan finding<br/>(hook or CI)"] --> R{"A real secret?"}
+  R -- "yes" --> RM["Remove it from the change,<br/>rotate it, never --no-verify"]
+  R -- "no, a false positive" --> AL["Narrow allow rule in deploy/gitleaks.toml,<br/>in its own reviewed pull request"]
+  P["New Swift package wanted"] --> PR["Review record in the security report:<br/>purpose, licence, maintainers, pinned version"]
+  PR --> REL["Listed in the epic release note"]
 ```
 
 ## 5. Continuous integration
@@ -91,14 +89,13 @@ Rule: [Continuous integration](CONTRIBUTING.md#continuous-integration). Jobs and
 flowchart LR
   E["push or pull request"] --> J1["Checks<br/>action SHA pins, shellcheck,<br/>records, check-script tests"]
   E --> J2["Secret scan<br/>gitleaks over the history"]
-  J1 --> G{"Both green?"}
+  E --> J3["iOS<br/>xcodegen, xcodebuild test<br/>(xcode-27 image)"]
+  J1 --> G{"All three green?"}
   J2 --> G
+  J3 --> G
   G -- "yes" --> OK["Mergeable"]
   G -- "no" --> NO["Fix and push again, never merge on red"]
-  S["Story 26.1"] -.-> J3["iOS tests (xcodebuild test), added later"]
 ```
-
-The web jobs were removed in #199; see [CONTRIBUTING](CONTRIBUTING.md#continuous-integration).
 
 ## 6. Deferred item
 
@@ -120,10 +117,10 @@ Rule: [Finishing an epic](CONTRIBUTING.md#finishing-an-epic).
 
 ```mermaid
 flowchart TD
-  A["Last story merged"] --> B["Full scan, mvnw verify,<br/>frontend tests, shell tests"]
+  A["Last story merged"] --> B["Secret scan, xcodebuild test<br/>with a result bundle, shell tests"]
   B --> C["release-notes.sh epic"]
   C --> D["Write narrative, remove TODO(author), Status: done"]
-  D --> E{"release-notes.sh check passes?<br/>(no TODO, KEV and High/Critical = 0,<br/>every story spec done)"}
+  D --> E{"release-notes.sh check passes?<br/>(no TODO, secret scan PASS, no failed test,<br/>every story spec done)"}
   E -- "no" --> D
   E -- "yes" --> F["Merge, tag main, push the tag"]
   F --> G["Retrospective reviews open deferred issues"]

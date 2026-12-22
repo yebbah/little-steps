@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2001,SC2015,SC2016  # sed prefixes lines; "A && pass || fail" is a test idiom; $ in single quotes is awk or literal text
+# Checks on the iPhone project that the compiler cannot make (Story 26.1; spine AD-1, AD-19, AD-20):
+#   - DEVELOPMENT_TEAM in ios/project.yml is only "${DEVELOPMENT_TEAM}" and no team ID (DEVELOPMENT_TEAM or the
+#     XcodeGen DevelopmentTeam attribute) is written anywhere in ios/;
+#   - the Finmo-style settings (Swift 6, MainActor default isolation, approachable concurrency, iOS 27.0, iPhone, portrait);
+#   - the AD-1 source folders exist;
+#   - no Swift package is declared (no third-party code without review);
+#   - every launch-argument read in the app sits inside #if DEBUG, so a Release build has none.
+# Each rule is also run on a planted violation in a temporary copy and must fail there.
+#
+#   deploy/tests/ios-project.test.sh
+# Test hook: LS_IOS_ROOT (the ios/ folder to check).
+
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+IOS="${LS_IOS_ROOT:-$HERE/../../ios}"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+pass=0; fail=0
+
+ok() { pass=$((pass + 1)); echo "ok   $1"; }
+ko() { fail=$((fail + 1)); echo "FAIL $1"; [ -z "${2:-}" ] || echo "$2" | sed 's/^/     | /'; }
+
+# ---- rules: each prints its violations and returns non-zero when there is one ----
+
+rule_team() { # IOS
+  local out bad=0
+  out="$(grep -nE '^[[:space:]]*DEVELOPMENT_TEAM:' "$1/project.yml" | grep -vE 'DEVELOPMENT_TEAM:[[:space:]]*"\$\{DEVELOPMENT_TEAM\}"([[:space:]]*#.*)?$' || true)"
+  [ -z "$out" ] || { echo "project.yml sets a team ID: $out"; bad=1; }
+  grep -qE 'DEVELOPMENT_TEAM:[[:space:]]*"\$\{DEVELOPMENT_TEAM\}"' "$1/project.yml" || { echo "project.yml does not take DEVELOPMENT_TEAM from the environment"; bad=1; }
+  # A team ID written anywhere else in ios/ (xcconfig, plist, Swift): DEVELOPMENT_TEAM followed by 10 capitals or digits.
+  out="$(grep -rnE '(DEVELOPMENT_TEAM|DevelopmentTeam)[[:space:]]*[:=][[:space:]]*["'"'"']?[A-Z0-9]{10}' "$1" --include='*.yml' --include='*.xcconfig' --include='*.plist' --include='*.swift' --include='*.pbxproj' --exclude-dir='*.xcodeproj' 2>/dev/null || true)"
+  [ -z "$out" ] || { echo "a team ID is written in ios/: $out"; bad=1; }
+  return "$bad"
+}
+
+rule_settings() { # IOS
+  local f="$1/project.yml" bad=0 want
+  for want in 'SWIFT_VERSION: "6' 'SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor' 'SWIFT_APPROACHABLE_CONCURRENCY: YES' \
+              'iOS: "27.0"' 'TARGETED_DEVICE_FAMILY: "1"' 'INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait' \
+              'LittleStepsTests:' 'LittleStepsTour:' 'type: bundle.unit-test' 'type: bundle.ui-testing'; do
+    grep -qF -- "$want" "$f" || { echo "project.yml lacks: $want"; bad=1; }
+  done
+  return "$bad"
+}
+
+rule_folders() { # IOS
+  local d bad=0
+  for d in App Domain Models Services Features Shared Resources; do
+    [ -d "$1/LittleSteps/$d" ] || { echo "missing source folder LittleSteps/$d"; bad=1; }
+  done
+  return "$bad"
+}
+
+rule_packages() { # IOS
+  if grep -nE '^[[:space:]]*packages:' "$1/project.yml"; then echo "project.yml declares Swift packages (AD-20: none without review)"; return 1; fi
+}
+
+# Launch-argument reads and argument-name literals ("-word") outside an #if DEBUG block.
+rule_debug_args() { # IOS
+  local out
+  out="$(find "$1/LittleSteps" -name '*.swift' -print0 | xargs -0 awk '
+    FNR == 1 { depth = 0; debug = 0 }
+    /^[[:space:]]*#if[[:space:]]+DEBUG([[:space:]]|$)/ { depth++; debug = depth; next }
+    /^[[:space:]]*#if/ { depth++; next }
+    /^[[:space:]]*#else/ { if (debug == depth) debug = -depth; next }
+    /^[[:space:]]*#endif/ { if (debug == depth || debug == -depth) debug = 0; depth--; next }
+    {
+      line = $0; sub(/\/\/.*/, "", line)
+      if (debug <= 0 && (line ~ /ProcessInfo\.processInfo\.arguments|CommandLine\.arguments/ || line ~ /"-[A-Za-z][A-Za-z0-9-]*"/))
+        print FILENAME ":" FNR ": " $0
+    }')"
+  [ -z "$out" ] || { echo "launch arguments read outside #if DEBUG:"; echo "$out"; return 1; }
+}
+
+# ---- the real project ----
+for r in team settings folders packages debug_args; do
+  out="$("rule_$r" "$IOS" 2>&1)" && ok "ios/: rule $r holds" || ko "ios/: rule $r" "$out"
+done
+
+# ---- planted violations: each rule must fail ----
+plant() { rm -rf "$TMP/ios"; cp -R "$IOS" "$TMP/ios"; rm -rf "$TMP/ios"/*.xcodeproj; }
+expect_fail() { # NAME RULE
+  if out="$("rule_$2" "$TMP/ios" 2>&1)"; then ko "planted: $1 is caught" "rule passed"; else ok "planted: $1 is caught"; fi
+}
+
+plant; sed -i.bak 's/DEVELOPMENT_TEAM: "${DEVELOPMENT_TEAM}"/DEVELOPMENT_TEAM: ABCDE12345/' "$TMP/ios/project.yml"
+expect_fail "a team ID in project.yml" team
+plant; printf 'DEVELOPMENT_TEAM = ABCDE12345\n' > "$TMP/ios/Signing.xcconfig"
+expect_fail "a team ID in an xcconfig" team
+plant; printf '    attributes:\n      DevelopmentTeam: ABCDE12345\n' >> "$TMP/ios/project.yml"
+expect_fail "a team ID as the XcodeGen DevelopmentTeam attribute" team
+plant; sed -i.bak 's/SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor/SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated/' "$TMP/ios/project.yml"
+expect_fail "a changed default isolation" settings
+plant; rm -rf "$TMP/ios/LittleSteps/Domain"
+expect_fail "a missing Domain folder" folders
+plant; printf 'packages:\n  Some:\n    url: https://example.invalid/some\n' >> "$TMP/ios/project.yml"
+expect_fail "a declared Swift package" packages
+plant; printf 'import Foundation\nlet planted = ProcessInfo.processInfo.arguments.contains("-planted")\n' > "$TMP/ios/LittleSteps/App/Planted.swift"
+expect_fail "an argument read outside #if DEBUG" debug_args
+plant; printf '#if DEBUG\nlet a = 1\n#else\nlet planted = CommandLine.arguments.contains("-planted")\n#endif\n' > "$TMP/ios/LittleSteps/App/Planted.swift"
+expect_fail "an argument read in the #else of #if DEBUG" debug_args
+plant; printf '#if DEBUG\n#if os(iOS)\nlet a = 1\n#endif\n#endif\nlet planted = "-planted"\n' > "$TMP/ios/LittleSteps/App/Planted.swift"
+expect_fail "an argument name after a nested #if DEBUG block" debug_args
+plant; printf '#if DEBUG\nlet fine = CommandLine.arguments.contains("-fine")\n#endif\n' > "$TMP/ios/LittleSteps/App/Planted.swift"
+if out="$(rule_debug_args "$TMP/ios" 2>&1)"; then ok "an argument read inside #if DEBUG is allowed"; else ko "an argument read inside #if DEBUG is allowed" "$out"; fi
+
+echo
+echo "$pass passed, $fail failed"
+[ "$fail" -eq 0 ]

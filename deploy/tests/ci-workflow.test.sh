@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2001  # sed prefixes every line of the captured output
-# Guards .github/workflows/ci.yml against losing a required step (Story 1.8 acceptance criteria).
+# Guards .github/workflows/ci.yml against losing a required step (Story 1.8; the iOS job since Story 26.1).
 # Plain bash, no network. Test hook: LS_CI_FILE (default: the repository's ci.yml).
 #   deploy/tests/ci-workflow.test.sh
 
@@ -38,6 +38,18 @@ lacks "no web jobs after #199 (backend, frontend, dependency or image scans)" "$
 if [ -e "$HERE/../../.github/workflows/nightly-e2e.yml" ]; then fail=$((fail + 1)); echo "FAIL the nightly browser workflow still exists (#199)"; else pass=$((pass + 1)); echo "ok   the nightly browser workflow is gone (#199)"; fi
 has "read-only token" "$CI" '^  contents: read'
 lacks "only GitHub-hosted free runners" "$CI" 'runs-on:[[:space:]]*(self-hosted|.*(large|xlarge|-[0-9]+-core))'
+has "iOS: the job exists with its required name" "$CI" '^    name: iOS \(xcodegen, xcodebuild test\)$'
+has "iOS: runs on the hosted Xcode 27 image" "$CI" '^    runs-on: xcode-27$'
+has "iOS: XcodeGen is pinned to a version" "$CI" 'XCODEGEN_VERSION: "[0-9]+\.[0-9]+\.[0-9]+"'
+has "iOS: XcodeGen checksum is pinned" "$CI" 'XCODEGEN_SHA256: [0-9a-f]{64}$'
+has "iOS: the download is checked against it" "$CI" 'shasum -a 256 --check'
+has "iOS: the project is generated" "$CI" 'run: xcodegen generate$'
+has "iOS: the unit tests run" "$CI" 'xcodebuild test -project LittleSteps\.xcodeproj -scheme LittleSteps '
+has "iOS: no signing in CI" "$CI" 'CODE_SIGNING_ALLOWED=NO'
+lacks "iOS: XcodeGen is never installed unpinned" "$CI" 'brew install'
+lacks "iOS: no team ID in CI" "$CI" 'DEVELOPMENT_TEAM'
+has "the iOS project checks run" "$CI" 'deploy/tests/ios-project\.test\.sh'
+has "the release-note checks run" "$CI" 'deploy/tests/release-notes\.test\.sh'
 has "README shows the status badge" "$README" 'actions/workflows/ci\.yml/badge\.svg'
 
 # Every step has a name, so a failure says what failed.
@@ -55,6 +67,18 @@ if [ -z "${LS_CI_NESTED:-}" ]; then
     fail=$((fail + 1)); echo "FAIL a workflow without the secret scan still passes"
   else
     pass=$((pass + 1)); echo "ok   a workflow without the secret scan fails"
+  fi
+  grep -v 'xcodebuild test -project LittleSteps' "$CI" > "$TMP/ci-noios.yml"
+  if LS_CI_NESTED=1 LS_CI_FILE="$TMP/ci-noios.yml" "${BASH_SOURCE[0]}" >/dev/null 2>&1; then
+    fail=$((fail + 1)); echo "FAIL a workflow without the iOS tests still passes"
+  else
+    pass=$((pass + 1)); echo "ok   a workflow without the iOS tests fails"
+  fi
+  sed 's/shasum -a 256 --check/true/' "$CI" > "$TMP/ci-nocheck.yml"
+  if LS_CI_NESTED=1 LS_CI_FILE="$TMP/ci-nocheck.yml" "${BASH_SOURCE[0]}" >/dev/null 2>&1; then
+    fail=$((fail + 1)); echo "FAIL a workflow that skips the XcodeGen checksum still passes"
+  else
+    pass=$((pass + 1)); echo "ok   a workflow that skips the XcodeGen checksum fails"
   fi
 fi
 

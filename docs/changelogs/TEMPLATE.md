@@ -41,7 +41,7 @@ Also add the story to the index in docs/changelogs/README.md.
 
 ## Security
 
-{One short paragraph and a link to the story's security report: verdict, new warnings, exceptions.}
+{One short paragraph and a link to the story's security report: verdict, new packages or permissions.}
 
 ## Operations impact
 

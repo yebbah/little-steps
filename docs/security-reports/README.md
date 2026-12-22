@@ -4,7 +4,7 @@ One security report per story, from [TEMPLATE.md](TEMPLATE.md), named `story-<N>
 
 ## Non-story pull requests
 
-Every pull request that is not a story carries a report in the same pull request, from the same template: `change-<branch slug>.md` (up to #171 the reports are named `pr-<number>-<slug>.md`). The numbers come from the local scan of the branch (`build/security/summary.txt`), or, for the records written after the merge, from the CI "Security scan" job on the pull request's head commit; container images are scanned by the pre-commit hook, not in CI. CI fails a pull request without a record. The rule is in [CONTRIBUTING.md](../CONTRIBUTING.md#non-story-pull-requests). Newest first.
+Every pull request that is not a story carries a report in the same pull request, from the same template: `change-<branch slug>.md` (up to #171 the reports are named `pr-<number>-<slug>.md`). The result comes from the local secret scan of the branch (`build/security/summary.txt`), or, for the records written after the merge, from the CI "Secret scan" job on the pull request's head commit. CI fails a pull request without a record. The rule is in [CONTRIBUTING.md](../CONTRIBUTING.md#non-story-pull-requests). Newest first.
 
 | PR | Title | Report |
 |---|---|---|

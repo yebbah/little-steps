@@ -1,6 +1,6 @@
 # Continuous integration. Repeats the local checks so a skipped hook still fails.
-# The web jobs (backend, frontend, accessibility, dependency scans, image digests) were removed with #199:
-# that code is retired by the iPhone change and leaves main in Story 26.1, which adds the iOS test job.
+# Three jobs, all required on main: the repository checks, the secret scan, and the iPhone unit tests
+# (Story 26.1; the web jobs were removed with #199 and the web code with Story 26.1).
 # The rules (action pinning, security gate) are in docs/CONTRIBUTING.md; how CI is set up is in the
 # README ("Continuous integration").
 name: CI
@@ -48,6 +48,8 @@ jobs:
           deploy/tests/check-actions.test.sh
           deploy/tests/ci-workflow.test.sh
           deploy/tests/check-records.test.sh
+          deploy/tests/ios-project.test.sh
+          deploy/tests/release-notes.test.sh
 
   secrets:
     name: Secret scan (commit history)
@@ -78,3 +80,53 @@ jobs:
 
       - name: "Security: scan commit history for secrets"
         run: deploy/security-scan.sh secrets
+
+  ios:
+    name: iOS (xcodegen, xcodebuild test)
+    # GitHub's hosted image with Xcode 27 and the iOS 27 SDK (Apple Silicon, macOS 27).
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      XCODEGEN_VERSION: "2.48.0"
+      # SHA-256 of xcodegen.zip, matching the digest GitHub publishes for the release asset (AD-20).
+      XCODEGEN_SHA256: 620c9f0dc10849f94728ab5df52d225ebab8187439dd6fee1925e59e80dff892
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Install XcodeGen (pinned version, checksum verified)"
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 --check
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Show the toolchain
+        run: |
+          xcodebuild -version
+          xcodegen --version
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: "Test: unit tests on an iPhone simulator"
+        working-directory: ios
+        run: |
+          # An iPhone simulator on the newest iOS runtime (the app needs iOS 27): device names change between
+          # runner image updates, so none is named here.
+          sim="$(xcrun simctl list devices available --json \
+            | jq -r '[.devices | to_entries[] | select(.key | test("SimRuntime\\.iOS-"))
+                | (.key | capture("iOS-(?<maj>[0-9]+)-(?<min>[0-9]+)") | [(.maj | tonumber), (.min | tonumber)]) as $v
+                | .value[] | select(.name | startswith("iPhone")) | {v: $v, udid}]
+                | sort_by(.v) | last | .udid // empty')"
+          if [ -z "$sim" ]; then
+            echo "::error title=No simulator::no available iPhone simulator on this runner"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          xcodebuild test -project LittleSteps.xcodeproj -scheme LittleSteps -destination "id=$sim" \
+            -resultBundlePath ../build/test-reports/LittleSteps.xcresult CODE_SIGNING_ALLOWED=NO

@@ -19,8 +19,8 @@ A change fails review if it adds any of these:
 
 ## Wording
 
-- [ ] Every sentence comes from the message catalog (`frontend/src/i18n/messages.ts`) by key; none is inline in JSX.
-- [ ] The tone check passes (`npm test` in `frontend/`, also run by CI). It rejects "Missed", "Session failed", "Insufficient data", "No progress", "Network error", "Error 500", "Something went wrong", "Great job" and "/10" scores.
+- [ ] Every sentence comes from the String Catalog (`ios/LittleSteps/Resources/Localizable.xcstrings`, from Story 26.3) by key; no `Text` is built from a string literal.
+- [ ] The tone check passes (a unit test over the String Catalog from Story 26.3, run by `xcodebuild test` and CI). It rejects "Missed", "Session failed", "Insufficient data", "No progress", "Network error", "Error 500", "Something went wrong", "Great job" and "/10" scores.
 - [ ] Wording is warm, short and plain, and never judges the Caregiver or the child.
 - [ ] AI items carry the AI-suggested label and parent-proposed Goals carry the proposed-by-you label (`label.aiSuggested`, `label.proposedByYou`).
 

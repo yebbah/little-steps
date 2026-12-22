@@ -15,18 +15,20 @@ deploy/tests/release-notes.test.sh             # tests for the script
 | Section | Source |
 |---|---|
 | New features | one entry per `### Story` in the epic file; the summary comes from the story's changelog |
-| Changes | commits since the previous epic's tag `epic-(NN-1)` (the whole history for epic 1) |
-| Integration notes | new Flyway migrations (`backend/src/main/resources/db/migration`), new keys in `deploy/local.env.example`, services in `deploy/compose.yaml`, ports |
-| Security | `build/security/summary.txt` and `report.json` (written by `deploy/security-scan.sh`), `deploy/images.yaml` (a warning for every `other` image), SBOM files, the stories' security reports |
-| Code quality | `backend/target/site/jacoco/jacoco.csv`, `frontend/coverage/coverage-summary.json`, `ModularityTests` surefire report |
-| Test results | `backend/target/surefire-reports/TEST-*.xml`, `frontend/test-results/junit.xml`, `build/test-reports/shell-tests.tsv` |
+| Changes | commits since the newest `epic-*` tag reachable from HEAD (the whole history if there is none) |
+| Integration notes | new `VersionedSchema` files under `ios/LittleSteps/Models`, and whether `ios/project.yml` changed |
+| Security | `build/security/summary.txt` (written by `deploy/security-scan.sh secrets`), the Swift packages in `ios/project.yml` (a warning for each), the stories' security reports |
+| Code quality | the `ArchitectureTests` result from the test result bundle |
+| Test results | `build/test-reports/LittleSteps.xcresult` (read with `xcrun xcresulttool get test-results`), `build/test-reports/shell-tests.tsv` |
 | Known issues | the index in `.specs/implementation-artifacts/deferred-work.md` |
 
-A missing input is never shown as zero: the line becomes `TODO(author)` and the check fails until the input exists. Lint, typecheck, the summary, the positive/negative split of new tests and the narrative parts are written by the author.
+A missing input is never shown as zero: the line becomes `TODO(author)` and the check fails until the input exists. Build warnings, the summary, the positive/negative split of new tests and the narrative parts are written by the author.
+
+Epics 1 and 2 were web epics; their notes were generated from the Maven, Vitest and image-scan reports of that time and are left as written.
 
 ## The check
 
-`check` always fails when the KEV or High/Critical count (findings not covered by an exception) is not 0, when the scan result is not PASS, or when a section or the `Status:` line is missing. While `Status: draft`, remaining `TODO(author)` are allowed; at `Status: done` (or with `--strict`) any `TODO(author)` fails it.
+`check` always fails when the secret scan result is not PASS, when the full suite has a failed test, when `ArchitectureTests` failed, or when a section or the `Status:` line is missing. While `Status: draft`, remaining `TODO(author)` are allowed; at `Status: done` (or with `--strict`) any `TODO(author)` fails it.
 
 At `Status: done` (or with `--strict`) it also reads the epic's story specs, `.specs/implementation-artifacts/spec-<epic>-*.md`, and fails when one has a `status` other than `done` or when none exist. With `--strict`, which `tag` runs after the epic's last merge, it also fails when the `Commit` row is missing or its hash is not a commit on `main` (a pre-squash hash fails). The commit check is strict-only because the squash commit does not exist when the note is first marked done.
 

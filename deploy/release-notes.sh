@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2012,SC2016,SC2086  # ls|head picks one file; backticks are Markdown; set -- splits a number list on purpose
-# Epic release notes (Story 1.9).
+# Epic release notes (Story 1.9; iPhone inputs since Story 26.1, spine AD-21).
 #
 #   deploy/release-notes.sh <epic>            create docs/release-notes/epic-NN-<slug>.md from TEMPLATE.md,
-#                                             pre-filled from git, the compose/env/image files and the latest reports.
+#                                             pre-filled from git, ios/project.yml and the latest reports.
 #                                             Refuses to overwrite an existing note unless --force is given.
-#   deploy/release-notes.sh check <file>      fail if the note's KEV or High/Critical count is not 0, the scan
-#                                             did not pass, or (Status: done) a TODO(author) remains or a story
-#                                             spec of the epic (spec-<epic>-*.md) has a status other than done.
+#   deploy/release-notes.sh check <file>      fail if the secret scan did not pass, a test failed, or (Status: done)
+#                                             a TODO(author) remains or a story spec of the epic (spec-<epic>-*.md)
+#                                             has a status other than done.
 #                                             --strict applies the "done" rules whatever the Status line says,
 #                                             and also fails when the note's Commit hash is not on main (#101).
 #   deploy/release-notes.sh tag <epic>        run the strict check, then tag HEAD `epic-NN` (local; push it yourself).
@@ -15,11 +15,14 @@
 #                                             (suite, passed, failed, seconds) for the next generated note.
 #
 # Reads (all optional; a missing input becomes a TODO(author) line, never a silent zero):
-#   build/security/summary.txt, report.json, *sbom*.json     deploy/security-scan.sh
-#   backend/target/surefire-reports/TEST-*.xml, site/jacoco/jacoco.csv     ./mvnw verify
-#   frontend/test-results/junit.xml, coverage/coverage-summary.json        Vitest (Story 1.8 wires these)
-#   build/test-reports/shell-tests.tsv                                      this script, shell-tests
-# Test hooks: LS_ROOT, LS_EPICS_DIR, LS_SPECS_DIR, LS_MAIN_REF.
+#   build/security/summary.txt                              deploy/security-scan.sh secrets
+#   build/test-reports/LittleSteps.xcresult                 xcodebuild test -resultBundlePath (ios/README.md),
+#                                                           read with `xcrun xcresulttool get test-results`
+#   build/test-reports/shell-tests.tsv                      this script, shell-tests
+#   ios/project.yml                                         Swift packages (none expected, AD-20)
+# The note compares with the newest epic-* tag reachable from HEAD (the iPhone build order is not numeric).
+# Test hooks: LS_ROOT, LS_EPICS_DIR, LS_SPECS_DIR, LS_MAIN_REF, LS_XCRESULT_SUMMARY_JSON, LS_XCRESULT_TESTS_JSON
+# (files standing in for the two xcresulttool outputs).
 
 set -euo pipefail
 shopt -u patsub_replacement 2>/dev/null || true   # bash 5.2: keep & and \ in titles literal
@@ -73,84 +76,55 @@ sec_changes() {
 }
 
 sec_integration() {
-  local added keys_now keys_base services ports
-  added="$(git -C "$ROOT" diff --name-only --diff-filter=A "$BASE_REF" HEAD -- backend/src/main/resources/db/migration 2>/dev/null || true)"
-  if [ -n "$added" ]; then printf '%s\n' "$added" | sed 's/^/- `/; s/$/`/' > "$W/MIGRATIONS"
-  else echo "None in this epic." > "$W/MIGRATIONS"; fi
+  # Every VersionedSchema declaration added since the base, in a new file or an existing one.
+  local added
+  added="$(git -C "$ROOT" diff -U0 "$BASE_REF" HEAD -- ios/LittleSteps/Models 2>/dev/null | awk '
+    /^\+\+\+ b\// { file = substr($0, 7); next }
+    /^\+/ && match($0, /(enum|struct|class)[[:space:]]+[A-Za-z0-9_]+[[:space:]]*:[[:space:]]*VersionedSchema/) {
+      decl = substr($0, RSTART, RLENGTH); n = split(decl, w, /[[:space:]:]+/)
+      printf "- `%s` in `%s`\n", w[2], file
+    }' || true)"
+  if [ -n "$added" ]; then printf '%s\n' "$added" > "$W/SCHEMAS"
+  else echo "None in this epic." > "$W/SCHEMAS"; fi
 
-  keys_now="$(sed -n -E 's/^([A-Z_][A-Z0-9_]*)=.*/\1/p' "$ROOT/deploy/local.env.example" 2>/dev/null | sort -u || true)"
-  keys_base="$(git -C "$ROOT" show "$BASE_REF:deploy/local.env.example" 2>/dev/null | sed -n -E 's/^([A-Z_][A-Z0-9_]*)=.*/\1/p' | sort -u || true)"
-  added="$(comm -23 <(printf '%s\n' "$keys_now") <(printf '%s\n' "$keys_base") | sed '/^$/d')"
-  if [ -n "$added" ]; then printf '%s\n' "$added" | sed 's/^/- `/; s/$/`/' > "$W/ENV_KEYS"
-  else echo "None in this epic." > "$W/ENV_KEYS"; fi
+  if git -C "$ROOT" diff --quiet "$BASE_REF" HEAD -- ios/project.yml 2>/dev/null; then
+    echo "\`ios/project.yml\` is unchanged in this epic." > "$W/PROJECT"
+  else
+    echo "\`ios/project.yml\` changed in this epic: run \`xcodegen generate\` after pulling. $TODO: say what changed (targets, settings, version)." > "$W/PROJECT"
+  fi
+}
 
-  services="$(awk '/^services:/{f=1;next} /^[^ #]/{f=0} f&&/^  [a-z][a-z0-9_-]*:[ ]*$/{gsub(/[ :]/,"");print}' "$ROOT/deploy/compose.yaml" 2>/dev/null | paste -sd, - | sed 's/,/, /g' || true)"
-  ports="$(sed -n -E 's/^(LS_[A-Z_]*PORT)=(.*)$/\1=\2/p' "$ROOT/deploy/local.env.example" 2>/dev/null | sed 's/^/- `/; s/$/` (host port)/' || true)"
-  {
-    echo "Services in \`deploy/compose.yaml\`: ${services:-$TODO: none found}."
-    echo
-    echo "Ports (from \`deploy/local.env.example\`):"
-    echo
-    printf '%s\n' "${ports:-- $TODO: no ports found.}"
-  } > "$W/SERVICES"
+# Swift packages named in ios/project.yml (top-level packages: key). Prints "None." or one line per package.
+packages_list() {
+  local f="$ROOT/ios/project.yml" rows
+  [ -f "$f" ] || { echo "$TODO: no ios/project.yml"; return; }
+  rows="$(awk '/^packages:/{f=1;next} /^[^ #]/{f=0} f&&/^  [A-Za-z0-9_.-]+:[ ]*$/{gsub(/[ :]/,"");print}' "$f")"
+  if [ -n "$rows" ]; then printf '%s\n' "$rows" | sed 's/^/- WARNING: Swift package /; s/$/ (needs a review record, AD-20)/'
+  else echo "None."; fi
 }
 
 sec_security() {
-  local rep="$SEC_DIR/report.json" sum="$SEC_DIR/summary.txt" out="$W/SECURITY" tools date res sboms
-  if [ ! -f "$rep" ] || [ ! -f "$sum" ]; then
+  local sum="$SEC_DIR/summary.txt" out="$W/SECURITY" date tool res
+  if [ ! -f "$sum" ]; then
     {
-      echo "- $TODO: no scan reports in build/security/. Run deploy/security-scan.sh, then regenerate this note with --force."
-      echo "- KEV findings (not excepted): $TODO"
-      echo "- High or Critical findings (not excepted): $TODO"
+      echo "- $TODO: no build/security/summary.txt. Run deploy/security-scan.sh secrets, then regenerate this note with --force."
+      echo "- Secret scan result: $TODO"
     } > "$out"
   else
-    tools="$(sed -n -E 's/^(grype .*gitleaks [0-9.]+).*/\1/p' "$sum" | head -1)"
-    date="$(jq -r '.generated // empty' "$rep" 2>/dev/null || true)"
-    jq -e '(.targets | type == "array") and (.targets | length > 0)' "$rep" >/dev/null 2>&1 \
-      || { echo "- $TODO: $rep has no scan targets; rerun deploy/security-scan.sh." > "$out"; return 0; }
+    date="$(sed -n -E 's/^Secret scan (.+)$/\1/p' "$sum" | head -1)"
+    tool="$(grep -E '^gitleaks [0-9.]+' "$sum" | head -1)"
     res="$(grep -E '^RESULT:' "$sum" | head -1 | sed -E 's/^RESULT: *([A-Z]+).*/\1/')"
     {
-      echo "- Scan date: ${date:-$TODO: no date in report.json}. Tool versions: ${tools:-$TODO: tool versions not found}."
-      echo "- Scan result: ${res:-$TODO: no RESULT line}."
-      echo "- Blocking rule: CISA KEV, or CVSS 7.0 or above, unless a valid entry in \`security/exceptions.yaml\` covers a finding with no fix."
-      echo
-      echo "| Severity | Findings | Of which excepted |"
-      echo "|---|---|---|"
-      jq -r '[(.targets // [])[] | (.findings // [])[] | .severity = ((.severity // "Unknown") | ascii_downcase)] as $f
-        | ["critical","high","medium","low","negligible","unknown"][] as $s
-        | "| \($s[:1] | ascii_upcase)\($s[1:]) | \([$f[]|select(.severity==$s)]|length) | \([$f[]|select(.severity==$s and .status=="excepted")]|length) |"' "$rep"
-      echo
-      jq -r '[(.targets // [])[] | (.findings // [])[]] as $f
-        | "- KEV findings (not excepted): \([$f[]|select(.kev and .status!="excepted")]|length)",
-          "- High or Critical findings (not excepted): \([$f[]|select((((.severity // "")|ascii_downcase|test("^(high|critical)$")) or (((.cvss // 0)|tonumber? // 0) >= 7)) and .status!="excepted")]|length)"' "$rep"
-      echo
-      echo "Active exceptions:"
-      echo
-      if [ "$(jq '(.activeExceptions // []) | length' "$rep")" -gt 0 ]; then
-        echo "| CVE | Expires | Reason |"; echo "|---|---|---|"
-        jq -r '(.activeExceptions // [])[] | "| \(.cve) | \(.expires) | \(.reason) |"' "$rep"
-      else echo "None."; fi
+      echo "- Scan date: ${date:-$TODO: no date in summary.txt}. Tool: ${tool:-$TODO: tool version not found}."
+      echo "- Secret scan result: ${res:-$TODO: no RESULT line}."
     } > "$out"
   fi
   {
+    echo "- Rule: gitleaks on every commit (pre-commit hook) and on the whole history in CI; no bypass."
     echo
-    echo "Images from outside Docker Hardened Images:"
+    echo "Third-party Swift packages:"
     echo
-    local rows
-    rows="$(awk '
-      function val(s){sub(/^[^:]*:[ \t]*/,"",s);sub(/[ \t]+#.*$/,"",s);gsub(/["\047]/,"",s);return s}
-      function flush(){ if(name!=""&&source=="other") print "- WARNING: " name ":" tag " is not a Docker Hardened Image. " reason (scan=="deferred"?" Scan deferred until the image is enabled.":""); name=source=tag=reason=scan="" }
-      /^[ \t]*#/{next}
-      /^[ \t]*-[ \t]+name:/{flush();name=val($0);next}
-      /^[ \t]+source:/{source=val($0);next}
-      /^[ \t]+tag:/{tag=val($0);next}
-      /^[ \t]+reason:/{reason=val($0);next}
-      /^[ \t]+scan:/{scan=val($0);next}
-      END{flush()}' "$ROOT/deploy/images.yaml" 2>/dev/null || true)"
-    printf '%s\n' "${rows:-None.}"
-    echo
-    sboms="$(cd "$ROOT" 2>/dev/null; ls build/security/*sbom*.json backend/target/bom.json backend/target/classes/META-INF/sbom/*.json 2>/dev/null | sed 's/^/`/; s/$/`/' | paste -sd, - | sed 's/,/, /g' || true)"
-    echo "SBOM location (CycloneDX, not committed): ${sboms:-$TODO: no SBOM found, run deploy/security-scan.sh}."
+    packages_list
     echo
     echo "Story security reports:"
     echo
@@ -163,47 +137,47 @@ sec_security() {
   } >> "$out"
 }
 
-# Sum <testsuite ...> attributes (tests, failures, errors, skipped, time) over JUnit XML files.
-junit_totals() { # files... -> "tests failed skipped seconds" or empty
-  [ "$#" -gt 0 ] || return 0
-  grep -ho '<testsuite [^>]*>' "$@" 2>/dev/null | awk '
-    function a(s,k,  m){ if (match(s, k "=\"[^\"]*\"")) { m=substr(s,RSTART+length(k)+2,RLENGTH-length(k)-3); return m+0 } return 0 }
-    { t+=a($0,"tests"); f+=a($0,"failures")+a($0,"errors"); s+=a($0,"skipped"); d+=a($0,"time"); n++ }
-    END{ if(n>0) printf "%d %d %d %.1f\n", t,f,s,d }'
+# xcresult_json summary|tests -> the xcresulttool JSON, or nothing when there is no result bundle.
+xcresult_json() {
+  local hook bundle="$ROOT/build/test-reports/LittleSteps.xcresult"
+  case "$1" in summary) hook="${LS_XCRESULT_SUMMARY_JSON:-}" ;; tests) hook="${LS_XCRESULT_TESTS_JSON:-}" ;; esac
+  if [ -n "$hook" ]; then cat "$hook" 2>/dev/null; return 0; fi
+  [ -d "$bundle" ] || return 0
+  xcrun xcresulttool get test-results "$1" --path "$bundle" --compact 2>/dev/null || true
+}
+
+# suite_result NAME -> Passed, Failed, ... for a test suite node with that name, or nothing.
+suite_result() {
+  printf '%s' "$TESTS_JSON" | jq -r --arg n "$1" '[.. | objects | select(.nodeType? == "Test Suite" and .name? == $n) | .result] | first // empty' 2>/dev/null || true
 }
 
 sec_quality_tests() {
-  local jac="$ROOT/backend/target/site/jacoco/jacoco.csv" fe="$ROOT/frontend/coverage/coverage-summary.json" cov mod
-  local files bt ft st line
+  local summary arch line
+  summary="$(xcresult_json summary)"
+  TESTS_JSON="$(xcresult_json tests)"
+  if ! printf '%s' "$summary" | jq -e '.totalTestCount | numbers' >/dev/null 2>&1; then summary=""; fi
   {
     echo "| Check | Result |"; echo "|---|---|"
-    echo "| Lint (backend and frontend) | $TODO: record the lint result |"
-    echo "| Typecheck | $TODO: record the typecheck result |"
-    if [ -f "$jac" ]; then
-      cov="$(awk -F, 'NR>1{m+=$8;c+=$9}END{if(m+c>0)printf "%.1f%% lines (%d of %d)", 100*c/(m+c), c, m+c}' "$jac")"
-      echo "| Backend coverage (JaCoCo) | ${cov:-$TODO: empty JaCoCo report} |"
-    else echo "| Backend coverage (JaCoCo) | $TODO: no backend/target/site/jacoco/jacoco.csv, run ./mvnw verify |"; fi
-    if [ -f "$fe" ] && [ -n "$(jq -r '.total.lines.pct // empty' "$fe" 2>/dev/null)" ]; then echo "| Frontend coverage (Vitest) | $(jq -r '.total.lines.pct | tostring + "% lines"' "$fe") |"
-    else echo "| Frontend coverage (Vitest) | $TODO: no frontend/coverage/coverage-summary.json |"; fi
-    mod="$(ls "$ROOT"/backend/target/surefire-reports/TEST-*ModularityTests.xml 2>/dev/null | head -1 || true)"
-    if [ -n "$mod" ]; then
-      line="$(junit_totals "$mod")"; set -- $line
-      if [ "${2:-1}" = 0 ] && [ "${1:-0}" -gt 0 ]; then echo "| Modularity verification (ModularityTests) | PASS ($1 tests) |"
-      else echo "| Modularity verification (ModularityTests) | FAIL |"; fi
-    else echo "| Modularity verification (ModularityTests) | $TODO: no ModularityTests report (arrives with Story 1.6) |"; fi
+    echo "| Build warnings (xcodebuild) | $TODO: record the warning count |"
+    arch="$(suite_result ArchitectureTests)"
+    case "$arch" in
+      Passed) echo "| Layer rules (ArchitectureTests, AD-1) | PASS |" ;;
+      "")     echo "| Layer rules (ArchitectureTests, AD-1) | $TODO: no ArchitectureTests result in the result bundle |" ;;
+      *)      echo "| Layer rules (ArchitectureTests, AD-1) | FAIL ($arch) |" ;;
+    esac
   } > "$W/QUALITY"
 
   {
     echo "| Suite | Tests | Failed | Skipped | Duration |"; echo "|---|---|---|---|---|"
-    local tp=0 tf=0 ts=0 td=0 have=0
-    files="$(ls "$ROOT"/backend/target/surefire-reports/TEST-*.xml 2>/dev/null || true)"
-    # shellcheck disable=SC2086
-    bt="$(junit_totals $files)"
-    if [ -n "$bt" ]; then set -- $bt; echo "| Backend (JUnit) | $1 | $2 | $3 | ${4}s |"; tp=$((tp+$1)); tf=$((tf+$2)); ts=$((ts+$3)); td="$(awk "BEGIN{print $td+$4}")"; have=1
-    else echo "| Backend (JUnit) | $TODO: no surefire reports, run ./mvnw verify | | | |"; fi
-    ft="$(junit_totals "$ROOT/frontend/test-results/junit.xml" 2>/dev/null || true)"
-    if [ -f "$ROOT/frontend/test-results/junit.xml" ] && [ -n "$ft" ]; then set -- $ft; echo "| Frontend (Vitest) | $1 | $2 | $3 | ${4}s |"; tp=$((tp+$1)); tf=$((tf+$2)); ts=$((ts+$3)); td="$(awk "BEGIN{print $td+$4}")"
-    else echo "| Frontend (Vitest) | $TODO: no frontend/test-results/junit.xml (Vitest arrives with Story 1.8) | | | |"; fi
+    local tp=0 tf=0 ts=0 td=0 st
+    if [ -n "$summary" ]; then
+      line="$(printf '%s' "$summary" | jq -r '[.totalTestCount, .failedTests, .skippedTests,
+        (((.finishTime // 0) - (.startTime // 0)) * 10 | round / 10),
+        ((.devicesAndConfigurations // [])[0].device | if . then "\(.deviceName), iOS \(.osVersion)" else "simulator" end)] | @tsv')"
+      IFS=$'\t' read -r t f k d dev <<< "$line"
+      echo "| Unit tests (xcodebuild, $dev) | $t | $f | $k | ${d}s |"
+      tp=$((tp+t)); tf=$((tf+f)); ts=$((ts+k)); td="$(awk "BEGIN{print $td+$d}")"
+    else echo "| Unit tests (xcodebuild) | $TODO: no build/test-reports/LittleSteps.xcresult, run the test command in ios/README.md | | | |"; fi
     st="$ROOT/build/test-reports/shell-tests.tsv"
     if [ -f "$st" ]; then
       while IFS=$'\t' read -r suite p f s; do
@@ -212,14 +186,13 @@ sec_quality_tests() {
       done < "$st"
     else echo "| Shell suites (deploy/tests) | $TODO: run deploy/release-notes.sh shell-tests | | | |"; fi
     echo "| **Full suite** | **$tp** | **$tf** | **$ts** | **${td}s** |"
-    : "$have"
   } > "$W/SUITE"
 
   {
     echo "New test files in this epic (added since $BASE_LABEL):"
     echo
     local added
-    added="$(git -C "$ROOT" diff --name-only --diff-filter=A "$BASE_REF" HEAD -- ':(glob)deploy/tests/*.test.sh' ':(glob)backend/src/test/**/*Test*.java' ':(glob)frontend/src/**/*.test.*' 2>/dev/null | grep -v '/fixtures/' || true)"
+    added="$(git -C "$ROOT" diff --name-only --diff-filter=A "$BASE_REF" HEAD -- ':(glob)deploy/tests/*.test.sh' ':(glob)ios/LittleStepsTests/**/*.swift' ':(glob)ios/LittleStepsTour/**/*.swift' 2>/dev/null | grep -v '/fixtures/' || true)"
     if [ -n "$added" ]; then printf '%s\n' "$added" | sed 's/^/- `/; s/$/`/'; else echo "- $TODO: no new test files found."; fi
     echo
     echo "| Kind | Count |"; echo "|---|---|"
@@ -230,7 +203,7 @@ sec_quality_tests() {
     echo
     cat "$W/SUITE"
     echo
-    echo "Commands: \`./mvnw verify\` in \`backend/\`, \`npm test\` in \`frontend/\`, \`deploy/release-notes.sh shell-tests\`."
+    echo "Commands: the \`xcodebuild test\` command in \`ios/README.md\`, \`deploy/release-notes.sh shell-tests\`. The \`LittleStepsTour\` UI walk is run separately and recorded under Changes when it changed."
   } > "$W/TESTS"
 }
 
@@ -271,14 +244,13 @@ cmd_generate() {
   out="$NOTES_DIR/$slug.md"
   if [ -e "$out" ] && [ "$force" = 0 ]; then die "$out exists; use --force to regenerate (this discards edits)"; fi
 
+  # The newest epic-* tag reachable from HEAD (other than this epic's own), else the start of the repository.
   local prev
-  prev="epic-$(printf '%02d' $((10#$n - 1)))"
-  if [ "$((10#$n))" -gt 1 ] && git -C "$ROOT" rev-parse -q --verify "refs/tags/$prev" >/dev/null; then
+  prev="$(git -C "$ROOT" describe --tags --abbrev=0 --match 'epic-[0-9]*' --exclude "epic-$n" HEAD 2>/dev/null || true)"
+  if [ -n "$prev" ]; then
     BASE_REF="$prev"; BASE_LABEL="tag \`$prev\`"; RANGE="$prev..HEAD"
-  elif [ "$((10#$n))" -gt 1 ]; then
-    die "previous epic tag $prev not found; tag it first (deploy/release-notes.sh tag $((10#$n - 1)))"
   else
-    BASE_REF=4b825dc642cb6eb9a060e54bf8d69288fbee4904; BASE_LABEL="the start of the repository (first epic)"; RANGE="HEAD"
+    BASE_REF=4b825dc642cb6eb9a060e54bf8d69288fbee4904; BASE_LABEL="the start of the repository"; RANGE="HEAD"
   fi
   if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then
     echo "release-notes: warning: uncommitted changes; the note describes commits only (generate from a clean tree)" >&2
@@ -312,19 +284,14 @@ cmd_check() {
     grep -q "^## $h\$" "$file" || fail "missing section '## $h'"
   done
 
-  local kev hc
-  kev="$(sed -n -E 's/^- KEV findings \(not excepted\): *([^ ]+).*$/\1/p' "$file" | head -1)"
-  hc="$(sed -n -E 's/^- High or Critical findings \(not excepted\): *([^ ]+).*$/\1/p' "$file" | head -1)"
-  [ "$kev" = 0 ] || fail "KEV findings is '${kev:-missing}', must be 0"
-  [ "$hc" = 0 ] || fail "High or Critical findings is '${hc:-missing}', must be 0"
-  grep -qE '^- Scan result: PASS\.' "$file" || fail "security scan result is not PASS"
+  grep -qE '^- Secret scan result: PASS\.' "$file" || fail "the secret scan result is not PASS"
 
   local row suitefail
   row="$(grep -E '^\| \*\*Full suite\*\*' "$file" | head -1)"
   suitefail="$(printf '%s' "$row" | awk -F'|' '{gsub(/[* ]/,"",$4); print $4}')"
   [ -n "$row" ] || fail "no 'Full suite' row in Test results"
   [ -z "$row" ] || [ "$suitefail" = 0 ] || fail "the full suite has $suitefail failed tests"
-  grep -qE 'ModularityTests\) \| FAIL' "$file" && fail "modularity verification failed"
+  grep -qE 'ArchitectureTests, AD-1\) \| FAIL' "$file" && fail "the layer rules (ArchitectureTests) failed"
   todos="$(grep -c 'TODO(author)' "$file" || true)"
   if [ "$todos" -gt 0 ]; then
     if [ "$status" = "done" ]; then
@@ -392,7 +359,7 @@ cmd_shell_tests() {
 }
 
 case "${1:-}" in
-  ""|-h|--help) sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; [ -n "${1:-}" ] ;;
+  ""|-h|--help) sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; [ -n "${1:-}" ] ;;
   check) shift; cmd_check "$@" ;;
   tag) shift; [ "$#" -ge 1 ] || die "usage: release-notes.sh tag <epic>"; cmd_tag "$1" ;;
   shell-tests) cmd_shell_tests ;;

@@ -1,14 +1,23 @@
 # security
 
-Vulnerability scan policy and `exceptions.yaml`: written exceptions with a reason, a mitigation and an expiry of at most 30 days.
-The scan itself is `deploy/security-scan.sh` (Story 1.2).
+How LittleSteps keeps secrets and unreviewed code out of the repository (SPEC supply-chain constraint, spine AD-20). The scan is `deploy/security-scan.sh`.
 
-> **Since #199** the pre-commit hook and CI run only the secret scan (`deploy/security-scan.sh secrets`). The dependency and image scans below cover the retired web stack; they run only by hand until Story 26.1 removes that code, and the entries in `exceptions.yaml` (all for the retired `dhi.io/keycloak` image) are no longer checked on commit.
+The dependency and container-image scans (Grype, Syft, CISA KEV, `exceptions.yaml`) belonged to the retired web stack and were removed in Story 26.1; they are kept under the tag `archive/web-stack`.
 
 ## Blocking rule
 
-A finding blocks the commit when its CVE is in the CISA KEV catalog, or its CVSS is 7.0 or above (High or Critical). A finding with no score that Grype rates High or Critical also blocks. Anything lower passes with a warning.
+- **Secrets.** gitleaks (pinned, checksum verified, configuration in `deploy/gitleaks.toml`) scans the staged change before every commit (`.githooks/pre-commit`) and the whole commit history in CI. Any finding blocks the commit or the pull request. Output is redacted, so a found value is never printed. There is no exception file: a real secret is removed and rotated; a false positive is fixed in `deploy/gitleaks.toml` with a narrow allow rule, in its own reviewed pull request.
+- **Signing identifiers.** A team ID, Apple ID or device ID is never committed; `deploy/tests/ios-project.test.sh` fails on a team ID in `ios/`.
+- **Third-party code.** The app has no Swift packages. Adding one needs a review record (purpose, licence, maintainers, exact pinned version) in the story's security report first; the epic's release note lists every package.
+- **CI tools.** Every tool CI downloads (gitleaks, XcodeGen) and every GitHub Action is pinned by version and checksum or commit SHA.
 
-## Exceptions
+## Run it
 
-The only way past a blocking finding without a fix is when **no fix is available**. For a library or package in the dependency scans, that means no fixed version exists. For a container image, a fixed version of the library does not count by itself: the fix must be in the **latest available image** of the pinned tag. If the pinned digest is not the tag's latest digest, upgrade the pin. If it is the latest and the library fix has not reached it, the finding has no fix yet. Add an entry to `exceptions.yaml` with `cve`, `reason`, `mitigation` and `expires` (YYYY-MM-DD, at most 30 days from today). An expired or malformed entry fails the whole scan, and an exception never covers a finding that has a fix available: upgrade instead. When the scanner cannot look up the tag's latest digest, it treats the library fix as available (it fails closed). A lookup that does not answer within 30 seconds (`LS_LOOKUP_TIMEOUT`) counts as failed, so a slow registry cannot hang a commit. Every active exception is listed in the epic's release note.
+```bash
+git config core.hooksPath .githooks     # once per clone: the pre-commit scan
+deploy/security-scan.sh install-tools   # once: gitleaks into .tools/
+deploy/security-scan.sh secrets         # the staged change, by hand
+LS_SECRETS_SCOPE=history deploy/security-scan.sh secrets   # the whole history, as CI does
+```
+
+Each run writes `build/security/summary.txt` (date, gitleaks version, result), which the story's security report and the epic's release note quote.
