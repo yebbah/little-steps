@@ -4,3 +4,11 @@ Components, theme and helpers every feature uses (Epic 26 stories 26.2 to 26.6).
 
 - `Theme/`: the DESIGN.md tokens. `Theme.color(_:)` (colours are asset-catalog colours with light and dark values), `.themeFont(_:)` (type that scales with Dynamic Type), `Theme.spacing`, `Theme.radius`, `Theme.target`, `Theme.line`, `Theme.domainTint(for:)` (the Domain's tint, line icon and label) and `Theme.Appearance`. The tests read DESIGN.md, so change a token there first. `ThemeUsageTests` fails on a shadow, or a spacing, radius, size or colour literal in feature code. Nothing has a shadow.
 - `Copy.swift`, `Tone.swift`: `Copy.string(_:_:)` reads a sentence from the String Catalog; `Tone.bannedPhrases(in:)` is the tone check the tests run over it. See [Resources/README.md](../Resources/README.md).
+- `Controls/` (Story 26.4): the core controls, each with its VoiceOver label, trait and value, wrapping at accessibility text sizes and instant under Reduce Motion. `ControlText` holds the strings VoiceOver gets, `StepperRules` and `ChoiceRules` the logic.
+  - `ButtonStyles.swift`: `.lsPrimary`, `.lsSecondary`, `.lsQuiet`, `.lsDanger` (each also with `fullWidth:`).
+  - `ChoiceChips.swift`: `ChoiceChips` (single-select with `selection:`, multi-select with `selections:`) in a wrapping `FlowLayout`.
+  - `StepperField.swift`, `PairedStepper.swift`, `StepperRules.swift`: the adjustable Stepper (clamps at 0, "0, minimum") and Succeeded/Tried with the inline "Can't be more than N tried" message.
+  - `Toggles.swift`: `HelpfulToggle`, `FavouriteToggle` and `HideToggle`, each labelled with its subject.
+  - `LabeledTextField.swift`: label above, optional error with a glyph, optional multi-line.
+  - `DisclosureRow.swift`: dashed or solid row with a turning chevron, "Expanded"/"Collapsed".
+  - `Motion.swift`: `.lsAnimation(_:value:)`, the one way a control animates (none under Reduce Motion).

@@ -40,6 +40,7 @@ enum ThemeUsageRules {
     }
 
     private static func isThemeFolder(_ path: String) -> Bool { path.contains("/Shared/Theme/") || path.hasPrefix("Shared/Theme/") }
+    private static func isControl(_ path: String) -> Bool { path.contains("Shared/Controls/") }
     private static func isFeatureOrShared(_ path: String) -> Bool {
         ["/Features/", "/Shared/", "Features/", "Shared/"].contains { path.contains($0) } && !isThemeFolder(path)
     }
@@ -51,6 +52,9 @@ enum ThemeUsageRules {
             let text = blankComments(file.text)
             var rules: [(message: String, pattern: String)] = [("shadow is not allowed (flat design)", #"\.shadow\("#)]
             if isFeatureOrShared(file.path) { rules += literalRules }
+            if isControl(file.path), !file.path.hasSuffix("/Motion.swift"), !file.path.hasPrefix("Motion.swift") {
+                rules += [("animate through .lsAnimation (Reduce Motion), not .animation( or withAnimation", #"\.animation\(|\bwithAnimation\b"#)]
+            }
             for rule in rules {
                 guard let regex = try? NSRegularExpression(pattern: rule.pattern) else { continue }
                 for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
@@ -121,6 +125,15 @@ struct ThemeUsageTests {
         .background(Theme.color(.card), in: RoundedRectangle(cornerRadius: Theme.radius.md))
         """
         #expect(scan("LittleSteps/Features/Today/V.swift", text).isEmpty)
+    }
+
+    @Test func aControlMayNotAnimateOutsideTheMotionHelper() {
+        let message = "animate through .lsAnimation (Reduce Motion), not .animation( or withAnimation"
+        let path = "LittleSteps/Shared/Controls/V.swift"
+        #expect(scan(path, "v.animation(.easeIn, value: x)") == ["\(path):1: \(message)"])
+        #expect(scan(path, "withAnimation { x = 1 }") == ["\(path):1: \(message)"])
+        #expect(scan("LittleSteps/Shared/Controls/Motion.swift", "content.animation(a, value: v)").isEmpty)
+        #expect(scan("LittleSteps/Features/Today/V.swift", "v.animation(.easeIn, value: x)").isEmpty)
     }
 
     @Test func theThemeFolderMayUseLiterals() {
