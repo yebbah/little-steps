@@ -5,7 +5,7 @@ companions:
   - ../../planning-artifacts/prds/prd-little-steps-2026-11-05/addendum.md
   - ../../planning-artifacts/ux-designs/ux-little-steps-2026-11-05/EXPERIENCE.md
   - ../../planning-artifacts/ux-designs/ux-little-steps-2026-11-05/DESIGN.md
-  - ../../planning-artifacts/architecture/architecture-little-steps-2026-11-05/ARCHITECTURE-SPINE.md
+  - ../../planning-artifacts/architecture/architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md
 sources: []
 ---
 
@@ -97,7 +97,7 @@ P1 is the first slice. It must work end to end before P2 work starts.
 - **Observability:** Logs use Apple's unified logging with private-by-default values. They never contain child content or identifiers. AI evaluation results are recorded by the evaluation run, not collected from users.
 - **Supply-chain security (NFR-20, NFR-21):** Every commit passes a secrets scan (pre-commit hook and CI). Third-party Swift packages are avoided; any package added is pinned to an exact version, listed in the release note, and checked against published advisories before it is added and before each release. There are no container images.
 - **Release notes (NFR-22):** An epic is closed only with a release note covering integration, changes, new features, security, code quality and test results (new tests plus non-regression).
-- **Architecture:** The architecture spine's decisions are binding. A contradiction is surfaced, never resolved locally. Until the iPhone spine replaces the current one, only the decisions that proposal 2026-12-22 §4.3 keeps are binding.
+- **Architecture:** The iPhone architecture spine's AD-1 to AD-21 are binding. A contradiction is surfaced, never resolved locally. The web spine of 2026-11-05 is a record only.
 - **Demo data (Debug builds only):** The launch argument `-demo-data` loads an invented demo Family into an in-memory store, as in Finmo. It never touches the real store and does not exist in a Release build.
 
 ## Non-goals

@@ -1,4 +1,4 @@
-# Security report: SPEC and PRD for the native iPhone app
+# Security report: SPEC, PRD and architecture spine for the native iPhone app
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## 1. Summary
 
-The SPEC, the PRD, its addendum and the change records only. No code, dependency, image or configuration change.
+The SPEC, the PRD, its addendum, the new architecture spine and the change records only. No code, dependency, image or configuration change.
 
 ## 2. Scan result
 
@@ -33,7 +33,7 @@ No change. The new SPEC supply-chain rule (secrets scan on every commit, Swift p
 
 No secrets or personal data. The documents name no family, child or person.
 
-The change narrows the product's data handling: all data stays on the iPhone, nothing goes to a server or a hosted AI provider, and there is no operator access. New risk: a backup file is plain JSON under the Caregiver's control. The PRD (§5) requires the app to say so.
+The change narrows the product's data handling: all data stays on the iPhone, nothing goes to a server or a hosted AI provider, and there is no operator access. New risk: a backup file is plain JSON under the Caregiver's control. The PRD (§5) and spine AD-14 require the app to say so. The spine also fixes the controls that carry the privacy rules into code: AI only through the on-device model, never a cloud provider, although Foundation Models now supports them (AD-11); no child content in logs (AD-16); a secrets scan on every commit and no unvetted packages (AD-20); `DEVELOPMENT_TEAM` never committed (AD-19).
 
 ## 7. Tests
 

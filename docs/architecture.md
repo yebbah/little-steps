@@ -1,5 +1,7 @@
 # Architecture diagrams
 
+> **Web stack, retired.** These diagrams draw the web and Java code that is still on `main` until Story 26.1 removes it. The iPhone app follows the [iPhone architecture spine](../.specs/planning-artifacts/architecture/architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md); Story 26.1 redraws this page for it.
+
 Two views of LittleSteps: where it runs (local and cloud) and what it is made of (components). The rules behind them live in the [architecture spine](../.specs/planning-artifacts/architecture/architecture-little-steps-2026-11-05/ARCHITECTURE-SPINE.md) (AD-1 module graph, AD-22 deployment); this page only draws them. If a diagram and the spine disagree, the spine wins: fix the diagram.
 
 Status legend: solid boxes exist today; dashed boxes are planned and arrive with later stories.

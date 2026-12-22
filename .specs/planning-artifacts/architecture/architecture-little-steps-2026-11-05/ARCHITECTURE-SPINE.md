@@ -5,7 +5,8 @@ purpose: build-substrate
 altitude: feature
 paradigm: 'modular monolith (Spring Modulith) + hexagonal ports; offline-first PWA client with command outbox'
 scope: 'LittleSteps v1, FR-1 to FR-18 (P1 and P2), the whole system'
-status: final
+status: superseded
+superseded_by: ../architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md
 created: '2026-11-05'
 updated: '2026-11-05'
 binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18]
@@ -18,6 +19,8 @@ companions: []
 ---
 
 # Architecture Spine — LittleSteps v1
+
+> **Superseded on 2026-12-22** by the [iPhone spine](../architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md) (sprint change proposal 2026-12-22). Kept as the record of the web design; it binds nothing.
 
 Terms follow the PRD glossary (§3). FR and § references point to the PRD; addendum §A–§E to its addendum; "UX" to EXPERIENCE.md.
 
