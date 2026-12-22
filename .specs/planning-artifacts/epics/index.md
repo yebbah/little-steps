@@ -17,43 +17,46 @@ LittleSteps v1 is split into small, feature-sized epics. Each epic is built, tes
   - The epic's release note is written in `docs/release-notes/` (AD-27).
 - **GitHub tracking:**
   - Each epic has a parent issue (Epic N is issue #N+1, except Epic 24; see [Issues](../../../docs/CONTRIBUTING.md#issues)).
-  - Each story gets a sub-issue, labelled `story` and `P1` or `P2`, when its epic is approved. Epic 1 is #26–#34, Epic 2 is #35–#42 plus #104–#106 (Stories 2.9 to 2.11), Epic 3 is #44–#53, and Epic 25 is #178 with stories #179–#183.
+  - Each story gets a sub-issue, labelled `story` and `P1` or `P2`, when its epic is approved. Epic 1 is #26–#34, Epic 2 is #35–#42 plus #104–#106 (Stories 2.9 to 2.11), Epic 25 is #178 with stories #179–#183, and Epics 26–28 are #194–#196. Epic 3's old stories (#44–#53) and Epic 25 are closed as superseded.
   - A story's issue is closed, with a summary comment, when the story is confirmed.
   - The epic's PR closes the epic issue.
-- **Order:** epics 1–17 and 25 are P1. Epics 18–24 are P2, and start only after P1 works end to end. Epics are built in the **Build order** column, which differs from the epic numbers (sprint change proposal of 2026-11-09, [sprint-change-proposal-2026-11-09.md](../sprint-change-proposal-2026-11-09.md)):
-  - Epic 25 comes first and gives a seeded demo Family, so the core loop (Epics 7–12) is built and tried on demo data before sign-in and the setup screens exist.
-  - The core loop works online on demo data at the end of Epic 9, and on real accounts after Epic 6.
-  - Epics 4–6 are split. Their tables and read endpoints are built in Epic 25. Their forms, editing and history are built after Epic 3.
+- **Platform change (2026-12-22):** LittleSteps is now a native iPhone app, built like Finmo, with all data on the phone and one Caregiver per Family in v1 ([sprint-change-proposal-2026-12-22.md](../sprint-change-proposal-2026-12-22.md)). Epics 1, 2 and 25 are superseded: their web and Java code is kept under the tag `archive/web-stack`. Epic 10 is retired. Epics 3, 13, 16, 17, 18, 19 and 24 are rewritten for the device when their epic files are written. The SPEC, PRD, architecture spine and UX are being updated to match; until then, the proposal wins where they disagree.
+- **Order:** epics 3–9, 11–17, 26 and 27 are P1. Epics 18–24 and 28 are P2, and start only after P1 works end to end. Epics are built in the **Build order** column:
+  - Epic 26 (the iPhone foundation) comes first, then Epic 27 (the model on the device, with demo data), so the core loop (Epics 7–12) is built and tried on demo data before the setup screens exist (as decided on 2026-11-09, [sprint-change-proposal-2026-11-09.md](../sprint-change-proposal-2026-11-09.md)).
+  - Epics 4–6 are split. Their models are built in Epic 27. Their forms, editing and history are built after Epic 13.
 
 ## Epic List
 
 | # | Epic | Status | Build order | Issue |
 | --- | --- | --- | --- | --- |
-| 1 | [Local environment and project skeleton](epic-01-local-environment.md) | done | done | [#2](https://github.com/yebbah/little-steps/issues/2) |
-| 2 | [App shell and design foundations](epic-02-app-shell.md) | done | done | [#3](https://github.com/yebbah/little-steps/issues/3) |
-| 3 | [Sign-in, Family and consent](epic-03-sign-in-family-consent.md) | approved | 9 | [#4](https://github.com/yebbah/little-steps/issues/4) |
-| 4 | Child Profile and Care Team | planned | 10 | [#5](https://github.com/yebbah/little-steps/issues/5) |
-| 5 | Goals and Goal Periods | planned | 11 | [#6](https://github.com/yebbah/little-steps/issues/6) |
-| 6 | Strategies and Restrictions | planned | 12 | [#7](https://github.com/yebbah/little-steps/issues/7) |
-| 7 | Activity library and Prep card | planned | 2 | [#8](https://github.com/yebbah/little-steps/issues/8) |
-| 8 | Weekly Plan and Today | planned | 3 | [#9](https://github.com/yebbah/little-steps/issues/9) |
-| 9 | Practice session and Review | planned | 4 | [#10](https://github.com/yebbah/little-steps/issues/10) |
-| 10 | Offline practice | planned | 5 | [#11](https://github.com/yebbah/little-steps/issues/11) |
-| 11 | Log a moment and Observation history | planned | 6 | [#12](https://github.com/yebbah/little-steps/issues/12) |
-| 12 | Progress view (basic) | planned | 7 | [#13](https://github.com/yebbah/little-steps/issues/13) |
-| 13 | AI foundation and AI Coach Tips | planned | 8 | [#14](https://github.com/yebbah/little-steps/issues/14) |
-| 14 | Period Summary and sharing | planned | 13 | [#15](https://github.com/yebbah/little-steps/issues/15) |
-| 15 | Appointment Feedback | planned | 14 | [#16](https://github.com/yebbah/little-steps/issues/16) |
-| 16 | Reminders and notifications | planned | 15 | [#17](https://github.com/yebbah/little-steps/issues/17) |
-| 17 | Privacy controls | planned | 16 | [#18](https://github.com/yebbah/little-steps/issues/18) |
-| 18 | Document import: upload and masking (P2) | planned | 17 | [#19](https://github.com/yebbah/little-steps/issues/19) |
-| 19 | Document import: extraction and draft review (P2) | planned | 18 | [#20](https://github.com/yebbah/little-steps/issues/20) |
-| 20 | AI Activity suggestions (P2) | planned | 19 | [#21](https://github.com/yebbah/little-steps/issues/21) |
-| 21 | Guided mode (P2) | planned | 20 | [#22](https://github.com/yebbah/little-steps/issues/22) |
-| 22 | Inventory and tagged notes (P2) | planned | 21 | [#23](https://github.com/yebbah/little-steps/issues/23) |
-| 23 | Progress trends and AI descriptions (P2) | planned | 22 | [#24](https://github.com/yebbah/little-steps/issues/24) |
-| 24 | Assistive-technology passes (P2) | planned | 23 | [#107](https://github.com/yebbah/little-steps/issues/107) |
-| 25 | [Demo Family and domain foundations](epic-25-demo-family-foundations.md) | in-progress | 1 | [#178](https://github.com/yebbah/little-steps/issues/178) |
+| 1 | [Local environment and project skeleton](epic-01-local-environment.md) | superseded | — | [#2](https://github.com/yebbah/little-steps/issues/2) |
+| 2 | [App shell and design foundations](epic-02-app-shell.md) | superseded | — | [#3](https://github.com/yebbah/little-steps/issues/3) |
+| 3 | First launch, consent and the Family on this phone (rewrite; old file: [epic-03-sign-in-family-consent.md](epic-03-sign-in-family-consent.md)) | planned | 3 | [#4](https://github.com/yebbah/little-steps/issues/4) |
+| 4 | Child Profile and Care Team | planned | 12 | [#5](https://github.com/yebbah/little-steps/issues/5) |
+| 5 | Goals and Goal Periods | planned | 13 | [#6](https://github.com/yebbah/little-steps/issues/6) |
+| 6 | Strategies and Restrictions | planned | 14 | [#7](https://github.com/yebbah/little-steps/issues/7) |
+| 7 | Activity library and Prep card | planned | 4 | [#8](https://github.com/yebbah/little-steps/issues/8) |
+| 8 | Weekly Plan and Today | planned | 5 | [#9](https://github.com/yebbah/little-steps/issues/9) |
+| 9 | Practice session and Review | planned | 6 | [#10](https://github.com/yebbah/little-steps/issues/10) |
+| 10 | Offline practice | retired | — | [#11](https://github.com/yebbah/little-steps/issues/11) |
+| 11 | Log a moment and Observation history | planned | 7 | [#12](https://github.com/yebbah/little-steps/issues/12) |
+| 12 | Progress view (basic) | planned | 8 | [#13](https://github.com/yebbah/little-steps/issues/13) |
+| 13 | AI foundation and AI Coach Tips (on-device AI) | planned | 9 | [#14](https://github.com/yebbah/little-steps/issues/14) |
+| 14 | Period Summary and sharing | planned | 15 | [#15](https://github.com/yebbah/little-steps/issues/15) |
+| 15 | Appointment Feedback | planned | 16 | [#16](https://github.com/yebbah/little-steps/issues/16) |
+| 16 | Reminders (local notifications) | planned | 17 | [#17](https://github.com/yebbah/little-steps/issues/17) |
+| 17 | Privacy controls (backup, restore, delete) | planned | 18 | [#18](https://github.com/yebbah/little-steps/issues/18) |
+| 18 | Document import: reading on the phone (P2) | planned | 19 | [#19](https://github.com/yebbah/little-steps/issues/19) |
+| 19 | Document import: extraction and draft review (P2) | planned | 20 | [#20](https://github.com/yebbah/little-steps/issues/20) |
+| 20 | AI Activity suggestions (P2) | planned | 21 | [#21](https://github.com/yebbah/little-steps/issues/21) |
+| 21 | Guided mode (P2) | planned | 22 | [#22](https://github.com/yebbah/little-steps/issues/22) |
+| 22 | Inventory and tagged notes (P2) | planned | 23 | [#23](https://github.com/yebbah/little-steps/issues/23) |
+| 23 | Progress trends and AI descriptions (P2) | planned | 24 | [#24](https://github.com/yebbah/little-steps/issues/24) |
+| 24 | Assistive-technology passes: VoiceOver on iPhone (P2) | planned | 25 | [#107](https://github.com/yebbah/little-steps/issues/107) |
+| 25 | [Demo Family and domain foundations](epic-25-demo-family-foundations.md) | superseded | — | [#178](https://github.com/yebbah/little-steps/issues/178) |
+| 26 | iPhone foundation | planned | 1 | [#194](https://github.com/yebbah/little-steps/issues/194) |
+| 27 | Domain model on the device | planned | 2 | [#195](https://github.com/yebbah/little-steps/issues/195) |
+| 28 | Sharing a Family (P2, parked) | parked | — | [#196](https://github.com/yebbah/little-steps/issues/196) |
 
 ### Epic 1: Local environment and project skeleton
 A developer can start and stop the whole product on a Mac with one command each. A skeleton app builds, boots and passes CI. Every commit is security-scanned, images are hardened, and the release-note tooling exists.
@@ -175,7 +178,20 @@ Caregivers who use screen readers are covered by recorded manual passes on the r
 **FRs covered:** none directly (NFR-14; UX-DR119 manual passes)
 **Done when:** VoiceOver (iOS and macOS), TalkBack and NVDA passes over the component gallery and the app shell are recorded in `docs/a11y-passes.md`, and every finding is fixed or tracked.
 
-### Epic 25: Demo Family and domain foundations
+### Epic 26: iPhone foundation
+The native iPhone app in `ios/`, set up like Finmo (XcodeGen, Swift 6, iOS 27), with the design tokens, components, copy catalog and tone check in SwiftUI, the tab shell, and CI on `xcodebuild test`. Removes the web and Java stack from `main`. Built first.
+**FRs covered:** FR-19 (rewritten: build and install)
+**Done when:** the app launches on a simulator and on the maintainer's iPhone, a component gallery (Debug only) renders in light and dark, CI is green, and the Epic 26 release note is published.
+
+### Epic 27: Domain model on the device
+SwiftData models for the Family, Caregiver, Child Profile, Care Team, Goals, Goal Periods, Strategies and Restrictions, with revisions and attribution; the `Guardrail` in Swift; invented demo data behind the Debug launch argument `-demo-data`. Built second.
+**FRs covered:** none directly (foundations for FR-2 to FR-4, FR-6, FR-7 read side)
+**Done when:** a Debug build launched with `-demo-data` shows the demo Family's data, the real store is untouched, `Guardrail` blocks a seeded Restriction, and none of it exists in a Release build.
+
+### Epic 28: Sharing a Family (P2, parked)
+Co-caregivers share a Family through iCloud sharing. Needs the paid Apple Developer Program and a storage choice (sprint change proposal of 2026-12-22, section 6). Not scheduled.
+
+### Epic 25: Demo Family and domain foundations (superseded)
 A developer or maintainer starts the app signed in as a seeded demo Caregiver, in a demo Family that already has a Child Profile, Care Team, Goals, Strategies and Restrictions, so the core loop can be tried before sign-in and the setup screens exist. Also builds Family tenancy, the device data layer, the read side of Epics 4–6 and `Guardrail.check()`. Built first.
 **FRs covered:** none directly (foundations for FR-1 tenancy, FR-2 to FR-4, FR-6, FR-7 read side; AD-2, AD-5, AD-11, AD-23)
 **Done when:** `dev-up.sh --full --demo` starts the stack with the demo flag on, the shell opens as the demo Caregiver with a visible "Demo data" indicator, the seeded Family's data is readable through the real APIs, a second demo Caregiver can be switched to, `Guardrail.check()` blocks a seeded Restriction, a second demo Family cannot read the first's rows, and the demo resolver is provably absent in `prod`.
@@ -200,7 +216,7 @@ A developer or maintainer starts the app signed in as a seeded demo Caregiver, i
 - **FR-16:** Epic 12 (basic), Epic 23 (trends and AI descriptions)
 - **FR-17:** Epic 14 (Summary and sharing)
 - **FR-18:** Epic 15 (Appointment Feedback)
-- **FR-19:** Epic 1 (local environment)
+- **FR-19:** Epic 26 (build and install; was Epic 1)
 - **Epic 25** builds foundations (tenancy, data layer, read side of Epics 4–6, `Guardrail`) and covers no FR on its own. FR-1 to FR-4, FR-6 and FR-7 stay owned by the epics above.
 
 UX-DR and NFR coverage is listed in each epic file, and step 4 checks that all of it is covered.

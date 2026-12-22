@@ -36,6 +36,7 @@ Every pull request that is not a story carries a changelog and a security report
 
 | PR | Title | Changelog | Security report |
 |---|---|---|---|
+| docs | Sprint change to a native iPhone app | [change-course-correct-iphone-native.md](change-course-correct-iphone-native.md) | [report](../security-reports/change-course-correct-iphone-native.md) |
 | issue #199 | Remove the web CI jobs; secret scan on commit | [change-issue-199-remove-web-ci.md](change-issue-199-remove-web-ci.md) | [report](../security-reports/change-issue-199-remove-web-ci.md) |
 | chore | Bump every pinned image to its current version, and add the OpenSSL exceptions | [change-bump-image-digests.md](change-bump-image-digests.md) | [report](../security-reports/change-bump-image-digests.md) |
 | chore | Bump the PostgreSQL 18-alpine digest to the current image | [change-bump-postgres-digest.md](change-bump-postgres-digest.md) | [report](../security-reports/change-bump-postgres-digest.md) |
