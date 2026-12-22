@@ -31,7 +31,7 @@ LittleSteps v1 is split into small, feature-sized epics. Each epic is built, tes
 | --- | --- | --- | --- | --- |
 | 1 | [Local environment and project skeleton](epic-01-local-environment.md) | superseded | — | [#2](https://github.com/yebbah/little-steps/issues/2) |
 | 2 | [App shell and design foundations](epic-02-app-shell.md) | superseded | — | [#3](https://github.com/yebbah/little-steps/issues/3) |
-| 3 | First launch, consent and the Family on this phone (rewrite; old file: [epic-03-sign-in-family-consent.md](epic-03-sign-in-family-consent.md)) | planned | 3 | [#4](https://github.com/yebbah/little-steps/issues/4) |
+| 3 | [First launch, consent and the Family on this phone](epic-03-first-launch-consent.md) (old web file: [epic-03-sign-in-family-consent.md](epic-03-sign-in-family-consent.md)) | planned (stories in review) | 3 | [#4](https://github.com/yebbah/little-steps/issues/4) |
 | 4 | Child Profile and Care Team | planned | 12 | [#5](https://github.com/yebbah/little-steps/issues/5) |
 | 5 | Goals and Goal Periods | planned | 13 | [#6](https://github.com/yebbah/little-steps/issues/6) |
 | 6 | Strategies and Restrictions | planned | 14 | [#7](https://github.com/yebbah/little-steps/issues/7) |
@@ -68,10 +68,10 @@ The app has its visual identity, navigation shell, status region and shared comp
 **FRs covered:** none directly (UX-DR tokens, shell and shared components)
 **Done when:** a component gallery (local and test builds only) renders in light and dark, at phone and laptop widths, and passes the contrast and accessibility checks.
 
-### Epic 3: Sign-in, Family and consent
-A Caregiver with an invite signs in, gives consent, creates a Family, and invites a co-caregiver, who joins and sees the same Family. Also adds the audit table and a maintainer console for pilot invites. Family tenancy and the device data layer are built earlier, in Epic 25. Built after Epic 13.
-**FRs covered:** FR-1; NFR-4, NFR-5 (recording)
-**Done when:** invite → sign-up → consent → Family → co-caregiver joins, leaves or is removed, and the others are notified.
+### Epic 3: First launch, consent and the Family on this phone
+On first launch the Caregiver reads three consent cards, agrees, and creates the Family with their display name. Nothing is kept before consent; every record is attributed. No account, sign-in or invite. Built third, after Epics 26 and 27.
+**FRs covered:** FR-1
+**Done when:** a fresh install goes cards → "I agree" → display name → Today; leaving before agreeing keeps nothing; a new consent version asks again; demo mode skips first launch.
 
 ### Epic 4: Child Profile and Care Team
 Caregivers describe the child and add the Care Team Members, with their Status Vocabularies and Prompt Levels. The tables and read endpoints are built in Epic 25; this epic adds the forms, editing and history, and the onboarding steps.
@@ -198,7 +198,7 @@ A developer or maintainer starts the app signed in as a seeded demo Caregiver, i
 
 ## FR Coverage Map
 
-- **FR-1:** Epic 3 (accounts, Family, consent, membership), Epic 16 (security notices)
+- **FR-1:** Epic 3 (first launch, consent, the Family and Caregiver on this phone), Epic 27 (records and attribution), Epic 28 (sharing, P2, parked)
 - **FR-2:** Epic 4 (Child Profile)
 - **FR-3:** Epic 4 (Care Team Members, vocabularies, Prompt Levels)
 - **FR-4:** Epic 5 (manual Goals)

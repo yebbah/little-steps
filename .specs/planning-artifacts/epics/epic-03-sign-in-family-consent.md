@@ -1,11 +1,14 @@
 ---
 epic: 3
 title: Sign-in, Family and consent
-status: approved
+status: superseded
+superseded_by: epic-03-first-launch-consent.md
 phase: P1
 ---
 
 # Epic 3: Sign-in, Family and consent
+
+> **Superseded on 2026-12-22** by [epic-03-first-launch-consent.md](epic-03-first-launch-consent.md) (sprint change proposal 2026-12-22): no accounts, invites, console or server on the iPhone. Kept as the record of the web design.
 
 A Caregiver with an invite signs in, gives consent, creates a Family, and invites a co-caregiver, who joins and sees the same Family. Caregivers can leave or be removed, and the others are told. This epic also adds the audit table and a maintainer console for operator tasks.
 
