@@ -58,16 +58,13 @@ Example: `feature/epic-01-issue-28-hardened-local-infrastructure`.
 - CI ([ci.yml](../.github/workflows/ci.yml)) runs on every push and pull request. The jobs, secrets, artifacts and caches are in the [README](../README.md#continuous-integration); the flow is in [workflow.md](workflow.md#5-continuous-integration).
 - A PR is merged only when all CI jobs are green. Never merge on red, never skip or disable a job to get green, and never rerun a failing job until it passes without finding out why (a flaky test becomes a `deferred` issue).
 - A change to the CI workflow follows the same rules as code: spec first when it changes what a spec requires (for example which scans run in CI), and every action is pinned to a full commit SHA.
-- Backend test classes end in `Test` or `Tests`: Maven Surefire runs no other name, so a misnamed class passes by never running. CI fails when the `ModularityTests` or `PersistenceBaselineTests` report is missing.
-- Frontend coverage must stay at or above 80% for lines, statements, functions and branches: Vitest fails the build below that (AD-28). Lowering the floor is a spec change.
-- The scheduled workflow [nightly-e2e.yml](../.github/workflows/nightly-e2e.yml) runs the Playwright suite on Chromium, WebKit and Firefox against the built bundle every night (AD-28). A red night is a defect: raise an issue, do not rerun until green.
+- Since #199, CI runs only the checks that outlive the web stack: action pinning, shellcheck, the records check and the secret scan. The backend, frontend, accessibility, dependency-scan and image jobs and the nightly browser run were removed, because that code is retired by the iPhone change and leaves `main` in Story 26.1. Story 26.1 adds the iOS test job (spine AD-19).
 - A required CI script or report that is missing fails the job. CI never skips a check because its script has not arrived yet (the skip in the OpenAPI type check is removed by #88).
-- Checks that CI does not run (image scans, app image build) are run by hand before a release and recorded in the epic's release note.
 
 ## Security gate
 
-- Every commit must pass `deploy/security-scan.sh` (pre-commit hook in `.githooks/` and CI). The blocking rule (CISA KEV, CVSS 7.0 or more) and the exceptions are in [security/README.md](../security/README.md).
-- Never use `--no-verify`; CI repeats the scan, so a skipped hook still fails.
+- Every commit must pass the secret scan, `deploy/security-scan.sh secrets` (pre-commit hook in `.githooks/` on the staged change, and CI on the history). Since #199 the hook no longer runs the full dependency and image scan of the retired web stack (SPEC supply-chain constraint, spine AD-20). The blocking rule for any dependency added later (CISA KEV, CVSS 7.0 or more) and the exceptions are in [security/README.md](../security/README.md).
+- Never use `--no-verify`; CI repeats the secret scan, so a skipped hook still fails.
 - Use Grype for scanning, not Trivy. Pin GitHub Actions to full commit SHAs with the version in a comment; `deploy/check-actions.sh` fails CI on a tag or branch.
 - Container images come from Docker Hardened Images (`dhi.io`) when the catalog has them. An image from elsewhere is listed as a warning in the epic's release note.
 - Background: AD-25, AD-26 and AD-27 in the architecture spine, NFR-20 to NFR-22, and the epic Definition of done.
@@ -97,7 +94,7 @@ Before a story's last commit:
 
 **Order rule:** produce the review pass, changelog and security report first, then ask the human to validate. Never ask for validation, a decision or a sign-off on a story before those three artifacts exist. If a blocker remains (for example a failing scan), the security report records it as the verdict and the open decision, so the human reviews the full picture in one go. Fill sections that depend on a later step (such as review findings) as soon as that step is done; do not hand over a report with "pending" sections when the step can be run.
 
-0. **Scan cadence.** Run `deploy/security-scan.sh` exactly twice per story outside the commit hook: once before handing the story to the human for validation (its numbers feed the security report), and once after every fix required by the review triage log is done (the final gate, before the last commit). Do not re-run it after each intermediate fix; the pre-commit hook still scans each commit.
+0. **Scan cadence.** Run the security scan (`deploy/security-scan.sh secrets` since #199, plus a dependency check if the story adds a package) exactly twice per story outside the commit hook: once before handing the story to the human for validation (its numbers feed the security report), and once after every fix required by the review triage log is done (the final gate, before the last commit). Do not re-run it after each intermediate fix; the pre-commit hook still scans each commit.
 1. Run an independent review pass with three separate reviewers: blind (diff only), edge cases, and verification gaps. Triage every finding with evidence, fix the real ones, and record the triage in the story's spec or review log. Every `patch` row ends as `patch, fixed` once the fix is in the code and a test or check shows it; no row may stay plain `patch` at the second scan or the last commit. A row not fixed is changed to `defer #<issue>` or `rejected` with the reason. A self-review does not replace this.
 2. Write the changelog: `docs/changelogs/story-<N>-<M>-<slug>.md` from `docs/changelogs/TEMPLATE.md`, plus a row in the index in that folder. Changelogs are per story, not per epic.
 3. Write the security report: `docs/security-reports/story-<N>-<M>-<slug>.md` from `docs/security-reports/TEMPLATE.md`. Fill every section, with numbers from `build/security/summary.txt` and `report.json`. Security reports are per story, not per epic.
@@ -110,7 +107,7 @@ Before a story's last commit:
 Every pull request carries its own changelog and security report, in the same pull request as the change. A story uses the story names. Anything else (a fix, a CI or test-tooling change, a spec, a dependency or image bump, a docs change, a change to these rules) uses the change names:
 
 - `docs/changelogs/change-<branch slug>.md` from [changelogs/TEMPLATE.md](changelogs/TEMPLATE.md). The Story and Epic rows become Issue, Kind and Origin. Fill every section; write "Not applicable (reason)" where one does not apply, for example Tests for a spec-only change.
-- `docs/security-reports/change-<branch slug>.md` from [security-reports/TEMPLATE.md](security-reports/TEMPLATE.md). Take the numbers from the local scan of the branch (`build/security/summary.txt` and `report.json`), as for a story. Container images are scanned by the pre-commit hook, not in CI; say so. No reviewer pass is required outside stories; record that none was run.
+- `docs/security-reports/change-<branch slug>.md` from [security-reports/TEMPLATE.md](security-reports/TEMPLATE.md). Take the result from the local scan of the branch, as for a story. No reviewer pass is required outside stories; record that none was run.
 - A row in the index of each folder.
 
 The branch slug is the branch name after its prefix (`feature/epic-02-issue-154-webkit-focus-tests` gives `epic-02-issue-154-webkit-focus-tests`). It is known before the pull request exists, so the records are committed with the change and no follow-up pull request is ever needed. A pull request that only adds or edits records carries its own records like any other. The pull request number goes in the index and in the squash commit title, not in the file name.

@@ -89,23 +89,16 @@ Rule: [Continuous integration](CONTRIBUTING.md#continuous-integration). Jobs and
 
 ```mermaid
 flowchart LR
-  E["push or pull request"] --> J1["Backend<br/>mvnw verify, tests, JaCoCo, SBOM,<br/>required test reports exist"]
-  E --> J2["Frontend<br/>lint, typecheck, Vitest, build,<br/>OpenAPI drift check"]
-  E --> JA["Frontend: accessibility<br/>Playwright, axe, reflow"]
-  E --> J3["Scripts<br/>action SHA pins, shellcheck,<br/>images.yaml digests"]
-  E --> J4["Security<br/>secrets, backend and frontend<br/>dependency scan"]
-  J1 --> G{"All five green?"}
+  E["push or pull request"] --> J1["Checks<br/>action SHA pins, shellcheck,<br/>records, check-script tests"]
+  E --> J2["Secret scan<br/>gitleaks over the history"]
+  J1 --> G{"Both green?"}
   J2 --> G
-  JA --> G
-  J3 --> G
-  J4 --> G
   G -- "yes" --> OK["Mergeable"]
   G -- "no" --> NO["Fix and push again, never merge on red"]
-  J1 -.-> ART["Artifacts: backend-reports,<br/>frontend-reports, security-reports"]
-  J4 -.-> ART
-  ART -.-> RN["Epic release note"]
-  MAN["By hand before a release:<br/>scan images, scan app-image"] -.-> RN
+  S["Story 26.1"] -.-> J3["iOS tests (xcodebuild test), added later"]
 ```
+
+The web jobs were removed in #199; see [CONTRIBUTING](CONTRIBUTING.md#continuous-integration).
 
 ## 6. Deferred item
 

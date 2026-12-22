@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
-# Runs the security scan before every commit (AD-25). Never bypass it with --no-verify.
+# Scans the staged change for secrets before every commit (SPEC supply-chain constraint, spine AD-20; #199).
+# Never bypass it with --no-verify. The full dependency and image scan of the retired web stack is no longer
+# run on commit; `deploy/security-scan.sh run` still works by hand until Story 26.1 removes it.
 set -euo pipefail
-exec "$(git rev-parse --show-toplevel)/deploy/security-scan.sh" run
+exec "$(git rev-parse --show-toplevel)/deploy/security-scan.sh" secrets
