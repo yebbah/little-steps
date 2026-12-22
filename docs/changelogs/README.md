@@ -37,6 +37,7 @@ Every pull request that is not a story carries a changelog and a security report
 | PR | Title | Changelog | Security report |
 |---|---|---|---|
 | docs | Sprint change to a native iPhone app | [change-course-correct-iphone-native.md](change-course-correct-iphone-native.md) | [report](../security-reports/change-course-correct-iphone-native.md) |
+| docs | SPEC and PRD for the native iPhone app | [change-spec-prd-iphone-native.md](change-spec-prd-iphone-native.md) | [report](../security-reports/change-spec-prd-iphone-native.md) |
 | chore | Bump every pinned image to its current version, and add the OpenSSL exceptions | [change-bump-image-digests.md](change-bump-image-digests.md) | [report](../security-reports/change-bump-image-digests.md) |
 | chore | Bump the PostgreSQL 18-alpine digest to the current image | [change-bump-postgres-digest.md](change-bump-postgres-digest.md) | [report](../security-reports/change-bump-postgres-digest.md) |
 | epic 25 | Demo Family first, setup features later (Epic 25 stories) | [change-epic-25-stories.md](change-epic-25-stories.md) | [report](../security-reports/change-epic-25-stories.md) |

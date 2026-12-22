@@ -11,9 +11,11 @@ sources: []
 
 > **Canonical contract.** This SPEC and the files in `companions:` are the complete, preservation-validated contract for what to build, test, and validate. Source documents listed in frontmatter are for traceability — consult them only if you need narrative rationale or prose color this contract intentionally omits.
 
-# LittleSteps v1 (invite-only pilot)
+# LittleSteps v1 (iPhone, on the device)
 
-Terms are the PRD glossary (§3), used verbatim. CAP-1 to CAP-18 are the PRD's FR-1 to FR-18, and their testable consequences in the PRD are acceptance criteria. CAP-19 has no PRD FR and is defined here. Architecture decisions (AD-n) in the architecture spine bind every implementation.
+> **Changed 2026-12-22** by the approved [sprint change proposal](../../planning-artifacts/sprint-change-proposal-2026-12-22.md): a native iPhone app with all data on the device. CAP-1, CAP-5, CAP-13, CAP-17, CAP-19, the constraints, the non-goals and the success signal were rewritten.
+
+Terms are the PRD glossary (§3), used verbatim. CAP-1 to CAP-19 are the PRD's FR-1 to FR-19, and their testable consequences in the PRD are acceptance criteria. Architecture decisions (AD-n) in the architecture spine bind every implementation.
 
 ## Why
 
@@ -21,11 +23,11 @@ This spec addresses a pain. Parents and caregivers of young children in developm
 
 ## Capabilities
 
-P1 is the first pilot slice. It must work end to end before P2 work starts.
+P1 is the first slice. It must work end to end before P2 work starts.
 
-- **CAP-1 [P1] Caregiver accounts and Family membership**
-  - **intent:** A Caregiver signs in, gives consent, creates or joins a Family by invite, and can leave or remove other Caregivers.
-  - **success:** Without consent the account can't be used. An invited Caregiver sees the same Goals, Plan and Observations. Every write is attributed. Removal notifies the remaining Caregivers. Sign-in works in every supported browser, installed or not.
+- **CAP-1 [P1] Caregiver and Family on this iPhone**
+  - **intent:** On first launch the Caregiver gives consent and creates the Family and their own Caregiver record (display name only).
+  - **success:** Without consent the app shows nothing else. Every write is attributed to the Caregiver. There is no sign-in. Sharing a Family with a co-caregiver is Epic 28 (P2, parked).
 - **CAP-2 [P1] Child Profile**
   - **intent:** Caregivers record the child's nickname, optional age band, interests, materials, sensitivities and engagement notes, so Activities fit the child.
   - **success:** No real name, date of birth or other identifier is requested. A sensitivity marked "avoid" acts as a Restriction in every suggestion and tip.
@@ -37,7 +39,7 @@ P1 is the first pilot slice. It must work end to end before P2 work starts.
   - **success:** Caregiver-entered Goals are *parent-proposed* with Review Status *proposed*, and they look different everywhere. Editing a Care Team Goal keeps the original wording alongside the edit. The app prompts for an observable-behaviour description.
 - **CAP-5 [P2] Import from a document or message**
   - **intent:** Caregivers upload a PDF, photo or screenshot, or paste text, and review draft Goals, Strategies, Restrictions and prescribed Activities extracted from it.
-  - **success:** Identifiers are detected and masked, and the Caregiver confirms before any AI call. No unmasked identifier ever reaches the AI provider. Nothing becomes active until confirmed. Uncertain fields are flagged. Originals are private, deletable and removed after 12 months.
+  - **success:** Text is read and extracted on the phone; nothing is sent anywhere. The Caregiver can cover parts of a photo before it is kept. Nothing becomes active until confirmed. Uncertain fields are flagged. Originals are private, deletable and removed after 12 months.
 - **CAP-6 [P1] Goal Periods and lineage**
   - **intent:** Caregivers start a new Goal Period for a Care Team Member and mark each Goal as carried over, revised, new or retired.
   - **success:** Past periods and retired Goals stay viewable with their Observations. Progress follows a revised Goal back through its predecessors.
@@ -61,10 +63,10 @@ P1 is the first pilot slice. It must work end to end before P2 work starts.
   - **success:** Marking takes one tap. Tips appear in 2 seconds or less, with curated tips first. Every tip is checked against Restrictions. Tips marked helpful rank first next time. Marks pre-fill the Review.
 - **CAP-13 [P1] Weekly Plan and reminders**
   - **intent:** Caregivers accept or edit a suggested weekly Plan of 3–5 Activities and get gentle reminders.
-  - **success:** Unfinished items never roll over. The in-app nudge is on by default, and push reminders are opt-in after install. Reminder wording never mentions missed sessions. Today shows one primary Activity, one tap away.
+  - **success:** Unfinished items never roll over. The in-app nudge is on by default, and reminders are local notifications, opt-in. Reminder wording never mentions missed sessions. Today shows one primary Activity, one tap away.
 - **CAP-14 [P1] Review and Log a moment**
   - **intent:** Caregivers log Observations in the Goal's own units, for a Practice Session or a spontaneous moment.
-  - **success:** A typical Review takes 30 seconds or less, with time, attention duration and Marks pre-filled. "Not attempted" is a neutral entry. Edits keep their history. Nothing is lost offline.
+  - **success:** A typical Review takes 30 seconds or less, with time, attention duration and Marks pre-filled. "Not attempted" is a neutral entry. Edits keep their history. Nothing is lost if the app is closed.
 - **CAP-15 [P2] Inventory and tagged notes**
   - **intent:** Caregivers keep lists of new words, new gestures and scripts heard, plus tagged notes such as feeding or sensory.
   - **success:** Each item records when it was first seen and in which Context.
@@ -73,36 +75,30 @@ P1 is the first pilot slice. It must work end to end before P2 work starts.
   - **success:** Below 5 Observations it shows the points and says "too few to show a trend". AI descriptions cite Observations and draw no clinical conclusions.
 - **CAP-17 [P1] Period Summary**
   - **intent:** Caregivers generate an editable Summary for one Care Team Member and a Goal Period or date range, then export or share it.
-  - **success:** It uses one standard format, organised by Goal, in the Goal's units and the member's Status Vocabulary. Goals with fewer than 5 Observations are labelled "limited data". Every statement traces to Observations. AI never suggests a status. Sharing outside the Family requires confirmation. It exports as a PDF or through the share sheet.
+  - **success:** It uses one standard format, organised by Goal, in the Goal's units and the member's Status Vocabulary. Goals with fewer than 5 Observations are labelled "limited data". Every statement traces to Observations. AI never suggests a status. Sharing outside the Family requires confirmation. The PDF is made on the phone and shared through the share sheet.
 - **CAP-18 [P1] Appointment Feedback**
   - **intent:** After an appointment, Caregivers record the therapist's goal status, new Strategies and Restrictions, and the Review Status of parent-proposed Goals.
   - **success:** The status uses that therapist's Status Vocabulary. New Strategies and Restrictions take effect in the next Plan and in later suggestions.
-- **CAP-19 [P1, built first] Local development environment**
-  - **intent:** A developer can bring the whole product up on a Mac with one command and tear it down with another, using container images for everything except the AI runtime.
-  - **success:**
-    - On a Mac with the prerequisites installed, one start command brings up PostgreSQL, Keycloak with the realm imported, and Mailpit, all reporting healthy.
-    - The start command names any missing prerequisite (Docker, Java, Node, Ollama, the configured model) with the step to fix it, and running it twice is harmless.
-    - A full mode also builds and runs the app image, and a phone reaches the app over Tailscale HTTPS.
-    - A check command requests every local URL (identity provider, mail catcher, database port) and reports pass or fail for each, so nobody has to test them by hand.
-    - The stop command stops everything and keeps the data. A wipe option resets the volumes and local files.
-    - The README covers first-time setup in these commands.
+- **CAP-19 [P1, built first] Build and install**
+  - **intent:** A developer generates the Xcode project, runs the tests and installs the app on an iPhone from a Mac, the same way as Finmo.
+  - **success:** One XcodeGen command generates the Xcode project. One `xcodebuild` command runs the tests on a simulator. A Release build installs on an iPhone with the commands in `ios/README.md`, with `DEVELOPMENT_TEAM` taken from the environment and never committed. CI runs the unit tests on every pull request.
 
 ## Constraints
 
-- **Clinical safety:** AI output is never clinical advice, never a diagnosis, never a judgement of effectiveness, and never a Goal status. Care Team Strategies and Restrictions override AI. Tips and suggestions are limited to general, positive engagement and checked before display. Starter content is reviewed by a qualified professional before the pilot.
-- **Privacy:** No identifiers are required anywhere. AI requests carry only the nickname or "the child", plus the content the request needs. Any hosted AI provider is set not to train on user data. Only the Family's Caregivers can access Family data, with no operator access except time-limited support access granted by a Caregiver. An append-only audit log is visible to the Family. All data is encrypted in transit and at rest. Caregivers can do a full export. Family deletion needs a typed confirmation, notifies the other Caregivers and can be undone for 7 days. All data is deleted on a pre-announced schedule when the pilot ends.
+- **Clinical safety:** AI output is never clinical advice, never a diagnosis, never a judgement of effectiveness, and never a Goal status. Care Team Strategies and Restrictions override AI. Tips and suggestions are limited to general, positive engagement and checked before display. Starter content is reviewed by a qualified professional before v1 is used with real routines.
+- **Privacy:** No identifiers are required anywhere. All Family data stays on the iPhone, in the app's own storage, protected by iOS data protection. Nothing is sent to any server; AI runs on the device, and its requests carry only the nickname or "the child", plus the content the request needs. There is no operator and no operator access. An append-only audit log on the phone is visible to the Caregiver. The Caregiver can export a full backup file, restore it, and keep a daily backup in an iCloud Drive folder they choose. Deleting all data needs a typed confirmation.
 - **Tone:** Warm and nonjudgmental. No streaks, scores or "missed" counters anywhere.
-- **Platform:** A responsive PWA with no native app. Every feature works uninstalled in current Chrome, Safari, Firefox, Edge and Samsung Internet. Install is offered where the browser supports it. Support is claimed only for browsers whose automated test results are recorded: Chromium on every pull request, WebKit and Firefox by recorded runs (AD-28).
-- **Deployment and cost:** Runs end to end, AI included, on a Mac with no paid services. Portable to low-cost hosting without code changes. At most US$5 per Family per month at pilot usage.
-- **Speed:** App open to today's Prep card takes 30 seconds or less. Coach Tips appear in 2 seconds or less.
-- **Resilience:** Practice Session data survives a dropped connection. Prep cards and starter tips for the current Plan work offline.
+- **Platform:** A native iPhone app (SwiftUI, iOS 27), built like Finmo. iPhone only; iPad and other platforms are not supported in v1. Support is claimed for the iOS versions and simulators whose automated test results are recorded.
+- **Deployment and cost:** Everything runs on the iPhone, AI included. There is no server to host and no paid service. It is built with Xcode on a Mac and installed with a free Apple account (reinstalled every 7 days). Distribution to other families (TestFlight, the App Store) needs the paid Apple Developer Program and is out of v1.
+- **Speed:** App open to today's Prep card takes 30 seconds or less. Coach Tips appear in 2 seconds or less; on-device AI tips that take longer are skipped.
+- **Resilience:** Everything works with no connection. A Practice Session survives the app being closed or killed.
 - **Accessibility:** WCAG 2.1 AA, large touch targets and system text sizing.
 - **Language:** English only in v1, with all user-facing text kept separate from code.
-- **Observability:** Structured logs, traces and AI evaluation metrics. Logs never contain child content or identifiers.
-- **Supply-chain security (NFR-20, NFR-21):** Every commit passes a vulnerability scan (secrets, dependencies and images), and CI repeats the secret and dependency scans. Image scans and the app image build are run by hand before a release. Any finding in the CISA KEV catalog, or rated High or Critical, blocks until it is fixed. Container images come from Docker Hardened Images where available, and any other source is flagged in the release note.
+- **Observability:** Logs use Apple's unified logging with private-by-default values. They never contain child content or identifiers. AI evaluation results are recorded by the evaluation run, not collected from users.
+- **Supply-chain security (NFR-20, NFR-21):** Every commit passes a secrets scan (pre-commit hook and CI). Third-party Swift packages are avoided; any package added is pinned to an exact version, listed in the release note, and checked against published advisories before it is added and before each release. There are no container images.
 - **Release notes (NFR-22):** An epic is closed only with a release note covering integration, changes, new features, security, code quality and test results (new tests plus non-regression).
-- **Architecture:** The architecture spine's AD-1 to AD-27 are binding. A contradiction is surfaced, never resolved locally.
-- **Demo identity (local and test only):** Until sign-in is built, a seeded demo Caregiver and Family let the core loop be tried. It is enabled by a flag in the local and test profiles only, and the app refuses to start with it in production.
+- **Architecture:** The architecture spine's decisions are binding. A contradiction is surfaced, never resolved locally. Until the iPhone spine replaces the current one, only the decisions that proposal 2026-12-22 §4.3 keeps are binding.
+- **Demo data (Debug builds only):** The launch argument `-demo-data` loads an invented demo Family into an in-memory store, as in Finmo. It never touches the real store and does not exist in a Release build.
 
 ## Non-goals
 
@@ -113,14 +109,16 @@ P1 is the first pilot slice. It must work end to end before P2 work starts.
 - Audio or video capture or analysis.
 - Public self-serve sign-up and monetisation.
 - Multiple children per Family.
-- Native apps, calendar integration, and share-sheet import on iOS.
+- Android, web and iPad apps.
+- Sharing a Family between Caregivers (Epic 28, P2).
+- Any server, account or sign-in.
+- Calendar integration and share-sheet import.
 - Structured feeding programmes and sensory profiles. These are tagged notes only (later versions: PRD §8.3 L-1 to L-4).
 
 ## Success signal
 
-Over an 8-week invite-only pilot:
-- At least 60% of Families have active days (a day with at least one Review or Log a moment) on at least 3 days a week.
-- At least 70% of Caregivers answer "easier" in the monthly check-in.
-- For at least 70% of shared Summaries, the Caregiver records in Appointment Feedback that the therapist found it useful.
+v1 is tried by the maintainer on one iPhone with real routines for 4 weeks:
+- The core loop (Prep, Activity, Review or Log a moment) is used on at least 3 days a week.
+- At least one Summary is shared with a Care Team Member.
 
-The secondary metrics and the counter-metrics not to optimise are in PRD §9.
+The multi-Family pilot and its three measures (active days, "easier" in the check-in, Summaries found useful) start once the app can be distributed, which needs the paid program. They, the secondary metrics and the counter-metrics not to optimise are in PRD §9.

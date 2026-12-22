@@ -2,7 +2,7 @@
 title: LittleSteps PRD
 status: final
 created: 2026-11-05
-updated: 2026-11-05
+updated: 2026-12-22
 ---
 
 # PRD: LittleSteps
@@ -23,6 +23,8 @@ How to read it:
 - Terms are defined in §3 and used exactly as defined.
 - Decisions are listed in §10: those confirmed during discovery (§10.1) and those approved at finalize review (§10.2).
 - Technical and solution detail lives in `addendum.md`.
+
+> **Changed 2026-12-22** by the approved [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md): v1 is a native iPhone app with all data on the device, one Caregiver per Family, no server, and on-device AI. Changed: §2.3, the glossary, FR-1, FR-5, FR-13, FR-17, the new FR-19, §5, §6, §8, §9 and §10. Each changed section says so.
 
 ## 1. Vision
 
@@ -74,20 +76,19 @@ LittleSteps is not a collection of educational games, and it is not an AI chatbo
 Personas are illustrative composites.
 
 - **UJ-0. A caregiver sets up LittleSteps and reaches a first Practice Session.**
-  - **Persona + context:** a working parent who has just been invited to the pilot.
-  - **Entry state:** has opened the invite link on a phone and is not signed in yet.
+  - **Persona + context:** a working parent who has just installed LittleSteps on an iPhone.
+  - **Entry state:** opens the app for the first time. There is no account and no sign-in.
   - **Path:**
-    1. Creates an account and gives consent (FR-1).
-    2. Creates the Family and a Child Profile with a nickname, interests, and materials at home (FR-2).
+    1. Gives consent, then creates the Family and their own Caregiver record with a display name (FR-1).
+    2. Creates a Child Profile with a nickname, interests, and materials at home (FR-2).
     3. Adds the first Care Team Member, then enters or imports one or two Goals (FR-3 to FR-5).
-    4. Is offered the option to install the app to the home screen and turn on push reminders (FR-13).
-    5. Optionally invites a co-caregiver (FR-1).
+    4. Is offered local reminders, opt-in (FR-13).
   - **Climax:** Today shows a first suggested Activity with its Prep card.
   - **Edge case:** the caregiver has no goal sheet yet. They can add a parent-proposed Goal (FR-4) and start anyway.
 
 - **UJ-1. A caregiver preps a short shared-reading session, does it naturally, and reviews it afterwards.**
   - **Persona + context:** a working parent doing evening practice with a toddler. The Activity is shared storybook reading, linked to a joint-attention Goal. A Practice Session is one or two short Activities, so the phone can stay in a pocket.
-  - **Entry state:** signed in on a phone, with Today open. The child is not involved yet.
+  - **Entry state:** on the iPhone, with Today open. The child is not involved yet.
   - **Path:**
     1. **Prep (caregiver alone).** The parent opens the storybook Activity and reads a short Prep card: the objective, the materials, the Care Team's Strategy for the linked Goal, and 2–3 Cues, e.g. *hold the book yourself and control the pace; sit face to face at eye level; have a familiar song ready.* The card also shows what to try if the child's attention drops. Then the parent puts the phone away.
     2. **Activity (phone out of the way).** The parent reads with the child, using the Cues from memory. The child keeps grabbing the book and flipping pages, so the parent tries one of the Cues. The optional timer may be running.
@@ -99,24 +100,24 @@ Personas are illustrative composites.
 
 - **UJ-2. A caregiver enters a new Goal Period's goals.**
   - **Persona + context:** at the start of a new Goal Period, a new goal sheet arrives from the SLP, often together with the previous period's progress report.
-  - **Entry state:** signed in on a phone or a laptop, with the SLP's Care Team Member already set up.
+  - **Entry state:** on the iPhone, with the SLP's Care Team Member already set up.
   - **Path:**
     1. The caregiver uploads the PDF, or takes a photo of the paper sheet.
-    2. The app finds identifiers such as names, dates of birth, and clinic details, and masks them. The caregiver confirms the masking before anything is sent to AI (FR-5).
+    2. The app reads the text on the phone; nothing is sent anywhere. The caregiver can cover names, dates of birth, and clinic details on the photo before it is kept (FR-5).
     3. The app extracts draft Goals: domain, long-term Goal, short-term Goals, Criterion, Prompt Level, and Context. It flags any field it is unsure about.
     4. The caregiver corrects anything that is wrong. For each Goal they choose *carried over*, *revised* (e.g. a duration target raised from 5 to 10 minutes), or *new*, and they retire the Goals that were dropped.
   - **Climax:** the new Goal Period is active, earlier Goals keep their history, and the original document is kept in private storage for reference.
   - **Edge case:** an OT report has broad goals with no measurable criteria, e.g. "support play participation". These are saved as Narrative Goals and tracked through Observations and notes rather than numbers.
 
-- **UJ-3. A second caregiver picks up practice independently.**
+- **UJ-3. A second caregiver picks up practice independently.** *Deferred to Epic 28 (sharing a Family, P2, parked) by the [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md). v1 has one Caregiver per Family.*
   - **Persona + context:** a co-caregiver, invited by the first, runs a weekend Practice Session.
-  - **Entry state:** has accepted the invite and is signed in on a tablet.
+  - **Entry state:** has joined the shared Family on their own iPhone.
   - **Path:** sees the same Plan and Goals → runs a movement-based Activity prescribed by the early-intervention teacher → completes the Review.
   - **Climax:** the first caregiver sees the Observation in the progress view, attributed to the co-caregiver, without having to ask about it.
 
 - **UJ-4. A caregiver prepares for a therapy appointment.**
   - **Persona + context:** a parent the evening before an appointment with the SLP.
-  - **Entry state:** signed in on a laptop.
+  - **Entry state:** on the iPhone.
   - **Path:**
     1. The caregiver opens Summary and picks the SLP and the current Goal Period.
     2. The draft shows, for each Goal: practice consistency, performance in the Goal's units, Prompt Level and Context patterns, the number of Observations, new Inventory items, parent-proposed Goals for discussion, and the caregiver's questions.
@@ -126,8 +127,8 @@ Personas are illustrative composites.
 
 ## 3. Glossary
 
-- **Family**: the account boundary. Contains one or more Caregivers and, in v1, one Child Profile.
-- **Caregiver**: a person who signs in and uses the app, such as a parent or guardian. In v1, all Caregivers in a Family have equal access.
+- **Family**: the root of all data. In v1 it lives on one iPhone and contains one Caregiver and one Child Profile. Sharing it with more Caregivers is Epic 28 (P2).
+- **Caregiver**: a person who uses the app, such as a parent or guardian, recorded by display name. Every Observation and edit is attributed to a Caregiver. There is no sign-in in v1.
 - **Child Profile**: the child's nickname, interests, materials and toys at home, and sensitivities. It holds no identifiers beyond the nickname and an optional age band.
 - **Care Team**: all of a child's Care Team Members together.
 - **Care Team Member**: a professional or educator who sets Goals, Strategies, or Restrictions, e.g. an SLP, OT, or early-intervention teacher. Has a role, a discipline, and a Care Setting. Is not an app user.
@@ -164,20 +165,19 @@ Personas are illustrative composites.
 
 ## 4. Features
 
-**Pilot sequencing.** Every FR is in v1. Each one is tagged **[P1]**, meaning it is in the first pilot slice and proves the core thesis, or **[P2]**, meaning it is built next within v1. P1 must be usable end-to-end before P2 work starts.
+**Sequencing.** Every FR is in v1. Each one is tagged **[P1]**, meaning it is in the first slice and proves the core thesis, or **[P2]**, meaning it is built next within v1. P1 must be usable end-to-end before P2 work starts.
 
 ### 4.1 Family Access & Child Profile
-**Description:** one Caregiver creates a Family, gives consent, and invites others. The Child Profile holds what makes Activities fit the child: interests (e.g. songs, movement, specific toys), materials at home, sensitivities, and what tends to help or hinder engagement. Realizes UJ-0, UJ-3.
+**Description:** on first launch the Caregiver gives consent and creates the Family on this iPhone. The Child Profile holds what makes Activities fit the child: interests (e.g. songs, movement, specific toys), materials at home, sensitivities, and what tends to help or hinder engagement. Realizes UJ-0.
 
-#### FR-1: Caregiver accounts & Family membership [P1]
-A Caregiver can sign in with their own login, create a Family, and invite other Caregivers into it.
+#### FR-1: Caregiver and Family on this iPhone [P1]
+On first launch, a Caregiver gives consent and creates the Family and their own Caregiver record (display name only). *(Rewritten by the [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md); accounts, sign-in and invites are retired, and sharing is Epic 28.)*
 
 **Consequences (testable):**
-- At Family creation and at invite acceptance, the Caregiver must give consent covering what data is stored, how AI processes it, and how sharing works. Without consent, the account cannot be used.
-- Every Observation and edit records which Caregiver made it.
-- An invited Caregiver sees the same Goals, Plan, and Observations as the person who invited them.
-- A Caregiver can leave the Family. Any Caregiver can remove another Caregiver, and the remaining Caregivers are notified.
-- Sign-in works in any supported browser (§6), whether or not the app is installed to the home screen.
+- Before anything else, the Caregiver must give consent covering what data is stored on the phone, how on-device AI uses it, and how sharing a Summary works. Without consent, the app shows nothing else.
+- Every Observation and edit records which Caregiver made it, so a shared Family can be added later without changing the meaning of past data.
+- There is no sign-in, account or invite in v1.
+- Sharing a Family with a co-caregiver is Epic 28 (P2, parked).
 
 #### FR-2: Child Profile [P1]
 A Caregiver can maintain the Child Profile: nickname, optional age band, interests, materials and toys at home, sensitivities, and engagement notes.
@@ -223,9 +223,9 @@ A Caregiver can create a Goal with these fields:
 A Caregiver can upload a PDF, a photo of a paper sheet, or a screenshot from a messaging app, or paste text copied from a message. Import works for goal sheets, reports, and home-activity instructions. The app proposes draft Goals, Strategies, Restrictions, and prescribed Activities for the Caregiver to review. Until P2 ships, manual entry (FR-4, FR-7) covers the same need.
 
 **Consequences (testable):**
-- Before any content is sent to AI, the app detects likely identifiers (names, dates of birth, addresses, clinic and ID numbers) and masks them. The Caregiver confirms or adjusts the masking.
-- No unmasked identifier is ever sent to the AI provider.
-- The original file is kept in private storage, linked to the items extracted from it. Only Caregivers in the Family can view it.
+- Text is read and extracted on the phone, by on-device text recognition and on-device AI. Nothing is sent anywhere. *(Changed by the [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md); masking before a hosted AI call is no longer needed.)*
+- Before a photo or file is kept, the Caregiver can cover parts of it, such as names, dates of birth, addresses, and clinic and ID numbers.
+- The original file is kept in the app's own storage on the phone, linked to the items extracted from it.
 - A Caregiver can delete an original file at any time. Originals are deleted automatically after a retention limit (§10.2) and when the Family is deleted.
 - Nothing becomes active until the Caregiver confirms it.
 - Every extracted field can be edited, both before and after confirmation.
@@ -234,7 +234,7 @@ A Caregiver can upload a PDF, a photo of a paper sheet, or a screenshot from a m
 
 **Out of Scope:**
 - Fully automatic import with no review step.
-- Receiving content through the iOS share sheet (see addendum §B).
+- Receiving content through the iOS share sheet, in v1 (see addendum §B).
 
 #### FR-6: Goal Periods & lineage [P1]
 A Caregiver can start a new Goal Period for a Care Team Member and choose a lineage for each Goal:
@@ -268,7 +268,7 @@ A Caregiver can browse Activities by Goal, save favourites, and hide Activities 
 **Consequences (testable):**
 - Each Activity shows its purpose, linked Goals, materials, time needed (usually 2–10 minutes), steps, variations, Cues, Coach Tips, and what to observe.
 - Hidden Activities are excluded from suggestions (FR-9) and from the Plan (FR-13). Favourites are given priority in the Plan.
-- The pilot launches with a curated starter library covering the initial Goal domains (§2). A qualified professional reviews it before the pilot.
+- v1 ships with a curated starter library covering the initial Goal domains (§2). A qualified professional reviews it before v1 is used with real routines.
 
 #### FR-9: AI activity suggestions [P2]
 A Caregiver can request new Activity ideas for a Goal. They can optionally filter by time available, materials, or Context.
@@ -278,7 +278,7 @@ A Caregiver can request new Activity ideas for a Goal. They can optionally filte
 - Before a suggestion is displayed, it is checked against every Restriction recorded for the Goal and the Child Profile. A suggestion that conflicts with one is never shown.
 - If a suggestion can't be confirmed as a general engagement technique, it is labelled "check with your therapist".
 - Suggestions are labelled *AI-suggested*. Suggestions for a Goal with Review Status *proposed* also say that the Goal hasn't been discussed with the Care Team yet.
-- Before the pilot, the suggestion and Coach Tip guardrails must pass a fixed evaluation set of Restriction and scope cases (§10.2).
+- Before release, the suggestion and Coach Tip guardrails must pass a fixed evaluation set of Restriction and scope cases (§10.2).
 
 #### FR-10: Prep, activity, review flow [P1; Guided mode P2]
 A Caregiver can prep an Activity, do it without the app in the foreground, and complete the Review afterwards. A Practice Session contains one or two Activities.
@@ -308,7 +308,7 @@ During an Activity, a Caregiver who hits a challenge can tap one Mark: **Losing 
 **Consequences (testable):**
 - Marking takes one tap. Coach Tips are optional and can be dismissed.
 - Tips appear in under 2 seconds. Curated starter tips come first, so the first tips never wait on AI.
-- The starter tip set covers all 4 Marks for the common Contexts (reading, play, meals, movement). A qualified professional reviews it before the pilot.
+- The starter tip set covers all 4 Marks for the common Contexts (reading, play, meals, movement). A qualified professional reviews it before v1 is used with real routines.
 - Tips draw on the child's interests and the Care Team's Strategies, and they are checked against Restrictions in the same way as FR-9.
 - A Caregiver can mark a tip as helpful, during the Activity or in the Review. Tips marked helpful appear first next time.
 - Marks pre-fill the Review.
@@ -323,7 +323,7 @@ A Caregiver can accept or edit a suggested weekly Plan. By default the Plan hold
 - The Plan is generated from active Goals, favourites, engagement history, and the Caregiver's stated weekly availability. Activities that are going well are given priority.
 - The week starts on Monday by default and the Caregiver can change it. Unfinished items **never** roll over or pile up, and each week starts fresh.
 - **On by default:** a gentle in-app nudge on Today on Plan days, at a time chosen during onboarding.
-- **Offered, opt-in:** push reminders, offered during onboarding once the app is installed to the home screen. Accepting takes one tap. Caregivers can change the timing or turn reminders off at any time.
+- **Offered, opt-in:** reminders as local notifications on the iPhone, offered during onboarding. Accepting takes one tap. *(Changed by the [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md); no push service.)* Caregivers can change the timing or turn reminders off at any time.
 - Reminder wording invites practice and never mentions missed Practice Sessions.
 - Today shows one primary Activity, reachable in a single tap.
 
@@ -391,7 +391,7 @@ Parent-proposed Goals are listed separately, for discussion.
 - Every statement in the Summary traces back to recorded Observations. AI text only describes those Observations.
 - AI may suggest questions for the therapist, labelled as suggestions. AI never suggests a Goal status such as "Achieved", because that decision belongs to the therapist.
 - The Caregiver can edit the draft. Before the Summary is shared outside the Family, the Caregiver must confirm.
-- The Summary can be exported as a PDF or shared through the device share sheet.
+- The PDF is made on the phone and shared through the iOS share sheet.
 
 #### FR-18: Appointment Feedback [P1]
 After an appointment, a Caregiver can record Appointment Feedback and attach it to Goals.
@@ -400,25 +400,38 @@ After an appointment, a Caregiver can record Appointment Feedback and attach it 
 - Feedback can record a goal status given by the therapist, using that therapist's Status Vocabulary. It can also change a parent-proposed Goal's Review Status to *discussed* or *confirmed*.
 - Feedback can add new Strategies or Restrictions (FR-7). These take effect in the next Plan and in later suggestions.
 
+### 4.7 Build and install
+**Description:** how a developer builds, tests and installs the app. *(Added by the [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md), replacing the local web environment.)*
+
+#### FR-19: Build and install [P1, built first]
+A developer can generate the Xcode project, run the tests and install the app on an iPhone from a Mac, the same way as Finmo.
+
+**Consequences (testable):**
+- One XcodeGen command generates the Xcode project from `ios/project.yml`.
+- One `xcodebuild` command runs the unit tests on a simulator.
+- A Release build installs on an iPhone with the commands in `ios/README.md`. `DEVELOPMENT_TEAM` comes from the environment and is never committed.
+- CI runs the unit tests on every pull request.
+- Debug builds only: the launch argument `-demo-data` loads an invented demo Family into an in-memory store. It never touches the real store and does not exist in a Release build.
+
 ## 5. Constraints & Guardrails
+
+*Privacy rewritten by the [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md).*
 
 **Clinical safety**
 - AI output is never presented as clinical advice. Care Team Strategies and Restrictions always take precedence over AI suggestions.
 - The app makes no diagnosis, makes no claims about treatment effectiveness, and never assigns a goal status through AI.
 - Coach Tips and suggestions are limited to general, positive engagement techniques. They are checked before display, as specified in FR-9 and FR-12.
-- Starter Activities, Cues, and Coach Tips are reviewed by a qualified professional before the pilot.
+- Starter Activities, Cues, and Coach Tips are reviewed by a qualified professional before v1 is used with real routines.
 
 **Privacy (sensitive child data)**
 - No names or identifiers are required anywhere in the product.
-- AI requests contain only the nickname or "the child", plus the Goal and Observation content that the request needs. Uploaded documents are masked before they are sent to AI (FR-5).
-- AI is provider-agnostic. With a local model, no child data leaves the host machine. Any hosted AI provider must be set not to train on user data.
-- Consent is collected at Family creation and invite acceptance (FR-1), and confirmation is required before any Summary is shared outside the Family (FR-17).
-- Only the Family's Caregivers can access its data. Operator staff have no access to Family content, unless a Caregiver grants time-limited access for support.
-- An audit log records sign-ins, membership changes, exports, shares, and deletions. Caregivers in the Family can view it.
-- Uploaded originals live in private storage. All data is encrypted in transit and at rest.
-- Caregivers can export all of their data.
-- Any Caregiver can delete all of the Family's data. Deletion requires a typed confirmation, notifies the other Caregivers, and can be undone for 7 days before it becomes permanent.
-- When the pilot ends, Families can export their data, and all remaining data is deleted on a schedule that was announced in advance.
+- All Family data stays on the iPhone, in the app's own storage, protected by iOS data protection. Nothing is sent to any server.
+- AI runs on the device (Apple Intelligence). AI requests contain only the nickname or "the child", plus the Goal and Observation content that the request needs. Where on-device AI is not available, curated content is used instead.
+- Consent is collected on first launch (FR-1), and confirmation is required before any Summary is shared outside the Family (FR-17).
+- There is no operator and no operator access to Family content.
+- An append-only audit log on the phone records exports, shares, restores, and deletions. The Caregiver can view it.
+- The Caregiver can export a full backup file, restore it, and keep a daily backup in an iCloud Drive folder they choose once (a file, not iCloud sync). The app says that a backup file is not encrypted and is under the Caregiver's control.
+- The Caregiver can delete all data. Deletion requires a typed confirmation.
 - `[NOTE FOR PM]` Before any public release, review the data-protection requirements for children's and health-related data in each target market, such as GDPR, COPPA, and HIPAA-adjacent expectations.
 
 **Tone**
@@ -426,17 +439,19 @@ After an appointment, a Caregiver can record Appointment Feedback and attach it 
 - No streaks, scores, or "missed" counters.
 
 ## 6. Cross-Cutting NFRs
-- **Platform:** a responsive web app (PWA) for phones, tablets, and computers. There is no native app in v1.
-- **Browsers:** no specific browser is assumed. The app supports the current versions of Chrome, Safari, Firefox, Edge, and Samsung Internet on iOS, iPadOS, Android, macOS, and Windows. Every feature works without installing the app. Installing it to the home screen is offered where the browser supports it.
-- **Deployment:** the full product, including AI, runs end to end on a Mac for development and testing, using no paid services. Production hosting is decided at launch. Every component is portable to low-cost hosting without code changes (addendum §A).
-- **Speed:** opening the app to the Prep card of today's Activity takes 30 seconds or less. Coach Tips appear in 2 seconds or less.
-- **Resilience:** data from a Practice Session in progress (Marks, timer, Review) is not lost if the connection drops. The Prep cards and starter Coach Tips for the current Plan are available offline.
-- **Accessibility:** large touch targets and support for system text sizing. The target is WCAG 2.1 AA.
-- **Language:** v1 ships in English for English-speaking markets. User-facing text is kept separate from code, so translation stays possible later.
-- **Cost:** low running cost per Family, suitable for a small pilot, with a ceiling set in §10.2. Local development and testing cost nothing beyond the Mac.
-- **Observability:** structured logs and traces, plus evaluation metrics for AI output. Logs never contain child content or identifiers.
-- **Supply-chain security (NFR-20):** every commit passes a vulnerability scan. Any finding in the CISA KEV catalog, or rated High or Critical (CVSS 7.0 or above), blocks until it is fixed. Staged changes are also scanned for secrets.
-- **Hardened images (NFR-21):** container images come from Docker Hardened Images where available, pinned by digest. Any other source is flagged in the release note.
+
+*Platform, deployment, resilience, cost, observability and supply chain rewritten by the [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md).*
+
+- **Platform:** a native iPhone app (SwiftUI, iOS 27), set up like the maintainer's Finmo app. iPhone only; iPad, Android and the web are not supported in v1. Support is claimed for the iOS versions and simulators whose automated test results are recorded.
+- **Deployment:** everything runs on the iPhone, AI included. There is no server. The app is built with Xcode on a Mac and installed with a free Apple account, which means reinstalling it every 7 days; data survives a reinstall. Distribution to other families (TestFlight, the App Store) needs the paid Apple Developer Program and is out of v1.
+- **Speed:** opening the app to the Prep card of today's Activity takes 30 seconds or less. Coach Tips appear in 2 seconds or less; on-device AI tips that take longer are skipped.
+- **Resilience:** everything works with no connection. A Practice Session in progress (Marks, timer, Review) survives the app being closed or killed.
+- **Accessibility:** large touch targets, Dynamic Type and VoiceOver. The target is WCAG 2.1 AA.
+- **Language:** v1 ships in English for English-speaking markets. User-facing text is kept in a String Catalog, separate from code, so translation stays possible later.
+- **Cost:** no running cost. There is no hosting and no paid service. The paid Apple Developer Program is needed only for distribution and sharing (Epic 28).
+- **Observability:** Apple's unified logging with private-by-default values. Logs never contain child content or identifiers. AI evaluation results are recorded by the evaluation run, not collected from users.
+- **Supply-chain security (NFR-20):** every commit passes a secrets scan (pre-commit hook and CI). Third-party Swift packages are avoided; any package added is pinned to an exact version, listed in the release note, and checked against published advisories before it is added and before each release. A finding in the CISA KEV catalog, or rated High or Critical (CVSS 7.0 or above), blocks until it is fixed.
+- **Hardened images (NFR-21):** retired; there are no container images.
 - **Release notes (NFR-22):** every completed epic ships a release note covering integration, changes, new features, security, code quality and test results.
 
 ## 7. Non-Goals
@@ -445,22 +460,27 @@ After an appointment, a Caregiver can record Appointment Feedback and attach it 
 - Not a system for therapy appointments, billing, or session packages.
 - Not a diagnostic or assessment tool.
 - No audio or video capture or analysis of children in v1.
+- No Android, web or iPad app, and no server, account or sign-in, in v1.
 
 ## 8. MVP Scope
 
 ### 8.1 In Scope
-FR-1 to FR-18, built in the order set by the [P1] and [P2] tags in §4:
-- **P1:** accounts with consent and membership; the Child Profile; Care Team Members; manual Goals with Review Status and lineage; Strategies and Restrictions; the curated Activity library; prep, activity, review with Marks and Coach Tips; the weekly Plan with reminders; Review and Log a moment; the basic progress view; Summaries; Appointment Feedback.
-- **P2:** document and message import with masking; AI Activity suggestions; Guided mode; the Inventory; progress trends.
+*Changed by the [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md).*
 
-v1 is released as a small, invite-only pilot.
+FR-1 to FR-19, built in the order set by the [P1] and [P2] tags in §4:
+- **P1:** the build and install setup (FR-19, first); the Caregiver and Family on this iPhone, with consent; the Child Profile; Care Team Members; manual Goals with Review Status and lineage; Strategies and Restrictions; the curated Activity library; prep, activity, review with Marks and Coach Tips; the weekly Plan with local reminders; Review and Log a moment; the basic progress view; Summaries; Appointment Feedback; backup, restore and delete.
+- **P2:** import on the phone; AI Activity suggestions; Guided mode; the Inventory; progress trends; sharing a Family (Epic 28, parked until the paid program).
+
+v1 is tried by the maintainer on one iPhone. A multi-Family pilot follows once the app can be distributed.
 
 ### 8.2 Out of Scope for MVP
 - Therapist and educator logins, and comments from them. Planned for v2; until then, they receive exported Summaries.
 - Collaborative treatment planning with the Care Team. Planned for later, after therapist logins.
 - Public self-serve sign-up and monetisation. Planned for after the pilot.
 - Calendar integration. Later.
-- Native mobile apps. Later, if the PWA proves limiting.
+- Android, web and iPad apps. Later, if needed.
+- Sharing a Family between Caregivers. Epic 28 (P2), after the paid program and a storage choice.
+- Distribution to other families (TestFlight, the App Store). After the paid program.
 - Structured feeding-programme tracking and structured sensory profiles. Later (see §8.3 L-4).
 - Longitudinal developmental insights across several Goal Periods, beyond Goal lineage. Later.
 - Interactive child-facing activities. To be evaluated after the pilot.
@@ -496,7 +516,11 @@ Guardrails unchanged: none of these lets AI assess, diagnose, or decide whether 
 
 ## 9. Success Metrics
 
-Developmental outcomes are assessed by the Care Team, using their own measures, not by app metrics. The metrics below judge whether LittleSteps makes home practice easier and more useful. The targets are approved for the pilot (§10.2) and are revisited at week 4.
+Developmental outcomes are assessed by the Care Team, using their own measures, not by app metrics. The metrics below judge whether LittleSteps makes home practice easier and more useful.
+
+**v1 signal** *(added by the [proposal 2026-12-22](../../sprint-change-proposal-2026-12-22.md))*: v1 is tried by the maintainer on one iPhone with real routines for 4 weeks. It succeeds if the core loop (Prep, Activity, Review or Log a moment) is used on at least 3 days a week, and at least one Summary is shared with a Care Team Member.
+
+**Pilot metrics.** The metrics below apply to the multi-Family pilot, which starts once the app can be distributed (paid program). Their targets were approved for that pilot (§10.2) and are revisited at its week 4. SM-4 needs sharing (Epic 28).
 
 An **active day** is a day with at least one Review or Log a moment.
 
@@ -525,18 +549,19 @@ An **active day** is a day with at least one Review or Log a moment.
 - Spontaneous moments get a one-tap Log a moment entry on Today (FR-14).
 - Feeding and sensory information are captured as tagged notes and sensitivities only in v1 (FR-15). *Gives up:* structured feeding-programme tracking.
 - Home instructions often arrive on paper or through messaging apps, so import accepts photos, screenshots, and pasted text (FR-5, FR-7). *Gives up:* share-sheet import on iOS.
-- Uploaded documents are masked before AI processing. The original is kept privately, with a delete option and a retention limit (FR-5).
-- The in-app nudge is on by default. Push reminders are offered once the app is installed, and are opt-in (FR-13). *Gives up:* reminders that reach every Caregiver without setup.
+- ~~Uploaded documents are masked before AI processing.~~ Superseded 2026-12-22: import runs on the phone, and the Caregiver can cover parts of a photo before it is kept. The original is kept privately, with a delete option and a retention limit (FR-5).
+- The in-app nudge is on by default. Reminders are local notifications, opt-in (FR-13; changed 2026-12-22 from push).
 - Summaries use one standard format for every Care Team Member (FR-17). *Gives up:* templates for each therapist.
-- AI is provider-agnostic. It can run on a local model, and any hosted provider is set not to train on user data (§5).
-- v1 is a PWA with offline-tolerant Practice Sessions. It works in any supported browser, ships in English only, has low running cost, and runs end to end on a Mac for development and testing (§6). *Gives up:* dependable push on iOS, where every browser uses WebKit, and share-target import on iOS.
+- ~~AI is provider-agnostic.~~ Superseded 2026-12-22: AI runs on the device (Apple Intelligence), with curated content as the fallback (§5).
+- ~~v1 is a PWA with offline-tolerant Practice Sessions.~~ Superseded 2026-12-22: v1 is a native iPhone app with all data on the device, ships in English only, and has no running cost (§6). *Gives up:* Android, web and iPad users, and sharing in v1.
 - After the pilot, the product continues to target English-speaking markets.
-- v1 is an invite-only pilot (§8.1).
+- ~~v1 is an invite-only pilot.~~ Superseded 2026-12-22: v1 is tried by the maintainer on one iPhone; the pilot follows distribution (§8.1).
+- One Caregiver per Family on one iPhone, no iCloud sync, no paid Apple Developer Program, iPhone only (proposal 2026-12-22, D-2 to D-4). *Gives up:* co-caregivers and other families' phones in v1.
 
 ### 10.2 Decisions Added During Finalize Review (approved)
 1. **Retention limit for uploaded originals:** 12 months after upload, unless the Caregiver deletes the file sooner.
-2. **Cost ceiling:** at most US$5 per Family per month at pilot usage, covering AI and hosting.
-3. **Guardrail evaluation set:** at least 30 Restriction and scope cases, which all suggestions and Coach Tips must pass before the pilot.
+2. ~~**Cost ceiling:** at most US$5 per Family per month at pilot usage, covering AI and hosting.~~ Superseded 2026-12-22: there is no running cost.
+3. **Guardrail evaluation set:** at least 30 Restriction and scope cases, which all suggestions and Coach Tips must pass before release, run against the on-device model.
 4. **Sequencing:** the [P1] and [P2] split in §4 and §8.1.
 5. **Success-metric targets:** the thresholds in §9.
-6. **Family deletion safeguard:** a 7-day window in which deletion can be undone.
+6. ~~**Family deletion safeguard:** a 7-day window in which deletion can be undone.~~ Superseded 2026-12-22: deletion needs a typed confirmation; the backup file is the way back.
