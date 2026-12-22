@@ -77,7 +77,7 @@ shellcheck deploy/*.sh deploy/tests/*.sh .githooks/*
 |---|---|
 | Checks (action pinning, shellcheck, records) | `deploy/check-actions.sh`, `shellcheck`, `deploy/check-records.sh` (pull requests only), and the tests of the repository scripts (`check-actions`, `ci-workflow`, `check-records`, `ios-project`, `release-notes`) |
 | Secret scan (commit history) | the pinned gitleaks (checksum verified), then `deploy/security-scan.sh secrets` over the whole history |
-| iOS (xcodegen, xcodebuild test) | on GitHub's `xcode-27` image: XcodeGen from its pinned release (checksum verified), `xcodegen generate`, then the unit tests on the first available iPhone simulator |
+| iOS (xcodegen, xcodebuild test) | pull requests and `main` only (see CONTRIBUTING); on GitHub's `xcode-27` image: XcodeGen from its pinned release (checksum verified), `xcodegen generate`, then the unit tests on the first available iPhone simulator |
 
 - **Secrets:** none are needed. CI never signs or installs the app.
 - **Adding or updating an action:** pin it to the full commit SHA of the release (`gh api repos/<owner>/<repo>/commits/<tag> -q .sha`) and put the version in a comment after it. `deploy/check-actions.sh` fails on a tag or branch.

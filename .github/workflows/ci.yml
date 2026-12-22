@@ -84,6 +84,9 @@ jobs:
   ios:
     name: iOS (xcodegen, xcodebuild test)
     # GitHub's hosted image with Xcode 27 and the iOS 27 SDK (Apple Silicon, macOS 27).
+    # Pull requests and main only: every pull request would otherwise run it twice (push and pull_request), and
+    # hosted macOS runners are scarce (#238). A skipped job counts as passed for the push run of a branch.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: xcode-27
     timeout-minutes: 30
     env:
