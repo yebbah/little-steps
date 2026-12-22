@@ -13,7 +13,7 @@ The repository is public: no personal data, no absolute local paths, no secret v
 |---|---|
 | Epic | 26, iPhone foundation |
 | Generated | 2026-12-22 |
-| Commit | b5ef3eb |
+| Commit | e615f8c |
 | Compared with | tag `epic-02` |
 
 Status: done
@@ -44,7 +44,7 @@ One entry per story, with its changelog and security report.
 
 Commits since tag `epic-02`:
 
-- `b5ef3eb` feat(ios): tab shell, Settings and the component gallery (#208)
+- `e615f8c` feat(ios): tab shell, Settings and the component gallery (#208) (#234)
 - `856a3a2` feat(ios): surfaces, feedback and labels (#207) (#231)
 - `0f9b792` feat(ios): core controls with VoiceOver semantics (#206) (#229)
 - `26918fb` feat(ios): String Catalog and tone check (#205) (#227)
