@@ -49,6 +49,8 @@ Then open `ios/LittleSteps.xcodeproj` in Xcode, or use the commands in [ios/READ
 
 **Architecture rules.** Layers, data, AI and privacy rules are in the [iPhone spine](.specs/planning-artifacts/architecture/architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md) (AD-1 to AD-21). `ArchitectureTests` checks two of them on every test run: `Domain` imports only Foundation, and no feature names another feature's types.
 
+**Theme.** Design tokens live in `Shared/Theme`; see [ios/LittleSteps/Shared/README.md](ios/LittleSteps/Shared/README.md).
+
 **Logging.** Use the `Log` categories (`ios/LittleSteps/Services/Log.swift`). Values are private by default. Free text a Caregiver typed goes in `CaregiverText`, and text the model wrote goes in `AIText`; both print as `[redacted]`.
 
 **Repository scripts.**

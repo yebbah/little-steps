@@ -6,6 +6,7 @@ struct LittleStepsApp: App {
     /// The only `ModelContainer` in the app (spine AD-13). Stores, previews and tests never make their own
     /// against the on-disk store.
     let container: ModelContainer
+    @AppStorage(Prefs.appearance) private var appearance = Theme.Appearance.system.rawValue
 
     init() {
         container = LittleStepsApp.makeContainer(inMemory: LaunchOptions.current.inMemoryStore)
@@ -27,6 +28,7 @@ struct LittleStepsApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .preferredColorScheme(Theme.Appearance(stored: appearance).colorScheme)
         }
         .modelContainer(container)
     }
