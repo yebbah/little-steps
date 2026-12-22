@@ -5,7 +5,12 @@ import SwiftData
 /// a new `VersionedSchema` and a stage in `LittleStepsMigrationPlan`; a shipped version is never edited.
 enum LittleStepsSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
-    static var models: [any PersistentModel.Type] { [Family.self, Caregiver.self, AuditEvent.self] }
+    static var models: [any PersistentModel.Type] { [
+        Family.self, Caregiver.self, AuditEvent.self,
+        ChildProfile.self, Sensitivity.self, ChildProfileRevision.self,
+        CareTeamMember.self, CareTeamMemberRevision.self,
+        PromptLevel.self, PromptLevelMapping.self, StatusVocabularyTerm.self,
+    ] }
 }
 
 /// The migration plan for every schema version, oldest first.

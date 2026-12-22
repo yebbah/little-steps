@@ -9,12 +9,16 @@ struct LittleStepsApp: App {
     /// The one write path and the Family Store, shared through the environment (spine AD-4).
     let storeContext: StoreContext
     let familyStore: FamilyStore
+    let childStore: ChildStore
+    let careTeamStore: CareTeamStore
     @AppStorage(Prefs.appearance) private var appearance = Theme.Appearance.system.rawValue
 
     init() {
         container = LittleStepsApp.makeContainer(inMemory: LaunchOptions.current.inMemoryStore)
         storeContext = StoreContext(container.mainContext)
         familyStore = FamilyStore(storeContext)
+        childStore = ChildStore(storeContext)
+        careTeamStore = CareTeamStore(storeContext)
         Log.app.info("LittleSteps started")
     }
 
@@ -35,6 +39,8 @@ struct LittleStepsApp: App {
             RootView()
                 .environment(storeContext)
                 .environment(familyStore)
+                .environment(childStore)
+                .environment(careTeamStore)
                 .preferredColorScheme(Theme.Appearance(stored: appearance).colorScheme)
         }
         .modelContainer(container)
