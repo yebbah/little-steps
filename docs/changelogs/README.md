@@ -36,6 +36,7 @@ Every pull request that is not a story carries a changelog and a security report
 
 | PR | Title | Changelog | Security report |
 |---|---|---|---|
+| docs | Epic 26 stories (iPhone foundation) | [change-epic-26-iphone-foundation.md](change-epic-26-iphone-foundation.md) | [report](../security-reports/change-epic-26-iphone-foundation.md) |
 | docs | SPEC, PRD, architecture spine and UX for the native iPhone app | [change-spec-prd-iphone-native.md](change-spec-prd-iphone-native.md) | [report](../security-reports/change-spec-prd-iphone-native.md) |
 | docs | Sprint change to a native iPhone app | [change-course-correct-iphone-native.md](change-course-correct-iphone-native.md) | [report](../security-reports/change-course-correct-iphone-native.md) |
 | issue #199 | Remove the web CI jobs; secret scan on commit | [change-issue-199-remove-web-ci.md](change-issue-199-remove-web-ci.md) | [report](../security-reports/change-issue-199-remove-web-ci.md) |
