@@ -6,6 +6,7 @@ Newest first. Add a line here with every new changelog.
 
 | Story | Title | Changelog |
 |---|---|---|
+| 27.2 | Child Profile and Care Team | [story-27-2-child-profile-and-care-team.md](story-27-2-child-profile-and-care-team.md) |
 | 27.1 | Family, Caregiver and the write path | [story-27-1-family-caregiver-and-the-write-path.md](story-27-1-family-caregiver-and-the-write-path.md) |
 | 26.6 | The tab shell, Settings and the component gallery | [story-26-6-the-tab-shell-settings-and-the-component-gallery.md](story-26-6-the-tab-shell-settings-and-the-component-gallery.md) |
 | 26.5 | Surfaces, feedback and labels | [story-26-5-surfaces-feedback-and-labels.md](story-26-5-surfaces-feedback-and-labels.md) |

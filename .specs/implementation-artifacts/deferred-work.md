@@ -9,3 +9,4 @@
 - #232  2027-02-04  Decide how LittleStepsTour runs before merge  (origin #208, Story 26.6)
 - #233  2027-03-01  Manual VoiceOver pass of the Epic 26 controls and surfaces (activation clears the status line, Stepper adjust, items from #228 and #230)  (origin #208, Story 26.6)
 - #236  2027-02-18  Recover when this phone's Caregiver ID is lost  (origin #211, Story 27.1)
+- #240  2027-03-01  Insert or reorder Prompt Levels in the Family list  (origin #212, Story 27.2)

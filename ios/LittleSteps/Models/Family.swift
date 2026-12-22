@@ -17,6 +17,13 @@ final class Family {
 
     @Relationship(deleteRule: .cascade, inverse: \Caregiver.family) var caregivers: [Caregiver] = []
     @Relationship(deleteRule: .cascade, inverse: \AuditEvent.family) var auditEvents: [AuditEvent] = []
+    @Relationship(deleteRule: .cascade, inverse: \ChildProfile.family) var childProfiles: [ChildProfile] = []
+    @Relationship(deleteRule: .cascade, inverse: \CareTeamMember.family) var careTeamMembers: [CareTeamMember] = []
+    @Relationship(deleteRule: .cascade, inverse: \PromptLevel.family) var promptLevels: [PromptLevel] = []
+    @Relationship(deleteRule: .cascade, inverse: \PromptLevelMapping.family) var promptLevelMappings: [PromptLevelMapping] = []
+    @Relationship(deleteRule: .cascade, inverse: \StatusVocabularyTerm.family) var statusTerms: [StatusVocabularyTerm] = []
+    @Relationship(deleteRule: .cascade, inverse: \ChildProfileRevision.family) var childProfileRevisions: [ChildProfileRevision] = []
+    @Relationship(deleteRule: .cascade, inverse: \CareTeamMemberRevision.family) var careTeamMemberRevisions: [CareTeamMemberRevision] = []
 
     /// An unknown raw value reads as `nil`; the raw value is kept.
     var weekStart: Weekday? {

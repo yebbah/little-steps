@@ -4,4 +4,9 @@ import Foundation
 nonisolated enum AuditKind: String, Codable, CaseIterable, Sendable {
     case familyCreated
     case weekStartChanged
+    case childProfileSaved
+    case careTeamMemberAdded
+    case careTeamMemberEdited
+    case promptLevelChanged
+    case statusTermChanged
 }

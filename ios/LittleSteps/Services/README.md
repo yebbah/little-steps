@@ -2,7 +2,7 @@
 
 Platform services: logging, backup, the on-device model, reminders (spine AD-11, AD-14, AD-16, AD-17).
 
-- `StoreContext`: the one write path, owner of the main `ModelContext`. `FamilyStore`: the Family, Caregiver and week start. `RevisionLog`: shared revision helper.
+- `StoreContext`: the one write path, owner of the main `ModelContext`. `FamilyStore`: the Family, Caregiver and week start. `ChildStore`: the Child Profile and its sensitivities. `CareTeamStore`: Care Team Members, Prompt Levels and mappings, Status Vocabulary. `RevisionLog`: shared revision helper.
 
 ## The write path (spine AD-4)
 

@@ -35,6 +35,11 @@ struct FamilyStoreTests {
         }
         #expect(familyStore.currentCaregiver?.id == caregiver.id)
         #expect(store.localCaregiverID == caregivers.first?.id)
+        // The Family defaults are seeded in the same save (Story 27.2).
+        let levels = try fresh.fetch(FetchDescriptor<PromptLevel>()).sorted { $0.ordinal < $1.ordinal }
+        #expect(levels.map(\.ordinal) == [0, 1, 2, 3, 4, 5] && levels.allSatisfy { $0.familyID == family.id })
+        let terms = try fresh.fetch(FetchDescriptor<StatusVocabularyTerm>())
+        #expect(terms.count == 4 && terms.allSatisfy { $0.memberID == nil && $0.familyID == family.id })
     }
 
     @Test func createFamilySavesOnce() throws {
@@ -89,6 +94,8 @@ struct FamilyStoreTests {
         #expect(try fresh.fetch(FetchDescriptor<Family>()).isEmpty)
         #expect(try fresh.fetch(FetchDescriptor<Caregiver>()).isEmpty)
         #expect(try fresh.fetch(FetchDescriptor<AuditEvent>()).isEmpty)
+        #expect(try fresh.fetch(FetchDescriptor<PromptLevel>()).isEmpty)
+        #expect(try fresh.fetch(FetchDescriptor<StatusVocabularyTerm>()).isEmpty)
     }
 
     @Test func weekStartChangeSetsAPendingRuleAndAudits() throws {

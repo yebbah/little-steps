@@ -8,9 +8,11 @@ import SwiftData
 final class FamilyStore {
     @ObservationIgnored let store: StoreContext
     @ObservationIgnored private let timeZone: () -> TimeZone
+    @ObservationIgnored private let careTeam: CareTeamStore
 
     init(_ store: StoreContext, timeZone: @escaping () -> TimeZone = { .current }) {
         self.store = store
+        self.careTeam = CareTeamStore(store)
         self.timeZone = timeZone
     }
 
@@ -48,6 +50,7 @@ final class FamilyStore {
             store.context.insert(caregiver)
             caregiver.family = family
             store.audit(.familyCreated, subjectID: family.id, family: family, attribution: attribution)
+            try careTeam.seedFamilyDefaults(for: family, attribution: attribution)
             return family
         }
         store.localCaregiverID = caregiverID
