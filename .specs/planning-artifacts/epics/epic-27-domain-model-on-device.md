@@ -1,7 +1,7 @@
 ---
 epic: 27
 title: Domain model on the device
-status: planned
+status: approved
 phase: P1
 build-order: 2
 ---
@@ -10,7 +10,7 @@ build-order: 2
 
 The Family's data lives on the iPhone in SwiftData: the Family and its Caregiver, the Child Profile, the Care Team, Goal Periods, Goals, Strategies and Restrictions. Every change goes through one write path that keeps history and attribution. The `Guardrail` checks every item against the Restrictions, and the curated content ships in the app. A Debug launch with `-demo-data` fills an in-memory store with an invented demo Family, so the core loop (Epics 7 to 12) can be built and tried before first launch and the setup screens exist.
 
-Added by the sprint change of 2026-12-22 ([proposal](../sprint-change-proposal-2026-12-22.md)). It rebuilds on the device what Epic 25 built on the server (kept under the tag `archive/web-stack`). Epic issue #195. Stories are below for review; their sub-issues are created when the epic is approved.
+Added by the sprint change of 2026-12-22 ([proposal](../sprint-change-proposal-2026-12-22.md)). It rebuilds on the device what Epic 25 built on the server (kept under the tag `archive/web-stack`). Approved on 2026-12-22. Epic issue #195, stories #211 to #216.
 
 **Done when:**
 - A Debug build launched with `-demo-data` shows the demo Family's Child Profile, Care Team, Goals, Strategies and Restrictions on a Debug-only data screen, with a visible "Demo data" label, and the real store is untouched.
