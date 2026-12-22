@@ -6,3 +6,4 @@
 - #111  2027-01-05  Image-layer focus ring contrast and DESIGN.md ratio cross-check  (origin #35)
 - #119  2027-02-04  Catalog keys for two spine sentences no copy story owns  (origin #106, Story 2.11)
 - #224  2027-01-21  Check the stored appearance at the root and Bold Text on theme fonts  (origin #204, Story 26.2)
+- #226  2027-02-04  Copy checks for App/, Services/ and Info.plist strings  (origin #205, Story 26.3)

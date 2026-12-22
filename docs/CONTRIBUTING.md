@@ -6,6 +6,10 @@ Project policies for everyone working in this repo, human or AI. They apply what
 
 Prefer linking to an existing document over repeating its content. Each rule or fact lives in one place; every other document links to it. Before writing a rule or fact, search the docs for where it already lives, and add it there. This file is the source for project policies.
 
+## Copy
+
+Every sentence in the iPhone app comes from the String Catalog and passes the tone check. How to add copy is in [ios/LittleSteps/Resources/README.md](../ios/LittleSteps/Resources/README.md).
+
 ## Spec first
 
 The specs are the contract: the PRD, the SPEC, the architecture spine, the UX documents and the epics and stories (all under `.specs/`). A change is never made in code, or fixed in a bug issue, when it would make the code differ from a spec.
