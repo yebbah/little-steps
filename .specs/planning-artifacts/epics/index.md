@@ -55,7 +55,7 @@ LittleSteps v1 is split into small, feature-sized epics. Each epic is built, tes
 | 24 | Assistive-technology passes: VoiceOver on iPhone (P2) | planned | 25 | [#107](https://github.com/yebbah/little-steps/issues/107) |
 | 25 | [Demo Family and domain foundations](epic-25-demo-family-foundations.md) | superseded | — | [#178](https://github.com/yebbah/little-steps/issues/178) |
 | 26 | [iPhone foundation](epic-26-iphone-foundation.md) | approved | 1 | [#194](https://github.com/yebbah/little-steps/issues/194) |
-| 27 | Domain model on the device | planned | 2 | [#195](https://github.com/yebbah/little-steps/issues/195) |
+| 27 | [Domain model on the device](epic-27-domain-model-on-device.md) | planned (stories in review) | 2 | [#195](https://github.com/yebbah/little-steps/issues/195) |
 | 28 | Sharing a Family (P2, parked) | parked | — | [#196](https://github.com/yebbah/little-steps/issues/196) |
 
 ### Epic 1: Local environment and project skeleton
