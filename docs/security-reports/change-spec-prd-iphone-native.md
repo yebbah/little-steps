@@ -1,4 +1,4 @@
-# Security report: SPEC, PRD and architecture spine for the native iPhone app
+# Security report: SPEC, PRD, architecture spine and UX for the native iPhone app
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## 1. Summary
 
-The SPEC, the PRD, its addendum, the new architecture spine and the change records only. No code, dependency, image or configuration change.
+The SPEC, the PRD, its addendum, the new architecture spine, the UX documents and the change records only. No code, dependency, image or configuration change.
 
 ## 2. Scan result
 
