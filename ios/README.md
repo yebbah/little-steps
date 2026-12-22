@@ -69,6 +69,6 @@ Launch arguments are read only inside `#if DEBUG`, and the gallery (`Features/Ga
 | `LittleSteps/Features/<Area>` | One folder per area; never names another area's types (checked by `ArchitectureTests`) |
 | `LittleSteps/Shared` | Components and theme every feature uses; the theme is described in [Shared/README.md](LittleSteps/Shared/README.md) |
 | `LittleSteps/Resources` | Assets, the String Catalog, curated content (`Content/`); how to add copy is in [Resources/README.md](LittleSteps/Resources/README.md) |
-| `LittleStepsTests` | Swift Testing unit tests; `Guardrails/` holds the Guardrail cases (used from Story 27.4) |
+| `LittleStepsTests` | Swift Testing unit tests; `Guardrails/` holds the Guardrail cases (JSON, run by `GuardrailCaseTests`) |
 | `LittleStepsTour` | The scripted UI walk |
 | `Support/Info.plist` | Keys the generated Info.plist cannot hold (launch screen) |

@@ -11,6 +11,7 @@ enum LittleStepsSchemaV1: VersionedSchema {
         CareTeamMember.self, CareTeamMemberRevision.self,
         PromptLevel.self, PromptLevelMapping.self, StatusVocabularyTerm.self,
         GoalPeriod.self, Goal.self, GoalRevision.self,
+        Strategy.self, Restriction.self, StrategyRevision.self, RestrictionRevision.self,
     ] }
 }
 

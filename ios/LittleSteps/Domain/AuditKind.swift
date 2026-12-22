@@ -14,4 +14,7 @@ nonisolated enum AuditKind: String, Codable, CaseIterable, Sendable {
     case goalEdited
     case goalReviewStatusChanged
     case goalClosed
+    case strategySaved
+    case restrictionSaved
+    case restrictionRetired
 }

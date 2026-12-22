@@ -81,8 +81,8 @@ Anything the app suggests (an Activity, Plan item, Prep card or Coach Tip) passe
 - The Guardrail checks the Family's live Restrictions (Goal-level and Family-level, not retired) and the Child Profile's "avoid" sensitivities, never a copy, and caches results against a restriction-set version that changes when any of them changes. A Goal in scope that is not the Family's makes the check unavailable.
 - Matching is deterministic: lowercase, punctuation as spaces, plural endings ignored, whole words. A Restriction becomes target phrases: leading avoid words (`no`, `not`, `never`, `avoid`, `don't`, `do not`, `can't`, `cannot`, `shouldn't`, `mustn't`, `without`, `stop`, `please`) are removed, then lead-in verbs (`use`, `using`, `let`, `allow`, `give`, `giving`), then the rest is split on `or`, `and`, `and/or` and commas. A sensitivity first loses a descriptive lead-in (`dislikes`, `hates`, `sensitive to` and the like). If nothing is left, the whole text is the target.
 - An item must contain a whole target, so "No hand-over-hand prompting" needs "hand over hand prompting" in the item; add an avoid term (used as given, not split) for a shorter match.
-- A match drops a curated or AI item; a prescribed item is kept with the code `restriction-conflict`. If the check cannot run, an item is dropped and a prescribed one is kept with `check-unavailable`; `check-with-therapist` is the scope classifier's flag. Until Epic 13 supplies a classifier, every AI-suggested item is dropped, even with no match. Classifier answers are never cached.
-- Cases live in `ios/LittleStepsTests/Guardrails/` and run with the unit tests from Story 27.4.
+- A match drops a curated or AI item; a prescribed item is kept with the code `restriction-conflict`. If the check cannot run, an item is dropped and a prescribed one is kept with `check-unavailable`; the scope step's own flag ("check with your therapist") is added with Epic 13, and is not in the app yet. Until Epic 13 supplies a classifier, every AI-suggested item is dropped, even with no match.
+- Cases live in `ios/LittleStepsTests/Guardrails/` and run with the unit tests (`GuardrailCaseTests`).
 
 ## Finishing a story
 

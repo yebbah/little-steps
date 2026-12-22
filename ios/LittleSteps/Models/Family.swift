@@ -27,6 +27,10 @@ final class Family {
     @Relationship(deleteRule: .cascade, inverse: \GoalPeriod.family) var goalPeriods: [GoalPeriod] = []
     @Relationship(deleteRule: .cascade, inverse: \Goal.family) var goals: [Goal] = []
     @Relationship(deleteRule: .cascade, inverse: \GoalRevision.family) var goalRevisions: [GoalRevision] = []
+    @Relationship(deleteRule: .cascade, inverse: \Strategy.family) var strategies: [Strategy] = []
+    @Relationship(deleteRule: .cascade, inverse: \Restriction.family) var restrictions: [Restriction] = []
+    @Relationship(deleteRule: .cascade, inverse: \StrategyRevision.family) var strategyRevisions: [StrategyRevision] = []
+    @Relationship(deleteRule: .cascade, inverse: \RestrictionRevision.family) var restrictionRevisions: [RestrictionRevision] = []
 
     /// An unknown raw value reads as `nil`; the raw value is kept.
     var weekStart: Weekday? {

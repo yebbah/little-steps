@@ -434,3 +434,252 @@ final class GoalStore {
         revision.family = family
     }
 }
+
+// MARK: - Strategies, Restrictions and the Restriction set (Story 27.4)
+
+/// A new Strategy. A Care Team Member's is `prescribed`; a Caregiver's is `parentProposed`. At least one Goal.
+struct StrategyDraft: Equatable {
+    var text: String
+    var source: GoalSource
+    var goalIDs: [UUID]
+}
+
+/// The editable fields of an existing Strategy. `originalText` must equal the stored one.
+struct StrategyEdit: Equatable {
+    var originalText: String
+    var caregiverText: String
+    var goalIDs: [UUID]
+}
+
+/// A new Restriction. Only a Care Team Member can be its Source. No Goals means Family-level.
+struct RestrictionDraft: Equatable {
+    var text: String
+    var source: GoalSource
+    var goalIDs: [UUID] = []
+    var avoidTerms: [String] = []
+}
+
+/// The editable fields of an existing Restriction. `originalText` must equal the stored one.
+struct RestrictionEdit: Equatable {
+    var originalText: String
+    var caregiverText: String
+    var goalIDs: [UUID]
+    var avoidTerms: [String]
+}
+
+/// The revision snapshot of a Strategy.
+struct StrategySnapshot: Codable, Equatable {
+    var originalText: String
+    var caregiverText: String
+    var sourceKind: String
+    var sourceID: UUID
+    var origin: String
+    var goalIDs: [UUID]
+}
+
+/// The revision snapshot of a Restriction.
+struct RestrictionSnapshot: Codable, Equatable {
+    var originalText: String
+    var caregiverText: String
+    var sourceKind: String
+    var sourceID: UUID
+    var origin: String
+    var goalIDs: [UUID]
+    var avoidTerms: [String]
+    var retiredAt: Date?
+}
+
+extension GoalStore {
+    // MARK: Reads
+
+    /// The Strategies attached to the Goal, oldest first.
+    func strategies(for goal: Goal) throws -> [Strategy] {
+        try store.context.fetch(FetchDescriptor<Strategy>()).filter { $0.goalIDs.contains(goal.id) }
+            .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+    }
+
+    /// The Restrictions attached to the Goal, or the Family-level ones for `nil`, oldest first. Retired ones are
+    /// included (`isRetired`); `restrictionSet()` leaves them out.
+    func restrictions(for goal: Goal?) throws -> [Restriction] {
+        try store.context.fetch(FetchDescriptor<Restriction>())
+            .filter { restriction in goal.map { restriction.goalIDs.contains($0.id) } ?? restriction.goalIDs.isEmpty }
+            .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+    }
+
+    /// The Family's live Restriction set: Restrictions that are not retired and the Child Profile sensitivities
+    /// marked "avoid", read now (no copies), with `Family.restrictionSetVersion`. Throws if a fetch fails; the
+    /// caller then passes `nil` to the Guardrail.
+    func restrictionSet() throws -> RestrictionSet {
+        let family = try requireFamily()
+        var entries: [RestrictionEntry] = []
+        let live = try store.context.fetch(FetchDescriptor<Restriction>()).filter { !$0.isRetired }
+            .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+        for r in live {
+            let texts = [r.originalText, r.caregiverText].filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            entries.append(RestrictionEntry(id: r.id, kind: .restriction, texts: texts, avoidTerms: r.avoidTerms, goalIDs: r.goalIDs))
+        }
+        let avoid = try store.context.fetch(FetchDescriptor<Sensitivity>()).filter(\.avoid)
+            .sorted { ($0.ordinal, $0.id.uuidString) < ($1.ordinal, $1.id.uuidString) }
+        for s in avoid { entries.append(RestrictionEntry(id: s.id, kind: .sensitivity, texts: [s.text])) }
+        return RestrictionSet(version: family.restrictionSetVersion, entries: entries)
+    }
+
+    static func snapshot(of strategy: Strategy) -> StrategySnapshot {
+        StrategySnapshot(originalText: strategy.originalText, caregiverText: strategy.caregiverText,
+                         sourceKind: strategy.sourceKindRaw, sourceID: strategy.sourceID, origin: strategy.originRaw,
+                         goalIDs: strategy.goalIDs)
+    }
+
+    static func snapshot(of restriction: Restriction) -> RestrictionSnapshot {
+        RestrictionSnapshot(originalText: restriction.originalText, caregiverText: restriction.caregiverText,
+                            sourceKind: restriction.sourceKindRaw, sourceID: restriction.sourceID, origin: restriction.originRaw,
+                            goalIDs: restriction.goalIDs, avoidTerms: restriction.avoidTerms, retiredAt: restriction.retiredAt)
+    }
+
+    // MARK: Strategies
+
+    /// Creates a Strategy attached to open Goals. A Care Team Member's is `prescribed`, a Caregiver's `parentProposed`.
+    @discardableResult
+    func createStrategy(_ draft: StrategyDraft) throws -> Strategy {
+        let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { throw StoreError.invalid("text") }
+        let goalIDs = Self.unique(draft.goalIDs)
+        guard !goalIDs.isEmpty else { throw StoreError.invalid("goals") }
+        let family = try requireFamily()
+        try checkSource(draft.source)
+        try checkAttachable(goalIDs, keeping: [])
+        return try store.perform { attribution in
+            let strategy = Strategy(familyID: family.id, createdAt: attribution.recordedAt)
+            store.context.insert(strategy)
+            strategy.family = family
+            strategy.originalText = text
+            strategy.sourceKindRaw = draft.source.kind.rawValue
+            strategy.sourceID = draft.source.id
+            strategy.originRaw = (draft.source.kind == .careTeamMember ? GoalOrigin.prescribed : .parentProposed).rawValue
+            strategy.goalIDs = goalIDs
+            let revision = try RevisionLog.append(StrategyRevision.self, to: strategy, kind: .created,
+                                                  snapshot: Self.snapshot(of: strategy), attribution: attribution, in: store)
+            revision.familyID = family.id
+            revision.family = family
+            store.audit(.strategySaved, subjectID: strategy.id, family: family, attribution: attribution)
+            return strategy
+        }
+    }
+
+    /// Edits a Strategy's Caregiver wording or Goals. `originalText` never changes.
+    func editStrategy(_ strategy: Strategy, _ edit: StrategyEdit) throws {
+        guard edit.originalText.trimmingCharacters(in: .whitespacesAndNewlines) == strategy.originalText else {
+            throw StoreError.invalid("originalText")
+        }
+        let goalIDs = Self.unique(edit.goalIDs)
+        guard !goalIDs.isEmpty else { throw StoreError.invalid("goals") }
+        let family = try requireFamily()
+        try checkAttachable(goalIDs, keeping: strategy.goalIDs)
+        try store.perform { attribution in
+            strategy.caregiverText = edit.caregiverText.trimmingCharacters(in: .whitespacesAndNewlines)
+            strategy.goalIDs = goalIDs
+            let revision = try RevisionLog.append(StrategyRevision.self, to: strategy, kind: .edited,
+                                                  snapshot: Self.snapshot(of: strategy), attribution: attribution, in: store)
+            revision.familyID = family.id
+            revision.family = family
+            store.audit(.strategySaved, subjectID: strategy.id, family: family, attribution: attribution)
+        }
+    }
+
+    // MARK: Restrictions
+
+    /// Creates a Restriction from a Care Team Member (`prescribed`). Increments `restrictionSetVersion` by 1.
+    @discardableResult
+    func createRestriction(_ draft: RestrictionDraft) throws -> Restriction {
+        let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { throw StoreError.invalid("text") }
+        guard draft.source.kind == .careTeamMember else { throw StoreError.invalid("source") }
+        let goalIDs = Self.unique(draft.goalIDs)
+        let family = try requireFamily()
+        try checkSource(draft.source)
+        try checkAttachable(goalIDs, keeping: [])
+        return try store.perform { attribution in
+            let restriction = Restriction(familyID: family.id, createdAt: attribution.recordedAt)
+            store.context.insert(restriction)
+            restriction.family = family
+            restriction.originalText = text
+            restriction.sourceKindRaw = draft.source.kind.rawValue
+            restriction.sourceID = draft.source.id
+            restriction.originRaw = GoalOrigin.prescribed.rawValue
+            restriction.goalIDs = goalIDs
+            restriction.avoidTerms = Self.cleanTerms(draft.avoidTerms)
+            try appendRevision(restriction, kind: .created, family: family, attribution: attribution)
+            family.restrictionSetVersion += 1
+            store.audit(.restrictionSaved, subjectID: restriction.id, family: family, attribution: attribution)
+            return restriction
+        }
+    }
+
+    /// Edits a live Restriction's Caregiver wording, avoid terms or Goals. Increments `restrictionSetVersion` by 1.
+    func editRestriction(_ restriction: Restriction, _ edit: RestrictionEdit) throws {
+        guard !restriction.isRetired else { throw StoreError.invalid("retired") }
+        guard edit.originalText.trimmingCharacters(in: .whitespacesAndNewlines) == restriction.originalText else {
+            throw StoreError.invalid("originalText")
+        }
+        let goalIDs = Self.unique(edit.goalIDs)
+        let family = try requireFamily()
+        try checkAttachable(goalIDs, keeping: restriction.goalIDs)
+        try store.perform { attribution in
+            restriction.caregiverText = edit.caregiverText.trimmingCharacters(in: .whitespacesAndNewlines)
+            restriction.goalIDs = goalIDs
+            restriction.avoidTerms = Self.cleanTerms(edit.avoidTerms)
+            try appendRevision(restriction, kind: .edited, family: family, attribution: attribution)
+            family.restrictionSetVersion += 1
+            store.audit(.restrictionSaved, subjectID: restriction.id, family: family, attribution: attribution)
+        }
+    }
+
+    /// Retires a Restriction: it stays for history and leaves the set. Increments `restrictionSetVersion` by 1.
+    func retireRestriction(_ restriction: Restriction) throws {
+        guard !restriction.isRetired else { throw StoreError.invalid("retired") }
+        let family = try requireFamily()
+        try store.perform { attribution in
+            restriction.retiredAt = attribution.recordedAt
+            try appendRevision(restriction, kind: .edited, family: family, attribution: attribution)
+            family.restrictionSetVersion += 1
+            store.audit(.restrictionRetired, subjectID: restriction.id, family: family, attribution: attribution)
+        }
+    }
+
+    // MARK: Internals
+
+    private static func unique(_ ids: [UUID]) -> [UUID] {
+        var seen: Set<UUID> = []
+        return ids.filter { seen.insert($0).inserted }
+    }
+
+    private static func cleanTerms(_ terms: [String]) -> [String] {
+        var seen: Set<String> = []
+        return terms.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
+
+    /// The Source must be an existing Care Team Member or Caregiver.
+    private func checkSource(_ source: GoalSource) throws {
+        switch source {
+        case .careTeamMember(let id):
+            guard try store.context.fetch(FetchDescriptor<CareTeamMember>()).contains(where: { $0.id == id }) else { throw StoreError.invalid("source") }
+        case .caregiver(let id):
+            guard try store.context.fetch(FetchDescriptor<Caregiver>()).contains(where: { $0.id == id }) else { throw StoreError.invalid("source") }
+        }
+    }
+
+    /// Every Goal newly attached must exist and be open. Goals already attached may have closed since.
+    private func checkAttachable(_ ids: [UUID], keeping existing: [UUID]) throws {
+        let goals = try store.context.fetch(FetchDescriptor<Goal>())
+        for id in ids where !existing.contains(id) {
+            guard let goal = goals.first(where: { $0.id == id }), !goal.isClosed else { throw StoreError.invalid("goals") }
+        }
+    }
+
+    private func appendRevision(_ restriction: Restriction, kind: RevisionKind, family: Family, attribution: Attribution) throws {
+        let revision = try RevisionLog.append(RestrictionRevision.self, to: restriction, kind: kind,
+                                              snapshot: Self.snapshot(of: restriction), attribution: attribution, in: store)
+        revision.familyID = family.id
+        revision.family = family
+    }
+}
