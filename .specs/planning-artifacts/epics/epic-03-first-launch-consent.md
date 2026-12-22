@@ -1,7 +1,7 @@
 ---
 epic: 3
 title: First launch, consent and the Family on this phone
-status: planned
+status: approved
 phase: P1
 build-order: 3
 ---
@@ -10,7 +10,7 @@ build-order: 3
 
 On first launch a Caregiver reads three plain consent cards, agrees, and creates the Family with their own display name. Nothing is kept before they agree. Every later record is attributed to them. There is no account, sign-in or invite.
 
-Rewritten by the sprint change of 2026-12-22 ([proposal](../sprint-change-proposal-2026-12-22.md)). It replaces the web Epic 3 ([epic-03-sign-in-family-consent.md](epic-03-sign-in-family-consent.md), superseded; its stories #44–#53 are closed). Epic issue #4. Stories are below for review; their sub-issues are created when the epic is approved.
+Rewritten by the sprint change of 2026-12-22 ([proposal](../sprint-change-proposal-2026-12-22.md)). It replaces the web Epic 3 ([epic-03-sign-in-family-consent.md](epic-03-sign-in-family-consent.md), superseded; its stories #44–#53 are closed). Approved on 2026-12-22. Epic issue #4, stories #219 to #221.
 
 **Done when:**
 - A fresh install opens to the consent cards. After "I agree" and a display name, the app opens to Today, and the Family and Caregiver exist in the store with the consent version and time.
