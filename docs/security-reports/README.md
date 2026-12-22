@@ -8,6 +8,7 @@ Every pull request that is not a story carries a report in the same pull request
 
 | PR | Title | Report |
 |---|---|---|
+| docs | Epic 27 stories (domain model on the device) | [change-epic-27-domain-model.md](change-epic-27-domain-model.md) |
 | docs | Epic 26 approved, story issues created | [change-epic-26-approved.md](change-epic-26-approved.md) |
 | docs | Epic 26 stories (iPhone foundation) | [change-epic-26-iphone-foundation.md](change-epic-26-iphone-foundation.md) |
 | docs | SPEC, PRD, architecture spine and UX for the native iPhone app | [change-spec-prd-iphone-native.md](change-spec-prd-iphone-native.md) |
