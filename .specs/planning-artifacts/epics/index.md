@@ -20,7 +20,7 @@ LittleSteps v1 is split into small, feature-sized epics. Each epic is built, tes
   - Each story gets a sub-issue, labelled `story` and `P1` or `P2`, when its epic is approved. Epic 1 is #26–#34, Epic 2 is #35–#42 plus #104–#106 (Stories 2.9 to 2.11), Epic 25 is #178 with stories #179–#183, and Epics 26–28 are #194–#196. Epic 3's old stories (#44–#53) and Epic 25 are closed as superseded.
   - A story's issue is closed, with a summary comment, when the story is confirmed.
   - The epic's PR closes the epic issue.
-- **Platform change (2026-12-22):** LittleSteps is now a native iPhone app, built like Finmo, with all data on the phone and one Caregiver per Family in v1 ([sprint-change-proposal-2026-12-22.md](../sprint-change-proposal-2026-12-22.md)). Epics 1, 2 and 25 are superseded: their web and Java code is kept under the tag `archive/web-stack`. Epic 10 is retired. Epics 3, 13, 16, 17, 18, 19 and 24 are rewritten for the device when their epic files are written. The SPEC, PRD, architecture spine and UX are being updated to match; until then, the proposal wins where they disagree.
+- **Platform change (2026-12-22):** LittleSteps is now a native iPhone app, built like Finmo, with all data on the phone and one Caregiver per Family in v1 ([sprint-change-proposal-2026-12-22.md](../sprint-change-proposal-2026-12-22.md)). Epics 1, 2 and 25 are superseded: their web and Java code is kept under the tag `archive/web-stack`. Epic 10 is retired. Epics 3, 13, 16, 17, 18, 19 and 24 are rewritten for the device when their epic files are written. The SPEC, PRD, the new [iPhone architecture spine](../architecture/architecture-little-steps-2026-12-22/ARCHITECTURE-SPINE.md) and the UX were updated to match on 2026-12-22 (#201).
 - **Order:** epics 3–9, 11–17, 26 and 27 are P1. Epics 18–24 and 28 are P2, and start only after P1 works end to end. Epics are built in the **Build order** column:
   - Epic 26 (the iPhone foundation) comes first, then Epic 27 (the model on the device, with demo data), so the core loop (Epics 7–12) is built and tried on demo data before the setup screens exist (as decided on 2026-11-09, [sprint-change-proposal-2026-11-09.md](../sprint-change-proposal-2026-11-09.md)).
   - Epics 4–6 are split. Their models are built in Epic 27. Their forms, editing and history are built after Epic 13.
@@ -54,7 +54,7 @@ LittleSteps v1 is split into small, feature-sized epics. Each epic is built, tes
 | 23 | Progress trends and AI descriptions (P2) | planned | 24 | [#24](https://github.com/yebbah/little-steps/issues/24) |
 | 24 | Assistive-technology passes: VoiceOver on iPhone (P2) | planned | 25 | [#107](https://github.com/yebbah/little-steps/issues/107) |
 | 25 | [Demo Family and domain foundations](epic-25-demo-family-foundations.md) | superseded | — | [#178](https://github.com/yebbah/little-steps/issues/178) |
-| 26 | iPhone foundation | planned | 1 | [#194](https://github.com/yebbah/little-steps/issues/194) |
+| 26 | [iPhone foundation](epic-26-iphone-foundation.md) | planned (stories in review) | 1 | [#194](https://github.com/yebbah/little-steps/issues/194) |
 | 27 | Domain model on the device | planned | 2 | [#195](https://github.com/yebbah/little-steps/issues/195) |
 | 28 | Sharing a Family (P2, parked) | parked | — | [#196](https://github.com/yebbah/little-steps/issues/196) |
 
