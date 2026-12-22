@@ -12,6 +12,8 @@ struct LittleStepsApp: App {
     let childStore: ChildStore
     let careTeamStore: CareTeamStore
     let goalStore: GoalStore
+    /// The curated Activities, Cues and Coach Tips, checked against the live Restriction set on every read.
+    let contentLibrary: ContentLibrary
     @AppStorage(Prefs.appearance) private var appearance = Theme.Appearance.system.rawValue
 
     init() {
@@ -20,7 +22,9 @@ struct LittleStepsApp: App {
         familyStore = FamilyStore(storeContext)
         childStore = ChildStore(storeContext)
         careTeamStore = CareTeamStore(storeContext)
-        goalStore = GoalStore(storeContext)
+        let goalStore = GoalStore(storeContext)
+        self.goalStore = goalStore
+        contentLibrary = ContentLibrary(restrictions: { try goalStore.restrictionSet() })
         Log.app.info("LittleSteps started")
     }
 
@@ -44,6 +48,7 @@ struct LittleStepsApp: App {
                 .environment(childStore)
                 .environment(careTeamStore)
                 .environment(goalStore)
+                .environment(contentLibrary)
                 .preferredColorScheme(Theme.Appearance(stored: appearance).colorScheme)
         }
         .modelContainer(container)

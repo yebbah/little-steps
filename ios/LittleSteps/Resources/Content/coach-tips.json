@@ -1,0 +1,210 @@
+{
+  "coachTips": [
+    {
+      "slug": "tip-pause-and-wait",
+      "contentVersion": 1,
+      "text": "Pause and count to five in your head before you help. Give your child time to start.",
+      "goalDomains": [
+        "Communication",
+        "Joint attention"
+      ],
+      "when": [
+        "afterMark",
+        "ifItGetsHard"
+      ]
+    },
+    {
+      "slug": "tip-follow-their-lead",
+      "contentVersion": 1,
+      "text": "Let your child pick the toy, then join in with what they are already doing.",
+      "goalDomains": [
+        "Play",
+        "Joint attention"
+      ],
+      "when": [
+        "ifItGetsHard"
+      ]
+    },
+    {
+      "slug": "tip-keep-it-short",
+      "contentVersion": 1,
+      "text": "Keep it short. Two calm minutes is enough for today.",
+      "goalDomains": [
+        "Joint attention",
+        "Communication",
+        "Motor and imitation",
+        "Play",
+        "Regulation",
+        "Sensory"
+      ],
+      "when": [
+        "ifItGetsHard"
+      ]
+    },
+    {
+      "slug": "tip-notice-the-try",
+      "contentVersion": 1,
+      "text": "Notice the try, not only the result. Say what you saw, such as: You reached for the cup.",
+      "goalDomains": [
+        "Joint attention",
+        "Communication",
+        "Motor and imitation",
+        "Play",
+        "Regulation",
+        "Sensory"
+      ],
+      "when": [
+        "afterMark"
+      ]
+    },
+    {
+      "slug": "tip-repeat-tomorrow",
+      "contentVersion": 1,
+      "text": "Doing the same thing again tomorrow is a good plan. Repeating helps it feel familiar.",
+      "goalDomains": [
+        "Joint attention",
+        "Communication",
+        "Motor and imitation",
+        "Play",
+        "Regulation",
+        "Sensory"
+      ],
+      "when": [
+        "afterMark"
+      ]
+    },
+    {
+      "slug": "tip-change-one-thing",
+      "contentVersion": 1,
+      "text": "Change one thing only: the toy, the place or the time. Keep the rest the same.",
+      "goalDomains": [
+        "Joint attention",
+        "Communication",
+        "Motor and imitation",
+        "Play",
+        "Regulation",
+        "Sensory"
+      ],
+      "when": [
+        "ifItGetsHard"
+      ]
+    },
+    {
+      "slug": "tip-try-another-day",
+      "contentVersion": 1,
+      "text": "If your child turns away, stop and try again later. Another day is fine.",
+      "goalDomains": [
+        "Joint attention",
+        "Communication",
+        "Motor and imitation",
+        "Play",
+        "Regulation",
+        "Sensory"
+      ],
+      "when": [
+        "ifItGetsHard"
+      ]
+    },
+    {
+      "slug": "tip-show-then-wait",
+      "contentVersion": 1,
+      "text": "Show it once, slowly, then wait. Let your child have a turn.",
+      "goalDomains": [
+        "Motor and imitation",
+        "Play"
+      ],
+      "when": [
+        "afterMark",
+        "ifItGetsHard"
+      ]
+    },
+    {
+      "slug": "tip-use-few-words",
+      "contentVersion": 1,
+      "text": "Use one or two words at your child's level, and say them with your face and hands.",
+      "goalDomains": [
+        "Communication"
+      ],
+      "when": [
+        "afterMark"
+      ]
+    },
+    {
+      "slug": "tip-calm-body-first",
+      "contentVersion": 1,
+      "text": "A calm body comes first. Slow down your voice and sit low, near your child.",
+      "goalDomains": [
+        "Regulation"
+      ],
+      "when": [
+        "ifItGetsHard"
+      ]
+    },
+    {
+      "slug": "tip-offer-a-choice",
+      "contentVersion": 1,
+      "text": "Offer two choices and wait. A look or a point is an answer too.",
+      "goalDomains": [
+        "Communication",
+        "Joint attention"
+      ],
+      "when": [
+        "afterMark",
+        "ifItGetsHard"
+      ]
+    },
+    {
+      "slug": "tip-quiet-space",
+      "contentVersion": 1,
+      "text": "Turn down background noise and put away extra toys, so there is less to take in.",
+      "goalDomains": [
+        "Sensory",
+        "Regulation"
+      ],
+      "when": [
+        "ifItGetsHard"
+      ]
+    },
+    {
+      "slug": "tip-notice-comforts",
+      "contentVersion": 1,
+      "text": "Notice which textures, sounds and lights your child seems to like, and write them down.",
+      "goalDomains": [
+        "Sensory"
+      ],
+      "when": [
+        "afterMark"
+      ]
+    },
+    {
+      "slug": "tip-share-with-team",
+      "contentVersion": 1,
+      "text": "Tell your care team what worked and what did not. Small notes help.",
+      "goalDomains": [
+        "Joint attention",
+        "Communication",
+        "Motor and imitation",
+        "Play",
+        "Regulation",
+        "Sensory"
+      ],
+      "when": [
+        "afterMark"
+      ]
+    },
+    {
+      "slug": "tip-even-turns",
+      "contentVersion": 1,
+      "text": "Keep turns quick and even: your turn, their turn, your turn.",
+      "goalDomains": [
+        "Play",
+        "Joint attention",
+        "Motor and imitation"
+      ],
+      "when": [
+        "afterMark",
+        "ifItGetsHard"
+      ]
+    }
+  ]
+}

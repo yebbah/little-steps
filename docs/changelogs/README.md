@@ -6,6 +6,7 @@ Newest first. Add a line here with every new changelog.
 
 | Story | Title | Changelog |
 |---|---|---|
+| 27.5 | Curated content in the app | [story-27-5-curated-content-in-the-app.md](story-27-5-curated-content-in-the-app.md) |
 | 27.4 | Strategies, Restrictions and the Guardrail | [story-27-4-strategies-restrictions-and-the-guardrail.md](story-27-4-strategies-restrictions-and-the-guardrail.md) |
 | 27.3 | Goal Periods and Goals | [story-27-3-goal-periods-and-goals.md](story-27-3-goal-periods-and-goals.md) |
 | 27.2 | Child Profile and Care Team | [story-27-2-child-profile-and-care-team.md](story-27-2-child-profile-and-care-team.md) |
