@@ -8,17 +8,21 @@ struct LSButtonStyle: ButtonStyle {
 
     let kind: Kind
     var fullWidth = false
+    /// Draws the disabled look while the button stays enabled, focusable and tappable (the typed Destructive confirm).
+    var looksDisabled = false
 
     func makeBody(configuration: Configuration) -> some View {
-        LSButtonBody(kind: kind, fullWidth: fullWidth, configuration: configuration)
+        LSButtonBody(kind: kind, fullWidth: fullWidth, looksDisabled: looksDisabled, configuration: configuration)
     }
 }
 
 private struct LSButtonBody: View {
     let kind: LSButtonStyle.Kind
     let fullWidth: Bool
+    let looksDisabled: Bool
     let configuration: ButtonStyleConfiguration
-    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isEnabled) private var enabled
+    private var isEnabled: Bool { enabled && !looksDisabled }
 
     private var isFilled: Bool { kind == .primary || kind == .danger }
     private var shape: AnyShape {
@@ -80,4 +84,7 @@ extension ButtonStyle where Self == LSButtonStyle {
     static func lsSecondary(fullWidth: Bool) -> LSButtonStyle { LSButtonStyle(kind: .secondary, fullWidth: fullWidth) }
     static func lsQuiet(fullWidth: Bool) -> LSButtonStyle { LSButtonStyle(kind: .quiet, fullWidth: fullWidth) }
     static func lsDanger(fullWidth: Bool) -> LSButtonStyle { LSButtonStyle(kind: .danger, fullWidth: fullWidth) }
+    static func lsDanger(fullWidth: Bool, looksDisabled: Bool) -> LSButtonStyle {
+        LSButtonStyle(kind: .danger, fullWidth: fullWidth, looksDisabled: looksDisabled)
+    }
 }

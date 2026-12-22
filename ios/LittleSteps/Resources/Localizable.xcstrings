@@ -134,6 +134,17 @@
         }
       }
     },
+    "confirm.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "confirm.deleteEverything" : {
       "extractionState" : "manual",
       "localizations" : {

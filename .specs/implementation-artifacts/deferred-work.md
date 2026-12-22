@@ -8,3 +8,4 @@
 - #224  2027-01-21  Check the stored appearance at the root and Bold Text on theme fonts  (origin #204, Story 26.2)
 - #226  2027-02-04  Copy checks for App/, Services/ and Info.plist strings  (origin #205, Story 26.3)
 - #228  2027-01-21  On-device VoiceOver, Reduce Motion, AX5 shape and RTL pass of the core controls  (origin #206, Story 26.4)
+- #230  2027-01-21  Wire the status line; check sheet focus, announcement order and the typed confirm on device  (origin #207, Story 26.5)
