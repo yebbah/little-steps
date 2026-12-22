@@ -2,7 +2,7 @@
 title: 'Story 26.1: The iPhone project, CI, and the web stack removed'
 type: 'feature'
 created: '2026-12-22'
-status: 'in-review'
+status: 'done'
 baseline_commit: '417dd3c'
 route: 'dispatch'
 review_loop_iteration: 0
