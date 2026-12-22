@@ -4,6 +4,8 @@
 #   - backlog: Epic not yet started
 #   - in-progress: Epic actively being worked on
 #   - done: All stories in epic completed
+#   - superseded: Replaced by the native iPhone app (sprint change proposal 2026-12-22); code under the tag archive/web-stack
+#   - retired: Dropped from the plan, nothing to build
 
 # Story Status:
 #   - backlog: Story only exists in epic file
@@ -11,6 +13,7 @@
 #   - in-progress: Developer actively working on implementation
 #   - review: Implementation complete, ready for review
 #   - done: Story completed
+#   - superseded: Replaced or no longer built (sprint change proposal 2026-12-22)
 
 # Retrospective Status:
 #   - optional: Can be completed but not required
@@ -29,13 +32,13 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-06-2026 12:00
-last_updated: 11-24-2026 19:00
+last_updated: 12-22-2026 12:00
 project: little-steps
 project_key: NOKEY
 tracking_system: file-system
 story_location: .specs/implementation-artifacts
 development_status:
-  epic-1: done
+  epic-1: superseded  # was done; replaced by Epic 26
   1-1-scaffold-the-repository: done
   1-2-security-scan-before-every-commit: done
   1-3-hardened-local-infrastructure-with-docker-compose: done
@@ -47,7 +50,7 @@ development_status:
   1-9-release-notes-for-each-epic: done
   epic-1-retrospective: done
 
-  epic-2: done
+  epic-2: superseded  # was done; replaced by Epic 26
   2-1-design-tokens-theme-and-type: done
   2-2-domain-tints-and-icons: done
   2-3-app-shell-navigation-and-focus-management: done
@@ -61,25 +64,23 @@ development_status:
   2-9-settings-shell-and-theme-choice: done
   epic-2-retrospective: done
 
-  epic-25: in-progress
+  epic-25: superseded  # complete on the tag archive/web-stack, not merged; replaced by Epic 27
   25-1-demo-identity-and-the-tenant-resolver: done
   25-2-device-data-layer: done
   25-3-child-care-team-and-goal-model-with-read-apis: done
   25-4-strategies-restrictions-and-guardrail: done
-  25-5-demo-seed-reset-and-indicator: backlog
+  25-5-demo-seed-reset-and-indicator: superseded  # built and committed on the tag archive/web-stack
   epic-25-retrospective: optional
 
-  epic-3: backlog
-  3-1-sign-in-and-sign-out: backlog
-  3-2-signing-in-again-in-place: backlog
-  3-3-maintainer-console-and-pilot-invites: backlog
-  3-4-accept-an-invite-link: backlog
-  3-5-consent-cards: backlog
-  3-6-create-the-family: backlog
-  3-7-audit-events-for-sign-ins-and-membership: backlog
-  3-8-invite-a-co-caregiver-and-join-the-family: backlog
-  3-9-leave-the-family-or-remove-a-caregiver: backlog
-  3-10-security-notices-for-membership-changes: backlog
+  # Build order (sprint change proposal 2026-12-22): 26, 27, 3, 7, 8, 9, 11, 12, 13, 4, 5, 6, 14, 15, 16, 17, then P2.
+  # Epic 10 is retired. Epic 28 (sharing, P2) is parked. Stories are added when each epic file is approved.
+  epic-26: backlog
+  epic-26-retrospective: optional
+
+  epic-27: backlog
+  epic-27-retrospective: optional
+
+  epic-3: backlog  # rewritten: first launch, consent, the Family on this phone; its old stories 3.1 to 3.10 are superseded
   epic-3-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-status-and-epic-issue"
