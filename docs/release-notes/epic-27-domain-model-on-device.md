@@ -9,10 +9,10 @@ repository). The repository is public: no personal data, no absolute local paths
 |---|---|
 | Epic | 27, Domain model on the device |
 | Generated | 2026-12-23 |
-| Commit | squash commit of the Story 27.6 pull request on `main` |
+| Commit | f1b0b99 |
 | Compared with | tag `epic-26` |
 
-Status: draft
+Status: done
 
 ## Summary
 
@@ -27,13 +27,13 @@ There are still no setup or editing screens: first launch and consent (Epic 3) a
 - **Story 27.3, Goal Periods and Goals** (#213, PR #242). Goal Periods per Care Team Member, structured and narrative Goals, parent-proposed Goals, and lineage when a new period starts.
 - **Story 27.4, Strategies, Restrictions and the Guardrail** (#214, PR #243). Strategies and Restrictions, the live Restriction set, and the Guardrail that drops matching curated and AI items and flags matching prescribed ones.
 - **Story 27.5, Curated content in the app** (#215, PR #246). 18 starter Activities with Cues and 15 Coach Tips, read once by `ContentLibrary`, every read checked by the Guardrail.
-- **Story 27.6, Demo data and the "Demo data" label** (#216, this pull request). `-demo-data` fills an in-memory store with an invented demo Family through the real Stores, with a persistent "Demo data" label on every screen. `-screen data` opens a data screen that lists the records and the Guardrail result for every curated Activity, plus one sample prescribed item. All of it is Debug only, and a script test checks that the demo code sits inside `#if DEBUG`. The README documents both arguments.
+- **Story 27.6, Demo data and the "Demo data" label** (#216, PR #247). `-demo-data` fills an in-memory store with an invented demo Family through the real Stores, with a persistent "Demo data" label on every screen. `-screen data` opens a data screen that lists the records and the Guardrail result for every curated Activity, plus one sample prescribed item. All of it is Debug only, and a script test checks that the demo code sits inside `#if DEBUG`. The README documents both arguments.
 
 Changelogs and security reports: `docs/changelogs/story-27-N-*.md` and `docs/security-reports/story-27-N-*.md` for each story.
 
 ## Changes
 
-Commits since tag `epic-26`: the five story commits above, plus this pull request.
+Commits since tag `epic-26`: the six story commits above.
 
 For developers:
 
@@ -65,7 +65,7 @@ None. No version has shipped yet, so no data exists on a phone to migrate.
 
 ## Security
 
-- Secret scan: PASS (`deploy/security-scan.sh secrets`).
+- Secret scan result: PASS.
 - Third-party Swift packages: None.
 - Demo isolation: demo mode uses an in-memory container and a throwaway `UserDefaults` suite, so the on-disk store and the real Caregiver ID are never opened. A test proves it.
 - Debug only: the demo code, label, data screen and the `-demo-data` argument sit inside `#if DEBUG`, and `deploy/tests/ios-project.test.sh` checks the folder and every reference outside it. To check a Release binary, build it and run `nm <Release LittleSteps binary> | grep -c DemoData` (expected 0).
@@ -84,7 +84,13 @@ UI review: [ui-review-checklist.md](../ui-review-checklist.md). The data screen 
 | Suite | Tests | Failed | Skipped |
 |---|---|---|---|
 | Unit tests (xcodebuild, iPhone 18 Pro, iOS 27.2) | 328 | 0 | 0 |
+| Shell: check-actions | 17 | 0 | 0 |
+| Shell: check-records | 11 | 0 | 0 |
+| Shell: ci-workflow | 33 | 0 | 0 |
 | Shell: ios-project | 41 | 0 | 0 |
+| Shell: release-notes | 85 | 0 | 0 |
+| Shell: security-scan | 23 | 0 | 0 |
+| **Full suite** | **538** | **0** | **0** |
 
 New in Story 27.6: `DemoDataTests` (content, isolation, Guardrail outcomes, launch options), the extended `CatalogTests`, the `Features/DemoData/` planted cases in `ios-project.test.sh`, and three `LittleStepsTour` tests (the demo data screen, the label on the gallery, and no label without `-demo-data`). The three demo tour tests passed locally (the tour is not in CI, #232). The Release build was checked: `nm` finds no `DemoData` symbol and `strings` finds no `-demo-data`.
 
