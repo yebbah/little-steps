@@ -8,8 +8,9 @@
 #   - the AD-1 source folders exist;
 #   - no Swift package is declared (no third-party code without review);
 #   - every launch-argument read in the app sits inside #if DEBUG, so a Release build has none;
-#   - every Swift file under Features/Gallery/ has #if DEBUG as its first code line and #endif as its last, so a
-#     Release build has no component gallery (Story 26.6).
+#   - every Swift file under Features/Gallery/ and Features/DemoData/ has #if DEBUG as its first code line and #endif
+#     as its last, so a Release build has no component gallery (Story 26.6) and no demo data (Story 27.6);
+#   - outside Features/DemoData/, every reference to DemoData, DataScreen, DemoLabel or demoLabel sits inside #if DEBUG.
 # Each rule is also run on a planted violation in a temporary copy and must fail there.
 #
 #   deploy/tests/ios-project.test.sh
@@ -85,12 +86,12 @@ rule_debug_args() { # IOS
   [ -z "$out" ] || { echo "launch arguments read outside #if DEBUG:"; echo "$out"; return 1; }
 }
 
-# Every Swift file in Features/Gallery/ opens with #if DEBUG and closes with the #endif of that same #if (comments
+# Every Swift file in a Debug-only folder (Features/Gallery/, Features/DemoData/) opens with #if DEBUG and closes with the #endif of that same #if (comments
 # and blank lines aside; a trailing comment on a directive is fine). An #else or #elseif at the top level would
-# put code outside Debug, so it fails. The folder must exist: a missing gallery folder is a failure.
-rule_gallery() { # IOS
-  local dir="$1/LittleSteps/Features/Gallery" f out bad=0
-  [ -d "$dir" ] || { echo "missing source folder LittleSteps/Features/Gallery"; return 1; }
+# put code outside Debug, so it fails. The folder must exist: a missing folder is a failure.
+rule_debug_folder() { # IOS FOLDER
+  local dir="$1/LittleSteps/Features/$2" f out bad=0
+  [ -d "$dir" ] || { echo "missing source folder LittleSteps/Features/$2"; return 1; }
   while IFS= read -r -d '' f; do
     out="$(awk '
       { line = $0; sub(/^[[:space:]]+/, "", line); if (line ~ /^#/) sub(/[[:space:]]*\/\/.*$/, "", line); sub(/[[:space:]]+$/, "", line) }
@@ -109,9 +110,27 @@ rule_gallery() { # IOS
   done < <(find "$dir" -name '*.swift' -print0)
   return "$bad"
 }
+rule_gallery() { rule_debug_folder "$1" Gallery; }
+rule_demodata() { rule_debug_folder "$1" DemoData; }
+
+# References to the demo types outside Features/DemoData/ that are not inside an #if DEBUG block (same block logic as debug_args).
+rule_demo_refs() { # IOS
+  local out
+  out="$(find "$1/LittleSteps" -name '*.swift' -not -path '*/Features/DemoData/*' -print0 | xargs -0 awk '
+    FNR == 1 { depth = 0; debug = 0 }
+    /^[[:space:]]*#if[[:space:]]+DEBUG([[:space:]]|$)/ { depth++; debug = depth; next }
+    /^[[:space:]]*#if/ { depth++; next }
+    /^[[:space:]]*#else/ { if (debug == depth) debug = -depth; next }
+    /^[[:space:]]*#endif/ { if (debug == depth || debug == -depth) debug = 0; depth--; next }
+    {
+      line = $0; sub(/\/\/.*/, "", line)
+      if (debug <= 0 && line ~ /(DemoData|DataScreen|DemoLabel|demoLabel)/) print FILENAME ":" FNR ": " $0
+    }')"
+  [ -z "$out" ] || { echo "demo code referenced outside #if DEBUG:"; echo "$out"; return 1; }
+}
 
 # ---- the real project ----
-for r in team settings emit_loc folders packages debug_args gallery; do
+for r in team settings emit_loc folders packages debug_args gallery demodata demo_refs; do
   out="$("rule_$r" "$IOS" 2>&1)" && ok "ios/: rule $r holds" || ko "ios/: rule $r" "$out"
 done
 
@@ -167,6 +186,28 @@ plant; rm -rf "$TMP/ios/LittleSteps/Features/Gallery"
 expect_fail "a missing Gallery folder" gallery
 plant; printf '#if DEBUG\n#if os(iOS)\nlet a = 1\n#else\nlet b = 2\n#endif\nlet c = 3\n#endif // DEBUG\n' > "$TMP/ios/LittleSteps/Features/Gallery/Planted.swift"
 if out="$(rule_gallery "$TMP/ios" 2>&1)"; then ok "a nested #else and a trailing comment on the last #endif are allowed"; else ko "a nested #else and a trailing comment on the last #endif are allowed" "$out"; fi
+
+# Features/DemoData/ (Story 27.6): the same rule, with its own planted failures.
+plant; printf 'import SwiftUI\n#if DEBUG\nlet a = 1\n#endif\n' > "$TMP/ios/LittleSteps/Features/DemoData/Planted.swift"
+expect_fail "a demo data file with code before #if DEBUG" demodata
+plant; printf '#if DEBUG\nlet a = 1\n#endif\nlet b = 2\n' > "$TMP/ios/LittleSteps/Features/DemoData/Planted.swift"
+expect_fail "a demo data file with code after the #endif" demodata
+plant; printf 'let a = 1\n' > "$TMP/ios/LittleSteps/Features/DemoData/Planted.swift"
+expect_fail "a demo data file with no #if DEBUG at all" demodata
+plant; printf '#if DEBUG\nlet a = 1\n#else\nlet b = 2\n#endif\n' > "$TMP/ios/LittleSteps/Features/DemoData/Planted.swift"
+expect_fail "a demo data file with #else at the top level" demodata
+plant; rm -rf "$TMP/ios/LittleSteps/Features/DemoData"
+expect_fail "a missing DemoData folder" demodata
+plant; printf '#if DEBUG\nlet a = 1\n#endif\n' > "$TMP/ios/LittleSteps/Features/DemoData/Planted.swift"
+if out="$(rule_demodata "$TMP/ios" 2>&1)"; then ok "a demo data file wholly inside #if DEBUG is allowed"; else ko "a demo data file wholly inside #if DEBUG is allowed" "$out"; fi
+plant; printf 'let flag = "-demo-data"\n' > "$TMP/ios/LittleSteps/App/Planted.swift"
+expect_fail "the -demo-data argument outside #if DEBUG" debug_args
+plant; printf 'func f() { _ = DemoData.prescribedSample }\n' > "$TMP/ios/LittleSteps/App/Planted.swift"
+expect_fail "a DemoData reference outside #if DEBUG" demo_refs
+plant; printf '#if DEBUG\nfunc f() {}\n#else\nlet x = DemoLabel()\n#endif\n' > "$TMP/ios/LittleSteps/App/Planted.swift"
+expect_fail "a DemoLabel reference in the #else of #if DEBUG" demo_refs
+plant; printf '#if DEBUG\nlet x = DemoData.makeDefaults()\n#endif\n' > "$TMP/ios/LittleSteps/App/Planted.swift"
+if out="$(rule_demo_refs "$TMP/ios" 2>&1)"; then ok "a DemoData reference inside #if DEBUG is allowed"; else ko "a DemoData reference inside #if DEBUG is allowed" "$out"; fi
 
 echo
 echo "$pass passed, $fail failed"

@@ -1,7 +1,7 @@
 import XCTest
 
 /// A scripted walk through the app (spine AD-18). It grows with each epic; Story 26.6 adds the tabs,
-/// Settings and the gallery, at the default size and at AX5. Run with the LittleStepsTour scheme; it is not
+/// Settings and the gallery, at the default size and at AX5. Story 27.6 adds the demo data screen. Run with the LittleStepsTour scheme; it is not
 /// part of the unit tests. VoiceOver itself is not running here: traits, values and labels are read through
 /// XCUITest, and the manual VoiceOver passes belong to Epic 24.
 final class TourTests: XCTestCase {
@@ -150,6 +150,66 @@ final class TourTests: XCTestCase {
     @MainActor
     private func tapEmptyContent(_ app: XCUIApplication) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).tap()
+    }
+
+    // MARK: Demo data (Story 27.6)
+
+    /// `-demo-data -screen data`: the label, a curated Activity the Guardrail dropped, and the flagged prescribed item.
+    @MainActor
+    func testDemoDataScreenShowsTheLabelADroppedItemAndAFlaggedItem() {
+        let app = launch(["-demo-data", "-screen", "data"])
+        XCTAssertTrue(app.staticTexts["title.data"].waitForExistence(timeout: 10), "the data screen did not open")
+        XCTAssertTrue(app.staticTexts["Demo data"].exists, "no Demo data label")
+        XCTAssertTrue(element(app, "demo.label").exists)
+
+        // The records came through the Stores.
+        let sunny = element(app, "data.child.nickname")
+        XCTAssertTrue(sunny.exists)
+        XCTAssertTrue(sunny.label.contains("Sunny"), "the Child Profile is missing")
+
+        // Under the Joint attention Goal, "Bubble watching" is dropped; under the Family it is kept.
+        // The block's identifier carries a short Goal ID prefix, so match on its start and end.
+        let dropped = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier BEGINSWITH 'data.guardrail.goal-joint-attention-' AND identifier ENDSWITH '.bubble-watching'")).firstMatch
+        scrollTo(dropped, in: app)
+        XCTAssertTrue(dropped.label.contains("Bubble watching") && dropped.label.contains("Dropped"), "got \(dropped.label)")
+        let kept = element(app, "data.guardrail.family.bubble-watching")
+        XCTAssertTrue(kept.exists)
+        XCTAssertTrue(kept.label.contains("Kept"), "got \(kept.label)")
+
+        // The sample prescribed item is kept and flagged under that Goal, and not flagged under the Family.
+        let flagged = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier BEGINSWITH 'data.guardrail.goal-joint-attention-' AND identifier ENDSWITH '.prescribed'")).firstMatch
+        scrollTo(flagged, in: app)
+        XCTAssertTrue(flagged.label.contains("Blow bubbles together"), "got \(flagged.label)")
+        XCTAssertTrue(flagged.label.contains("Kept"))
+        XCTAssertTrue(flagged.label.contains("Conflicts with a recorded Restriction"), "got \(flagged.label)")
+        XCTAssertFalse(element(app, "data.guardrail.family.prescribed").label.contains("Conflicts"))
+
+        // Close returns to the tabs, and the label stays.
+        let close = element(app, "data.close")
+        var up = 0
+        while !close.isHittable, up < 60 { app.scrollViews.firstMatch.swipeDown(); up += 1 }
+        close.tap()
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10), "Close did not return to the tabs")
+        for tab in ["Today", "Goals", "Activities", "Share", "Family"] {
+            app.tabBars.buttons[tab].tap()
+            XCTAssertTrue(app.staticTexts["Demo data"].waitForExistence(timeout: 5), "no Demo data label on \(tab)")
+        }
+    }
+
+    @MainActor
+    func testTheDemoLabelShowsOnTheGallery() {
+        let gallery = launch(["-demo-data", "-screen", "gallery"])
+        XCTAssertTrue(gallery.staticTexts["gallery.title"].waitForExistence(timeout: 10), "the gallery did not open")
+        XCTAssertTrue(gallery.staticTexts["Demo data"].exists, "no Demo data label on the gallery")
+    }
+
+    @MainActor
+    func testTheTabsHaveNoDemoLabelWithoutDemoData() {
+        let app = launch()
+        XCTAssertTrue(app.staticTexts["title.today"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Demo data"].exists, "the label shows without -demo-data")
     }
 
     // MARK: Gallery at the default size

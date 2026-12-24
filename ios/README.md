@@ -54,8 +54,24 @@ With a free Apple account the app stops opening after 7 days. Run step 2 again t
 |---|---|
 | `-inMemoryStore` | Keeps the data store in memory, so a run leaves nothing behind |
 | `-screen gallery` | Opens the component gallery instead of the tabs: every component in every state, with switches for appearance and text size. Its Close returns to the tabs |
+| `-demo-data` | Fills an in-memory store with an invented demo Family through the real Stores (a Child Profile, a two-member Care Team, three Goals, two Strategies and two Restrictions) and shows a "Demo data" label above every screen. The on-disk store is never opened, and the real `localCaregiverID` is neither read nor written (the Caregiver ID goes to a throwaway defaults suite). Nothing is kept after the run |
+| `-screen data` | Opens the data screen instead of the tabs: the stored records, then the Guardrail result for every curated Activity (kept or dropped) in the Family scope and under each Goal, plus one sample prescribed item that is kept and flagged under the Joint attention Goal. Its Close returns to the tabs. Use it with `-demo-data`; without it the store is empty and the screen says so |
 
-Launch arguments are read only inside `#if DEBUG`, and the gallery (`Features/Gallery/`) is compiled only into Debug builds; a Release build contains neither (`deploy/tests/ios-project.test.sh` checks both). A later story adds `-demo-data`. `-UIPreferredContentSizeCategoryName <category>` is a UIKit argument that works in every build; the tour uses it to run at AX5.
+To try the demo Family in a Debug run on a simulator (the app is built by `xcodebuild`, then launched with the arguments):
+
+```sh
+xcodebuild build -project LittleSteps.xcodeproj -scheme LittleSteps -configuration Debug \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath ../build/DerivedData CODE_SIGNING_ALLOWED=NO
+xcrun simctl boot "iPhone 18 Pro"                  # if it is not running
+xcrun simctl install booted ../build/DerivedData/Build/Products/Debug-iphonesimulator/LittleSteps.app
+xcrun simctl launch booted app.littlesteps.LittleSteps -demo-data -screen data
+```
+
+To leave demo mode, launch without `-demo-data`; nothing is kept from a demo run. `-screen data` without `-demo-data` shows an empty store ("Nothing is stored.").
+
+Or add `-demo-data` and `-screen data` under Product → Scheme → Edit Scheme → Run → Arguments in Xcode. `LittleStepsTour` launches this way to check the label, a dropped Activity and the flagged item.
+
+Launch arguments are read only inside `#if DEBUG`. The gallery (`Features/Gallery/`) and the demo data code (`Features/DemoData/`: `DemoData`, the label and the data screen) are compiled only into Debug builds; a Release build contains none of them (`deploy/tests/ios-project.test.sh` checks the arguments and both folders, and the Release binary has no `DemoData` symbol). `-UIPreferredContentSizeCategoryName <category>` is a UIKit argument that works in every build; the tour uses it to run at AX5.
 
 ## Layout
 
