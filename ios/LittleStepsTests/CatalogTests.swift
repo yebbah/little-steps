@@ -140,6 +140,17 @@ struct CatalogTests {
         "consent.notGiven": "LittleSteps needs your agreement to keep your family's information on this iPhone. You can read the cards again whenever you're ready.",
         "error.cameraDenied": "Camera access is off. You can pick a photo or file instead, or turn the camera on in Settings.",
         "consent.agree": "I agree",
+        "consent.back": "Back",
+        "consent.card1.title": "What's kept on this phone",
+        "consent.card1.body": "LittleSteps keeps your family's goals, plans and notes on this iPhone. Nothing is sent to a server, and there is no account to make. Only what you add is kept.",
+        "consent.card2.title": "How on-device AI uses it",
+        "consent.card2.body": "On iPhones that support it, some suggestions are made by AI that runs on this iPhone itself. Your information isn't sent anywhere for this. Every suggestion is labelled, and nothing is kept until you choose it.",
+        "consent.card3.title": "How sharing a Summary works",
+        "consent.card3.body": "You can make a Summary to share with your care team. You see it before it goes, and it's only shared when you choose to send it.",
+        "consent.next": "Next",
+        "consent.progress": "%1$lld of %2$lld",
+        "consent.readCards": "Read the cards",
+        "consent.saveFailed": "Couldn't save your agreement just now. Nothing was kept. Try again.",
         "reminder.offer": "Get a gentle reminder on plan days?",
         "reminder.body": "A few minutes of play today? %@ is ready.",
         "cover.title": "Cover before keeping",
@@ -274,7 +285,7 @@ struct CatalogTests {
         let entries = try catalog().entries
         #expect(Self.carried.count == 78)
         let expected = Set(Self.carried.keys).union(Self.added.keys).union(["banner.backupStale"])
-        #expect(expected.count == 154)
+        #expect(expected.count == 165)
         #expect(Set(entries.keys).subtracting(expected).sorted() == [], "keys in the catalog that are neither carried nor added")
         #expect(expected.subtracting(entries.keys).sorted() == [], "carried or added keys missing from the catalog")
         for (key, texts) in Self.carried {
