@@ -229,6 +229,23 @@ struct CatalogTests {
         "data.unavailable": "Check unavailable",
         "data.title": "Stored records",
         "demo.label": "Demo data",
+        // Story 3.2: the Family step and Settings.
+        "familyStep.title": "Your name",
+        "familyStep.continue": "Continue",
+        "familyStep.createFailed": "Couldn't create your family just now. Nothing was kept. Try again.",
+        "name.label": "Your name, as your family will see it",
+        "name.hint": "A first name, or Mum or Dad, is fine.",
+        "name.error.empty": "Add a name to continue.",
+        "name.error.tooLong": "Use 40 characters or fewer.",
+        "settings.displayName": "Display name",
+        "settings.saveName": "Save name",
+        "settings.nameSaved": "Name saved.",
+        "settings.weekStart": "Week starts on",
+        "settings.weekStartChanged": "Your week will start on %@ from next week.",
+        "settings.saveFailed": "Couldn't save that just now. Nothing was changed. Try again.",
+        "weekday.monday": "Monday", "weekday.tuesday": "Tuesday", "weekday.wednesday": "Wednesday",
+        "weekday.thursday": "Thursday", "weekday.friday": "Friday", "weekday.saturday": "Saturday",
+        "weekday.sunday": "Sunday",
     ]
 
     private func catalog() throws -> CatalogFile {
@@ -285,7 +302,7 @@ struct CatalogTests {
         let entries = try catalog().entries
         #expect(Self.carried.count == 78)
         let expected = Set(Self.carried.keys).union(Self.added.keys).union(["banner.backupStale"])
-        #expect(expected.count == 165)
+        #expect(expected.count == 185)
         #expect(Set(entries.keys).subtracting(expected).sorted() == [], "keys in the catalog that are neither carried nor added")
         #expect(expected.subtracting(entries.keys).sorted() == [], "carried or added keys missing from the catalog")
         for (key, texts) in Self.carried {

@@ -114,6 +114,9 @@ final class GoalStore {
 
     func goal(id: UUID) -> Goal? { try? fetchGoal(id) }
 
+    /// How many Goals the Family has, of any status.
+    var goalCount: Int { (try? store.context.fetchCount(FetchDescriptor<Goal>())) ?? 0 }
+
     /// The Goal followed back through `revisedFrom`: newest first, the first Goal last.
     func lineage(of goal: Goal) -> [Goal] {
         var chain = [goal]

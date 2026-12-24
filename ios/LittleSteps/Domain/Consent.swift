@@ -25,15 +25,50 @@ nonisolated enum ConsentRead: Equatable, Sendable {
 /// Which screen the launch gate shows (the pure decision `RootView` asks; Story 3.3 folds it into `LaunchRoute`).
 nonisolated enum ConsentGate: Equatable, Sendable {
     case consent
+    case familyStep
     case tabs
 
-    /// Cards for an old version, and when the Family cannot be read (fail closed). The tabs for a current version,
-    /// and for no Family until Story 3.2 adds the Family step.
-    static func decide(_ read: ConsentRead) -> ConsentGate {
+    /// - no Family: the cards, or the Family step once a consent is held;
+    /// - a current version: the tabs; an old one: the cards;
+    /// - a Family that cannot be read: the cards, whatever is held (fail closed).
+    static func decide(_ read: ConsentRead, held: HeldConsent?) -> ConsentGate {
         switch read {
-        case .noFamily: .tabs
+        case .noFamily: held == nil ? .consent : .familyStep
         case .version(let version): Consent.isCurrent(version) ? .tabs : .consent
         case .unreadable: .consent
         }
+    }
+}
+
+/// The rules for a Caregiver's display name, shared by the Family step and Settings.
+nonisolated enum DisplayName {
+    static let maxLength = 40
+
+    enum Result: Equatable, Sendable {
+        case valid(String)
+        case empty
+        case tooLong
+
+        /// The catalog key of the field error, nil when valid.
+        var errorKey: String? {
+            switch self {
+            case .valid: nil
+            case .empty: "name.error.empty"
+            case .tooLong: "name.error.tooLong"
+            }
+        }
+    }
+
+    /// Control and invisible format characters (such as a zero-width space) are dropped, runs of whitespace and
+    /// newlines become one space, and the ends are trimmed. A name with no visible character is empty; the
+    /// result is required and at most `maxLength` characters.
+    static func validate(_ raw: String) -> Result {
+        let visible = String(String.UnicodeScalarView(raw.unicodeScalars.filter {
+            $0.properties.generalCategory != .control && $0.properties.generalCategory != .format
+                || $0.properties.isWhitespace
+        }))
+        let name = visible.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).joined(separator: " ")
+        if name.isEmpty { return .empty }
+        return name.count > maxLength ? .tooLong : .valid(name)
     }
 }

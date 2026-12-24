@@ -15,6 +15,16 @@ struct FamilyStoreTests {
         return (FamilyStore(store, timeZone: { TimeZone(identifier: "GMT")! }), store, container)
     }
 
+    private final class CtxBox { var context: ModelContext? }
+
+    /// A store whose saves really save and are counted.
+    private func makeCounting(_ saves: @escaping () -> Void) -> (FamilyStore, StoreContext, ModelContainer) {
+        let box = CtxBox()
+        let made = make(saveAction: { saves(); try box.context?.save() })
+        box.context = made.1.context
+        return made
+    }
+
     @Test func firstFamily() throws {
         let (familyStore, store, container) = make()
         let family = try familyStore.createFamily(displayName: "  Caregiver A ", consentVersion: "1")
@@ -26,7 +36,7 @@ struct FamilyStoreTests {
         let caregivers = try fresh.fetch(FetchDescriptor<Caregiver>())
         #expect(caregivers.map(\.displayName) == ["Caregiver A"])
         let events = try fresh.fetch(FetchDescriptor<AuditEvent>())
-        #expect(events.map(\.kind) == [.familyCreated])
+        #expect(events.compactMap(\.kind).map(\.rawValue).sorted() == [AuditKind.consentGiven, .familyCreated].map(\.rawValue).sorted())
         let caregiver = try #require(caregivers.first)
         #expect(caregiver.familyID == family.id)
         for event in events {
@@ -102,7 +112,7 @@ struct FamilyStoreTests {
         let (familyStore, _, container) = make()
         let family = try familyStore.createFamily(displayName: "Caregiver A", consentVersion: "1")
         try familyStore.setWeekStart(.monday) // unchanged: a no-op
-        #expect(try ModelContext(container).fetch(FetchDescriptor<AuditEvent>()).count == 1)
+        #expect(try ModelContext(container).fetch(FetchDescriptor<AuditEvent>()).count == 2)
         try familyStore.setWeekStart(.sunday)
         #expect(family.weekStart == .sunday)
         #expect(family.previousWeekStart == .monday)
@@ -112,7 +122,7 @@ struct FamilyStoreTests {
         #expect(calendar.effectiveFrom?.isoString == "2027-01-11")
         let fresh = ModelContext(container)
         let events = try fresh.fetch(FetchDescriptor<AuditEvent>())
-        #expect(events.compactMap(\.kind).sorted { $0.rawValue < $1.rawValue } == [.familyCreated, .weekStartChanged])
+        #expect(events.compactMap(\.kind).sorted { $0.rawValue < $1.rawValue } == [.consentGiven, .familyCreated, .weekStartChanged])
         let caregiver = try #require(try fresh.fetch(FetchDescriptor<Caregiver>()).first)
         for event in events {
             #expect(event.familyID == family.id && event.subjectID == family.id)
@@ -164,5 +174,139 @@ struct FamilyStoreTests {
         let event = AuditEvent(familyID: family.id, kind: .familyCreated, subjectID: nil, caregiverID: UUID(), at: Self.now)
         event.kindRaw = "future"
         #expect(event.kind == nil && event.kindRaw == "future")
+    }
+
+    // MARK: Story 3.2
+
+    @Test func createWithHeldConsentWritesBothEventsInOneSave() throws {
+        var saves = 0
+        let (familyStore, store, container) = makeCounting { saves += 1 }
+        let agreed = Date(timeIntervalSince1970: 1_799_000_000)
+        let family = try familyStore.createFamily(displayName: "  Sam  ", consent: HeldConsent(version: "1", agreedAt: agreed))
+        #expect(saves == 1)
+        #expect(family.weekStart == .monday && family.consentVersion == "1" && family.consentedAt == agreed)
+        let fresh = ModelContext(container)
+        let caregivers = try fresh.fetch(FetchDescriptor<Caregiver>())
+        #expect(caregivers.map(\.displayName) == ["Sam"])
+        #expect(store.localCaregiverID == caregivers.first?.id)
+        let events = try fresh.fetch(FetchDescriptor<AuditEvent>())
+        let order = events.map { ($0.kind?.rawValue ?? "") }
+        #expect(Set(order) == ["consentGiven", "familyCreated"] && events.count == 2)
+        #expect(familyStore.consentGate() == .tabs)
+    }
+
+    @Test func createWithHeldConsentRollsBackOnAFailedSave() throws {
+        let (familyStore, store, container) = make(saveAction: { throw StoreError.invalid("save") })
+        #expect(throws: (any Error).self) {
+            try familyStore.createFamily(displayName: "Sam", consent: HeldConsent(version: "1", agreedAt: Self.now))
+        }
+        let fresh = ModelContext(container)
+        #expect(try fresh.fetch(FetchDescriptor<Family>()).isEmpty && fresh.fetch(FetchDescriptor<Caregiver>()).isEmpty)
+        #expect(try fresh.fetch(FetchDescriptor<AuditEvent>()).isEmpty)
+        #expect(store.localCaregiverID == nil)
+    }
+
+    @Test func createWithHeldConsentRefusesASecondFamilyAndBadInput() throws {
+        let (familyStore, _, container) = make()
+        let held = HeldConsent(version: "1", agreedAt: Self.now)
+        #expect(throws: StoreError.invalid("displayName")) { try familyStore.createFamily(displayName: " ", consent: held) }
+        #expect(throws: StoreError.invalid("consentVersion")) {
+            try familyStore.createFamily(displayName: "Sam", consent: HeldConsent(version: " ", agreedAt: Self.now))
+        }
+        try familyStore.createFamily(displayName: "Sam", consent: held)
+        #expect(throws: StoreError.familyExists) { try familyStore.createFamily(displayName: "Alex", consent: held) }
+        #expect(try ModelContext(container).fetch(FetchDescriptor<Family>()).count == 1)
+    }
+
+    @Test func renameUpdatesInPlaceAndAttributionsFollow() throws {
+        var saves = 0
+        let (familyStore, _, container) = makeCounting { saves += 1 }
+        let family = try familyStore.createFamily(displayName: "Sam", consentVersion: "1")
+        let caregiverID = try #require(familyStore.currentCaregiver?.id)
+        saves = 0
+        try familyStore.setDisplayName("  Alex ")
+        #expect(saves == 1)
+        let fresh = ModelContext(container)
+        let caregivers = try fresh.fetch(FetchDescriptor<Caregiver>())
+        #expect(caregivers.count == 1 && caregivers[0].displayName == "Alex" && caregivers[0].id == caregiverID)
+        let changed = try fresh.fetch(FetchDescriptor<AuditEvent>()).filter { $0.kind == .displayNameChanged }
+        #expect(changed.count == 1 && changed[0].caregiverID == caregiverID && changed[0].familyID == family.id)
+        // An older event resolves to the new name through the Caregiver ID.
+        let older = try #require(try fresh.fetch(FetchDescriptor<AuditEvent>()).first { $0.kind == .familyCreated })
+        #expect(caregivers.first { $0.id == older.caregiverID }?.displayName == "Alex")
+    }
+
+    @Test func renameToTheSameNameSavesNothing() throws {
+        var saves = 0
+        let (familyStore, _, container) = makeCounting { saves += 1 }
+        try familyStore.createFamily(displayName: "Sam", consentVersion: "1")
+        saves = 0
+        let before = try ModelContext(container).fetch(FetchDescriptor<AuditEvent>()).count
+        try familyStore.setDisplayName(" Sam ")
+        #expect(saves == 0)
+        #expect(try ModelContext(container).fetch(FetchDescriptor<AuditEvent>()).count == before)
+    }
+
+    @Test func renameRefusesBadNamesAndNoFamily() throws {
+        let (familyStore, _, container) = make()
+        #expect(throws: StoreError.noFamily) { try familyStore.setDisplayName("Alex") }
+        try familyStore.createFamily(displayName: "Sam", consentVersion: "1")
+        #expect(throws: StoreError.invalid("displayName")) { try familyStore.setDisplayName("   ") }
+        #expect(throws: StoreError.invalid("displayName")) { try familyStore.setDisplayName(String(repeating: "a", count: 41)) }
+        let fresh = ModelContext(container)
+        #expect(try fresh.fetch(FetchDescriptor<Caregiver>()).map(\.displayName) == ["Sam"])
+        #expect(try fresh.fetch(FetchDescriptor<AuditEvent>()).allSatisfy { $0.kind != .displayNameChanged })
+    }
+
+    @Test func displayNameValidation() {
+        #expect(DisplayName.validate("  Sam  ") == .valid("Sam"))
+        #expect(DisplayName.validate("   ") == .empty && DisplayName.validate("") == .empty)
+        #expect(DisplayName.validate(String(repeating: "a", count: 40)) == .valid(String(repeating: "a", count: 40)))
+        #expect(DisplayName.validate(String(repeating: "a", count: 41)) == .tooLong)
+        #expect(DisplayName.validate(" " + String(repeating: "a", count: 40) + " ") != .tooLong, "trimmed first")
+        #expect(DisplayName.Result.empty.errorKey == "name.error.empty" && DisplayName.Result.tooLong.errorKey == "name.error.tooLong")
+        #expect(Copy.string("name.error.empty") == "Add a name to continue.")
+        #expect(Copy.string("name.error.tooLong") == "Use 40 characters or fewer.")
+    }
+
+    @Test func theStoreEnforcesTheNameAndConsentRules() throws {
+        let (familyStore, _, container) = make()
+        let long = String(repeating: "a", count: 41)
+        #expect(throws: StoreError.invalid("displayName")) { try familyStore.createFamily(displayName: long, consentVersion: "1") }
+        #expect(throws: StoreError.invalid("displayName")) {
+            try familyStore.createFamily(displayName: long, consent: HeldConsent(version: "1", agreedAt: Self.now))
+        }
+        #expect(throws: StoreError.invalid("consentVersion")) {
+            try familyStore.createFamily(displayName: "Sam", consent: HeldConsent(version: "0", agreedAt: Self.now))
+        }
+        #expect(try ModelContext(container).fetch(FetchDescriptor<Family>()).isEmpty)
+    }
+
+    @Test func namesAreNormalised() {
+        #expect(DisplayName.validate("Mary\n  Ann") == .valid("Mary Ann"))
+        #expect(DisplayName.validate("\n\t ") == .empty)
+        #expect(DisplayName.validate("\u{200B}\u{200B}") == .empty)
+        #expect(DisplayName.validate("Sa\u{200B}m") == .valid("Sam"))
+    }
+
+    @Test func aFailedRenameChangesNothing() throws {
+        var failing = false
+        let box = CtxBox()
+        let made = make(saveAction: { if failing { throw StoreError.invalid("save") }; try box.context?.save() })
+        box.context = made.1.context
+        let (familyStore, _, container) = made
+        try familyStore.createFamily(displayName: "Sam", consentVersion: "1")
+        failing = true
+        #expect(throws: (any Error).self) { try familyStore.setDisplayName("Alex") }
+        #expect(familyStore.currentCaregiver?.displayName == "Sam", "the in-memory name is rolled back")
+        #expect(try ModelContext(container).fetch(FetchDescriptor<AuditEvent>()).allSatisfy { $0.kind != .displayNameChanged })
+        #expect(try ModelContext(container).fetch(FetchDescriptor<Caregiver>()).map(\.displayName) == ["Sam"])
+    }
+
+    @Test func setDisplayNameReportsWhetherItSaved() throws {
+        let (familyStore, _, _) = make()
+        try familyStore.createFamily(displayName: "Sam", consentVersion: "1")
+        #expect(try familyStore.setDisplayName("Sam") == false)
+        #expect(try familyStore.setDisplayName("Alex") == true)
     }
 }

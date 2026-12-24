@@ -5,6 +5,7 @@ nonisolated enum AuditKind: String, Codable, CaseIterable, Sendable {
     case familyCreated
     case consentGiven
     case weekStartChanged
+    case displayNameChanged
     case childProfileSaved
     case careTeamMemberAdded
     case careTeamMemberEdited

@@ -43,5 +43,6 @@ struct FamilyScreen: View {
 }
 
 #Preview {
-    FamilyScreen().environment(StatusCenter())
+    let container = LittleStepsApp.makeContainer(inMemory: true)
+    FamilyScreen().environment(StatusCenter()).environment(FamilyStore(StoreContext(container.mainContext)))
 }

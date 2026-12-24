@@ -6,6 +6,7 @@ Newest first. Add a line here with every new changelog.
 
 | Story | Title | Changelog |
 |---|---|---|
+| 3.2 | Create the Family and your display name | [story-3-2-create-the-family-and-your-display-name.md](story-3-2-create-the-family-and-your-display-name.md) |
 | 3.1 | Consent cards | [story-3-1-consent-cards.md](story-3-1-consent-cards.md) |
 | 27.6 | Demo data and the "Demo data" label | [story-27-6-demo-data-and-the-demo-data-label.md](story-27-6-demo-data-and-the-demo-data-label.md) |
 | 27.5 | Curated content in the app | [story-27-5-curated-content-in-the-app.md](story-27-5-curated-content-in-the-app.md) |
