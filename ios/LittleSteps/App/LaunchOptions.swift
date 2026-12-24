@@ -5,8 +5,10 @@ import Foundation
 struct LaunchOptions: Equatable {
     /// `-inMemoryStore`: keep the data store in memory, so a run leaves nothing on the simulator.
     var inMemoryStore = false
-    /// `-screen <name>`: open a development screen instead of the tabs. `gallery` is the component gallery.
+    /// `-screen <name>`: open a development screen instead of the tabs. `gallery` is the component gallery and `data` the demo data screen.
     var screen: String?
+    /// `-demo-data`: fill an in-memory store with the invented demo Family and show the "Demo data" label.
+    var demoData = false
 
     static let current: LaunchOptions = {
         #if DEBUG
@@ -19,6 +21,7 @@ struct LaunchOptions: Equatable {
     init(arguments: [String]) {
         #if DEBUG
         inMemoryStore = arguments.contains("-inMemoryStore")
+        demoData = arguments.contains("-demo-data")
         if let flag = arguments.firstIndex(of: "-screen"), flag + 1 < arguments.count, !arguments[flag + 1].hasPrefix("-") {
             screen = arguments[flag + 1]
         }

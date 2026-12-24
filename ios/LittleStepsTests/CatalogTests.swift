@@ -176,6 +176,48 @@ struct CatalogTests {
         // Story 27.4: Guardrail flags.
         "flag.restrictionConflict": "Conflicts with a recorded Restriction — check with your therapist",
         "flag.checkUnavailable": "Couldn't check this against your Restrictions — check with your therapist",
+        // Story 27.6: demo mode and the data screen.
+        "data.activity": "%1$@: %2$@",
+        "data.ageBand": "Age band: %@",
+        "data.avoid": "Avoid",
+        "data.avoidTerms": "Avoid terms: %@",
+        "data.criterion": "%1$lld of %2$lld at the %3$@ level",
+        "data.drop": "Dropped",
+        "data.empty": "Nothing is stored.",
+        "data.goalMeta": "%1$@ · %2$@ · %3$@",
+        "data.interests": "Interests: %@",
+        "data.keep": "Kept",
+        "data.levels": "Prompt Level wording: %@",
+        "data.materials": "Materials: %@",
+        "data.member": "%1$@, %2$@, %3$@",
+        "data.nickname": "Nickname: %@",
+        "data.noted": "Noted",
+        "data.notes": "Engagement notes: %@",
+        "data.prescribed": "Prescribed item %1$@: %2$@",
+        "data.review.confirmed": "Confirmed",
+        "data.review.discussed": "Discussed",
+        "data.review.proposed": "Proposed",
+        "data.role.earlyInterventionTeacher": "Early years teacher",
+        "data.role.ot": "Occupational therapist",
+        "data.role.other": "Other",
+        "data.role.slp": "Speech and language therapist",
+        "data.scope.family": "Family",
+        "data.scope.goal": "Goal: %@",
+        "data.section.careTeam": "Care Team",
+        "data.section.child": "Child Profile",
+        "data.section.goals": "Goals",
+        "data.section.guardrail": "Guardrail",
+        "data.section.restrictions": "Restrictions",
+        "data.section.strategies": "Strategies",
+        "data.sensitivity": "%1$@ (%2$@)",
+        "data.setting.clinic": "Clinic",
+        "data.setting.homeVisit": "Home visit",
+        "data.setting.online": "Online",
+        "data.setting.school": "School",
+        "data.terms": "Status terms: %@",
+        "data.unavailable": "Check unavailable",
+        "data.title": "Stored records",
+        "demo.label": "Demo data",
     ]
 
     private func catalog() throws -> CatalogFile {
@@ -232,7 +274,7 @@ struct CatalogTests {
         let entries = try catalog().entries
         #expect(Self.carried.count == 78)
         let expected = Set(Self.carried.keys).union(Self.added.keys).union(["banner.backupStale"])
-        #expect(expected.count == 113)
+        #expect(expected.count == 154)
         #expect(Set(entries.keys).subtracting(expected).sorted() == [], "keys in the catalog that are neither carried nor added")
         #expect(expected.subtracting(entries.keys).sorted() == [], "carried or added keys missing from the catalog")
         for (key, texts) in Self.carried {

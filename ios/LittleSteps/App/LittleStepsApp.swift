@@ -17,14 +17,35 @@ struct LittleStepsApp: App {
     @AppStorage(Prefs.appearance) private var appearance = Theme.Appearance.system.rawValue
 
     init() {
-        container = LittleStepsApp.makeContainer(inMemory: LaunchOptions.current.inMemoryStore)
-        storeContext = StoreContext(container.mainContext)
+        let options = LaunchOptions.current
+        // Demo mode (Debug only): an in-memory container and a throwaway defaults suite, so the on-disk store
+        // and the real `localCaregiverID` are never touched.
+        #if DEBUG
+        let demo = options.demoData
+        let (inMemory, defaults) = DemoData.environment(for: options)
+        #else
+        let demo = false
+        let inMemory = options.inMemoryStore
+        let defaults = UserDefaults.standard
+        #endif
+        container = LittleStepsApp.makeContainer(inMemory: inMemory)
+        storeContext = StoreContext(container.mainContext, defaults: defaults)
         familyStore = FamilyStore(storeContext)
         childStore = ChildStore(storeContext)
         careTeamStore = CareTeamStore(storeContext)
         let goalStore = GoalStore(storeContext)
         self.goalStore = goalStore
         contentLibrary = ContentLibrary(restrictions: { try goalStore.restrictionSet() })
+        #if DEBUG
+        if demo {
+            do {
+                try DemoData.load(family: familyStore, child: childStore, careTeam: careTeamStore, goals: goalStore)
+            } catch {
+                // Never log the error text: it can name a field of the record being written.
+                Log.data.fault("The demo data could not be loaded")
+            }
+        }
+        #endif
         Log.app.info("LittleSteps started")
     }
 

@@ -6,6 +6,7 @@ Newest first. Add a line here with every new changelog.
 
 | Story | Title | Changelog |
 |---|---|---|
+| 27.6 | Demo data and the "Demo data" label | [story-27-6-demo-data-and-the-demo-data-label.md](story-27-6-demo-data-and-the-demo-data-label.md) |
 | 27.5 | Curated content in the app | [story-27-5-curated-content-in-the-app.md](story-27-5-curated-content-in-the-app.md) |
 | 27.4 | Strategies, Restrictions and the Guardrail | [story-27-4-strategies-restrictions-and-the-guardrail.md](story-27-4-strategies-restrictions-and-the-guardrail.md) |
 | 27.3 | Goal Periods and Goals | [story-27-3-goal-periods-and-goals.md](story-27-3-goal-periods-and-goals.md) |
