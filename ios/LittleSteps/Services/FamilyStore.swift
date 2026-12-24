@@ -14,10 +14,27 @@ final class FamilyStore {
         self.store = store
         self.careTeam = CareTeamStore(store)
         self.timeZone = timeZone
+        self.fetchFamilies = { try store.context.fetch(FetchDescriptor<Family>()) }
     }
 
+    /// Reads the Families. Tests replace it to make the read fail.
+    @ObservationIgnored var fetchFamilies: () throws -> [Family] = { [] }
+
     /// The one Family, if it exists.
-    var family: Family? { try? store.context.fetch(FetchDescriptor<Family>()).first }
+    var family: Family? { try? fetchFamilies().first }
+
+    /// What the store says about consent: no Family, the Family's version, or that it cannot be read.
+    var consentRead: ConsentRead {
+        do {
+            guard let family = try fetchFamilies().first else { return .noFamily }
+            return .version(family.consentVersion)
+        } catch {
+            return .unreadable
+        }
+    }
+
+    /// The launch gate's decision, read from the store now.
+    var consentGate: ConsentGate { ConsentGate.decide(consentRead) }
 
     /// This phone's Caregiver, found by the ID kept on the device. Other Caregivers may exist.
     var currentCaregiver: Caregiver? {
@@ -55,6 +72,26 @@ final class FamilyStore {
         }
         store.localCaregiverID = caregiverID
         return created
+    }
+
+    /// Whether a Family exists and its consent version is not the current one: the cards show again.
+    var needsConsent: Bool {
+        if case .version(let version) = consentRead { return !Consent.isCurrent(version) }
+        return false
+    }
+
+    /// Records a new consent version and time on the Family, with a `consentGiven` event, in one save.
+    /// Recording the version already current saves nothing.
+    func recordConsent(version: String) throws {
+        let consent = version.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let family else { throw StoreError.noFamily }
+        guard !consent.isEmpty else { throw StoreError.invalid("consentVersion") }
+        guard family.consentVersion != consent else { return }
+        try store.perform { attribution in
+            family.consentVersion = consent
+            family.consentedAt = attribution.recordedAt
+            store.audit(.consentGiven, subjectID: family.id, family: family, attribution: attribution)
+        }
     }
 
     /// Changes the first day of the week. It takes effect the day after the current week ends. A second change

@@ -48,6 +48,13 @@ final class StoreContext {
         }
     }
 
+    /// Whether the consent cards were shown on this phone. A device flag with no Family data, so it can say
+    /// "left without agreeing" before any Family exists.
+    var consentCardsShown: Bool {
+        get { defaults.bool(forKey: Prefs.consentCardsShown) }
+        set { defaults.set(newValue, forKey: Prefs.consentCardsShown) }
+    }
+
     /// The body must be synchronous and must not suspend (no `await`, no `Task`): `depth` and the attribution are
     /// shared state, so a suspended body would let another operation interleave.
     ///

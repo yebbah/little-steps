@@ -12,3 +12,4 @@
 - #240  2027-03-01  Insert or reorder Prompt Levels in the Family list  (origin #212, Story 27.2)
 - #244  2027-04-01  Professional review of the curated starter library  (origin #215, Story 27.5)
 - #245  2027-02-15  Match a Goal's free-text Domain to curated Activities and tips  (origin #215, Story 27.5)
+- #249  2027-01-15  Tour checks for consent card focus and the save-failure line  (origin #219, Story 3.1)

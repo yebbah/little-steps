@@ -7,4 +7,7 @@ enum Prefs {
 
     /// The ID of this phone's Caregiver (a UUID string), kept on the device. Not synced or backed up as a preference.
     static let localCaregiverID = "localCaregiverID"
+
+    /// Whether the consent cards have been shown on this phone (a device flag; no Family data).
+    static let consentCardsShown = "consentCardsShown"
 }
