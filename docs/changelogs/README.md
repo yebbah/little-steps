@@ -48,6 +48,7 @@ Every pull request that is not a story carries a changelog and a security report
 
 | PR | Title | Changelog | Security report |
 |---|---|---|---|
+| docs | Epic 27 release note finalized | [change-epic-27-release-note.md](change-epic-27-release-note.md) | [report](../security-reports/change-epic-27-release-note.md) |
 | ci | CI runs the iOS job once per pull request (#238) | [change-issue-238-ios-once-per-pr.md](change-issue-238-ios-once-per-pr.md) | [report](../security-reports/change-issue-238-ios-once-per-pr.md) |
 | docs | Epic 26 release note points at the squash commit | [change-epic-26-release-note-commit.md](change-epic-26-release-note-commit.md) | [report](../security-reports/change-epic-26-release-note-commit.md) |
 | docs | Epic 3 approved, story issues created | [change-epic-03-approved.md](change-epic-03-approved.md) | [report](../security-reports/change-epic-03-approved.md) |
