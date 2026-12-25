@@ -120,5 +120,7 @@ private struct AppearanceProbe: View {
 #endif
 
 #Preview {
-    AppShell()
+    let container = LittleStepsApp.makeContainer(inMemory: true)
+    let store = StoreContext(container.mainContext)
+    AppShell().environment(FamilyStore(store)).environment(GoalStore(store))
 }

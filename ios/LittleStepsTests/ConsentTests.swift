@@ -166,23 +166,30 @@ struct ConsentTests {
     // MARK: Gate
 
     @Test func theGateDecision() {
-        #expect(ConsentGate.decide(.version("0")) == .consent)
-        #expect(ConsentGate.decide(.version("")) == .consent)
-        #expect(ConsentGate.decide(.version("1")) == .tabs)
-        #expect(ConsentGate.decide(.noFamily) == .tabs)
-        #expect(ConsentGate.decide(.unreadable) == .consent)
+        let held = HeldConsent(version: "1", agreedAt: Self.now)
+        #expect(ConsentGate.decide(.noFamily, held: nil) == .consent)
+        #expect(ConsentGate.decide(.noFamily, held: held) == .familyStep)
+        #expect(ConsentGate.decide(.version("0"), held: nil) == .consent)
+        #expect(ConsentGate.decide(.version("0"), held: held) == .consent)
+        #expect(ConsentGate.decide(.version(""), held: nil) == .consent)
+        #expect(ConsentGate.decide(.version("1"), held: nil) == .tabs)
+        #expect(ConsentGate.decide(.version("1"), held: held) == .tabs)
+        #expect(ConsentGate.decide(.unreadable, held: nil) == .consent)
+        #expect(ConsentGate.decide(.unreadable, held: held) == .consent, "whatever is held")
     }
 
     @Test func theGateReadsTheStore() throws {
         let (familyStore, _, _, _) = make()
-        #expect(familyStore.consentGate == .tabs, "no Family, until Story 3.2")
+        let held = HeldConsent(version: "1", agreedAt: Self.now)
+        #expect(familyStore.consentGate() == .consent, "a fresh install starts at the cards")
+        #expect(familyStore.consentGate(held: held) == .familyStep)
         try oldFamily(familyStore)
-        #expect(familyStore.consentGate == .consent)
+        #expect(familyStore.consentGate() == .consent)
         familyStore.fetchFamilies = { throw StoreError.invalid("read") }
-        #expect(familyStore.consentGate == .consent, "fail closed")
+        #expect(familyStore.consentGate(held: held) == .consent, "fail closed")
         familyStore.fetchFamilies = { try familyStore.store.context.fetch(FetchDescriptor<Family>()) }
         try familyStore.recordConsent(version: Consent.currentVersion)
-        #expect(familyStore.consentGate == .tabs)
+        #expect(familyStore.consentGate() == .tabs)
     }
 
     @Test func agreeingWithNoFamilyHoldsTheConsentAndWritesNothing() throws {
@@ -228,7 +235,7 @@ struct ConsentTests {
         #expect(model.step == .card(3) && model.failureCount == 1 && !model.isAgreed && recorded == 0)
         #expect(familyStore.needsConsent)
         let events = try ModelContext(container).fetch(FetchDescriptor<AuditEvent>())
-        #expect(events.allSatisfy { $0.kind != .consentGiven })
+        #expect(events.filter { $0.kind == .consentGiven }.count == 1, "only the one createFamily wrote")
         failing = false
         model.agree()
         #expect(model.isAgreed && recorded == 1 && !familyStore.needsConsent)
@@ -272,7 +279,7 @@ struct ConsentTests {
         #expect((saved.id, saved.createdAt, saved.weekStartRaw, saved.restrictionSetVersion) == before)
         #expect(try count(PromptLevel.self, container) == levelsBefore)
         let events = try fresh.fetch(FetchDescriptor<AuditEvent>()).filter { $0.kind == .consentGiven }
-        #expect(try count(AuditEvent.self, container) == eventsBefore + 1 && events.count == 1)
+        #expect(try count(AuditEvent.self, container) == eventsBefore + 1 && events.count == 2)
         let event = try #require(events.first)
         #expect(event.familyID == saved.id && event.subjectID == saved.id && event.at == Self.now)
         #expect(event.caregiverID == familyStore.currentCaregiver?.id)

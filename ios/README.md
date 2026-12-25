@@ -48,6 +48,10 @@ xcodebuild test -project LittleSteps.xcodeproj -scheme LittleStepsTour \
 
 With a free Apple account the app stops opening after 7 days. Run step 2 again to install over it. Data on the phone is kept across reinstalls; deleting the app deletes its data.
 
+## First launch
+
+On a fresh install the app shows the three consent cards, then "Your name", then Today with "Let's add your first goal.". Nothing is kept before "I agree", and the Family is created only when you continue from the name step. The name and the week start can be changed later in Settings. A Debug run with `-inMemoryStore` is a fresh install each time.
+
 ## Development aids (Debug builds only)
 
 | Launch argument | Effect |

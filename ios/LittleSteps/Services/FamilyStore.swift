@@ -33,8 +33,8 @@ final class FamilyStore {
         }
     }
 
-    /// The launch gate's decision, read from the store now.
-    var consentGate: ConsentGate { ConsentGate.decide(consentRead) }
+    /// The launch gate's decision, read from the store now. `held` is the consent given this launch, if any.
+    func consentGate(held: HeldConsent? = nil) -> ConsentGate { ConsentGate.decide(consentRead, held: held) }
 
     /// This phone's Caregiver, found by the ID kept on the device. Other Caregivers may exist.
     var currentCaregiver: Caregiver? {
@@ -51,27 +51,57 @@ final class FamilyStore {
     }
 
     /// Creates the one Family and its Caregiver in one save, then remembers the Caregiver on this phone.
+    /// The consent is the current time with `consentVersion`.
     @discardableResult
     func createFamily(displayName: String, consentVersion: String) throws -> Family {
-        let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         let consent = consentVersion.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { throw StoreError.invalid("displayName") }
         guard !consent.isEmpty else { throw StoreError.invalid("consentVersion") }
+        return try create(displayName: displayName, consentVersion: consent, consentedAt: nil)
+    }
+
+    /// Creates the one Family and its Caregiver in one save with the consent held from the cards: the Family
+    /// takes its version and time. Writes `consentGiven`, then `familyCreated`.
+    @discardableResult
+    func createFamily(displayName: String, consent: HeldConsent) throws -> Family {
+        guard Consent.isCurrent(consent.version) else { throw StoreError.invalid("consentVersion") }
+        return try create(displayName: displayName, consentVersion: consent.version, consentedAt: consent.agreedAt)
+    }
+
+    private func create(displayName: String, consentVersion: String, consentedAt: Date?) throws -> Family {
+        guard case .valid(let name) = DisplayName.validate(displayName) else { throw StoreError.invalid("displayName") }
         var caregiverID = UUID()
         let created = try store.performBootstrap { attribution -> Family in
             guard try store.context.fetch(FetchDescriptor<Family>()).isEmpty else { throw StoreError.familyExists }
             caregiverID = attribution.caregiverID
-            let family = Family(consentVersion: consent, consentedAt: attribution.recordedAt, createdAt: attribution.recordedAt)
+            let family = Family(consentVersion: consentVersion, consentedAt: consentedAt ?? attribution.recordedAt,
+                                createdAt: attribution.recordedAt)
             store.context.insert(family)
             let caregiver = Caregiver(id: attribution.caregiverID, familyID: family.id, displayName: name, createdAt: attribution.recordedAt)
             store.context.insert(caregiver)
             caregiver.family = family
+            store.audit(.consentGiven, subjectID: family.id, family: family, attribution: attribution)
             store.audit(.familyCreated, subjectID: family.id, family: family, attribution: attribution)
             try careTeam.seedFamilyDefaults(for: family, attribution: attribution)
             return family
         }
         store.localCaregiverID = caregiverID
         return created
+    }
+
+    /// Changes this phone's Caregiver's display name in place, in one save, with a `displayNameChanged` event.
+    /// An unchanged name saves nothing. Records keep the Caregiver's ID, so every attribution shows the new name.
+    /// Returns whether it saved: false when the name is unchanged.
+    @discardableResult
+    func setDisplayName(_ newValue: String) throws -> Bool {
+        guard family != nil else { throw StoreError.noFamily }
+        guard case .valid(let name) = DisplayName.validate(newValue) else { throw StoreError.invalid("displayName") }
+        guard let caregiver = currentCaregiver, let family else { throw StoreError.noCaregiver }
+        guard caregiver.displayName != name else { return false }
+        try store.perform { attribution in
+            caregiver.displayName = name
+            store.audit(.displayNameChanged, subjectID: caregiver.id, family: family, attribution: attribution)
+        }
+        return true
     }
 
     /// Whether a Family exists and its consent version is not the current one: the cards show again.

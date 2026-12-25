@@ -76,8 +76,8 @@ struct StoreContextTests {
         }
         let fresh = ModelContext(container)
         let events = try fresh.fetch(FetchDescriptor<AuditEvent>())
-        #expect(events.count == 1) // only familyCreated
-        #expect(events.allSatisfy { $0.familyID == familyID && $0.kind == .familyCreated })
+        #expect(events.count == 2) // only the two from createFamily
+        #expect(events.allSatisfy { $0.familyID == familyID && ($0.kind == .familyCreated || $0.kind == .consentGiven) })
     }
 
     @Test func aFirstErrorWinsAndNothingIsSavedAfterWards() throws {
